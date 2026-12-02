@@ -1,9 +1,16 @@
+import { decodeDesign, designWidget } from './lib/compose';
+import { decodeMotion, motionWidget } from './lib/motion-spec';
 import { docFor, defaults } from './lib/doc';
 import { WIDGET_MAP } from './lib/registry';
 import type { Props } from './lib/types';
 
 const params = new URLSearchParams(window.location.search);
-const widget = WIDGET_MAP.get(params.get('id') ?? '');
+const designParam = params.get('design');
+const motionParam = params.get('motion');
+const design = designParam ? decodeDesign(designParam) : null;
+const motionSpec = motionParam ? decodeMotion(motionParam) : null;
+const widget =
+  WIDGET_MAP.get(params.get('id') ?? '') ?? (design ? designWidget(design) : null) ?? (motionSpec ? motionWidget(motionSpec) : null);
 
 function mount(html: string) {
   // document.write keeps parser semantics: CDN <script> tags execute in order,

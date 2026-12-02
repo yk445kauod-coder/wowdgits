@@ -67,6 +67,8 @@ export interface Widget {
   height?: number;
   /** stage tone the widget is designed for */
   bg?: 'dark' | 'light';
+  /** exact stage colour, overrides bg */
+  stage?: string;
   controls?: Control[];
   /** libraries loaded from a CDN before the widget runs */
   deps?: Dep[];

@@ -3,6 +3,9 @@ import { Toaster } from 'sonner';
 import { Credits } from './components/Credits';
 import { Detail } from './components/Detail';
 import { Gallery } from './components/Gallery';
+import { MotionStudio } from './components/MotionStudio';
+import { Studio } from './components/Studio';
+import { System } from './components/System';
 import { WIDGET_MAP } from './lib/registry';
 
 function widgetFrom(hash: string) {
@@ -14,6 +17,9 @@ export function App() {
   const [hash, setHash] = useState(() => window.location.hash || '#/');
   const widget = widgetFrom(hash);
   const isCredits = /^#\/credits/.test(hash);
+  const isStudio = /^#\/studio/.test(hash);
+  const isMotion = /^#\/motion/.test(hash);
+  const isSystem = /^#\/system/.test(hash);
 
   useEffect(() => {
     const onHash = () => setHash(window.location.hash || '#/');
@@ -27,8 +33,14 @@ export function App() {
       ? `${widget.name} — wowdges`
       : isCredits
         ? 'Credits & licences — wowdges'
-        : 'wowdges — a library of web widgets';
-  }, [hash, widget, isCredits]);
+        : isStudio
+          ? 'Studio — wowdges'
+          : isMotion
+            ? 'Motion studio — wowdges'
+            : isSystem
+              ? 'Design system — wowdges'
+              : 'wowdges — a library of web widgets';
+  }, [hash, widget, isCredits, isStudio, isMotion, isSystem]);
 
   useEffect(() => {
     if (!widget) return;
@@ -41,7 +53,19 @@ export function App() {
 
   return (
     <>
-      {widget ? <Detail key={widget.id} widget={widget} /> : isCredits ? <Credits /> : <Gallery />}
+      {widget ? (
+        <Detail key={widget.id} widget={widget} />
+      ) : isStudio ? (
+        <Studio key="studio" />
+      ) : isMotion ? (
+        <MotionStudio key="motion" />
+      ) : isSystem ? (
+        <System key="system" />
+      ) : isCredits ? (
+        <Credits />
+      ) : (
+        <Gallery />
+      )}
       <Toaster
         position="bottom-right"
         theme="dark"

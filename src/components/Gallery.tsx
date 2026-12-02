@@ -81,7 +81,9 @@ export function Gallery() {
           <nav className="topnav" aria-label="Sections">
             <a href="#library">Library</a>
             <a href="#families">Families</a>
-            <a href="#how">How it works</a>
+            <a href="#/studio">Studio</a>
+            <a href="#/motion">Motion</a>
+            <a href="#/system">System</a>
             <a href="#/credits">Credits</a>
           </nav>
           <div className="topbar-right">
@@ -238,6 +240,43 @@ export function Gallery() {
                 </span>
               </button>
             ))}
+          </div>
+        </section>
+
+
+        <section className="studios shell" id="studios">
+          <div className="section-head">
+            <h2>Three studios</h2>
+            <span className="section-note">no code required</span>
+          </div>
+          <div className="studio-grid">
+            <a className="studio-card" href="#/studio">
+              <span className="studio-kicker">01 / compose</span>
+              <strong>Component studio</strong>
+              <p>
+                Fourteen micro-components, eight templates, live tokens. Build a card or a form, then
+                copy the HTML or embed it.
+              </p>
+              <span className="studio-go">Open studio →</span>
+            </a>
+            <a className="studio-card" href="#/motion">
+              <span className="studio-kicker">02 / animate</span>
+              <strong>Motion studio</strong>
+              <p>
+                Twelve GSAP presets with real duration, delay, stagger and easing controls. The export is
+                the snippet you just watched.
+              </p>
+              <span className="studio-go">Open motion →</span>
+            </a>
+            <a className="studio-card" href="#/system">
+              <span className="studio-kicker">03 / systematise</span>
+              <strong>Design system</strong>
+              <p>
+                Eight themes, one token contract. Preview the components, download the variables, take a
+                theme into the studio.
+              </p>
+              <span className="studio-go">Open system →</span>
+            </a>
           </div>
         </section>
 
