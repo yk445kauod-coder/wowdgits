@@ -7,7 +7,10 @@
     "dev": "vite --host 0.0.0.0 --port 12000",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 12000",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name wowdges --branch main",
+    "db:migrate": "wrangler d1 migrations apply wowdges-db --remote",
+    "dev:worker": "npm run build && wrangler pages dev dist --port 8788"
   },
   "dependencies": {
     "motion": "^14.14.0",
@@ -20,6 +23,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
     "typescript": "^7.0.2",
-    "vite": "^8.4.0"
+    "vite": "^8.4.0",
+    "wrangler": "^4.170.0"
   }
 }

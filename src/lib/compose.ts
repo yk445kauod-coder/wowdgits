@@ -266,6 +266,111 @@ export const TEMPLATES: { id: string; name: string; blurb: string; make: () => D
       ],
     }),
   },
+  {
+    id: 'checkout',
+    name: 'Checkout summary',
+    blurb: 'Line items, totals, pay button.',
+    make: () => ({
+      ...defaultDesign(),
+      name: 'Checkout summary',
+      blocks: [
+        { ...newBlock('badge'), text: 'Secure checkout' },
+        { ...newBlock('heading'), text: 'Order #4182' },
+        { ...newBlock('text'), text: 'Three items · ships in 2 days · free returns within 30.' },
+        { ...newBlock('stats'), items: '$148|Subtotal,$0|Shipping,$12|Tax' },
+        { ...newBlock('divider') },
+        { ...newBlock('heading'), text: '$160.00' },
+        { ...newBlock('actions'), primary: 'Pay now', secondary: 'Keep shopping' },
+      ],
+    }),
+  },
+  {
+    id: 'newsletter',
+    name: 'Newsletter signup',
+    blurb: 'Email field, consent switch, CTA.',
+    make: () => ({
+      ...defaultDesign(),
+      name: 'Newsletter',
+      blocks: [
+        { ...newBlock('badge'), text: 'Weekly' },
+        { ...newBlock('heading'), text: 'One good idea, every Friday.' },
+        { ...newBlock('text'), text: 'Craft notes on interfaces, motion and the small details that make software feel alive.' },
+        { ...newBlock('input'), label: 'Your email', text: 'you@studio.com' },
+        { ...newBlock('toggle'), text: 'Send me the occasional case study' },
+        { ...newBlock('actions'), primary: 'Subscribe', secondary: 'Read the archive' },
+      ],
+    }),
+  },
+  {
+    id: 'changelog',
+    name: 'Changelog entry',
+    blurb: 'Version badge, notes, tags.',
+    make: () => ({
+      ...defaultDesign(),
+      name: 'Changelog',
+      blocks: [
+        { ...newBlock('badge'), text: 'v2.4.0' },
+        { ...newBlock('heading'), text: 'Poster-first previews' },
+        { ...newBlock('text'), text: 'The gallery now renders a static cover until you point at a card, so a page of 82 widgets opens without 82 iframes.' },
+        { ...newBlock('features'), items: 'Hover to mount the live frame,Keyboard focus counts as intent,Global live-previews toggle' },
+        { ...newBlock('tags'), items: 'performance,previews,release' },
+        { ...newBlock('divider') },
+        { ...newBlock('text'), text: 'Shipped 12 December · 3 min read' },
+      ],
+    }),
+  },
+  {
+    id: 'team',
+    name: 'Team card',
+    blurb: 'Avatars, roles, tags.',
+    make: () => ({
+      ...defaultDesign(),
+      name: 'Team',
+      blocks: [
+        { ...newBlock('badge'), text: 'The studio' },
+        { ...newBlock('avatars'), items: 'Layla Hassan,Mona Adel,Sami Karim,Yara Fouad', value: 4 },
+        { ...newBlock('heading'), text: 'Four people, one obsession.' },
+        { ...newBlock('text'), text: 'Designers and engineers who ship in the open and argue about easing curves.' },
+        { ...newBlock('tags'), items: 'Interface,Motion,Type,Engineering' },
+        { ...newBlock('actions'), primary: 'Meet the team', secondary: 'Open roles' },
+      ],
+    }),
+  },
+  {
+    id: 'kpi',
+    name: 'KPI strip',
+    blurb: 'Three metrics with a trend bar.',
+    make: () => ({
+      ...defaultDesign(),
+      name: 'KPI strip',
+      layout: 'panel',
+      blocks: [
+        { ...newBlock('badge'), text: 'Last 30 days' },
+        { ...newBlock('heading'), text: 'Traffic that compounds' },
+        { ...newBlock('stats'), items: '128k|Sessions,+34%|Week over week,2m 14s|Avg. time' },
+        { ...newBlock('progress'), label: 'Goal completion', value: 72 },
+        { ...newBlock('divider') },
+        { ...newBlock('text'), text: 'Organic search is now the largest channel, up from third place in October.' },
+      ],
+    }),
+  },
+  {
+    id: 'onboarding',
+    name: 'Onboarding step',
+    blurb: 'Progress, choice cards, continue.',
+    make: () => ({
+      ...defaultDesign(),
+      name: 'Onboarding',
+      blocks: [
+        { ...newBlock('badge'), text: 'Step 2 of 3' },
+        { ...newBlock('heading'), text: 'What are you building?' },
+        { ...newBlock('text'), text: 'We use this to pick sensible defaults for your workspace.' },
+        { ...newBlock('progress'), label: 'Setup', value: 66 },
+        { ...newBlock('tags'), items: 'Marketing site,Dashboard,Store,Portfolio' },
+        { ...newBlock('actions'), primary: 'Continue', secondary: 'Skip for now' },
+      ],
+    }),
+  },
 ];
 
 const CHECK =

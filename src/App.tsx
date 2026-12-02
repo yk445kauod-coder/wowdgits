@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
+import { AiStudio } from './components/AiStudio';
 import { Credits } from './components/Credits';
 import { Detail } from './components/Detail';
 import { Gallery } from './components/Gallery';
 import { MotionStudio } from './components/MotionStudio';
+import { SavedDesign } from './components/SavedDesign';
 import { Studio } from './components/Studio';
 import { System } from './components/System';
 import { WIDGET_MAP } from './lib/registry';
@@ -20,6 +22,8 @@ export function App() {
   const isStudio = /^#\/studio/.test(hash);
   const isMotion = /^#\/motion/.test(hash);
   const isSystem = /^#\/system/.test(hash);
+  const isAi = /^#\/ai/.test(hash);
+  const savedId = hash.match(/^#\/d\/([a-z0-9]{6,16})/i)?.[1];
 
   useEffect(() => {
     const onHash = () => setHash(window.location.hash || '#/');
@@ -61,6 +65,10 @@ export function App() {
         <MotionStudio key="motion" />
       ) : isSystem ? (
         <System key="system" />
+      ) : isAi ? (
+        <AiStudio key="ai" />
+      ) : savedId ? (
+        <SavedDesign key={savedId} id={savedId} />
       ) : isCredits ? (
         <Credits />
       ) : (

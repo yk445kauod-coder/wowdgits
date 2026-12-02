@@ -8,7 +8,7 @@ import { Stage } from './WidgetFrame';
 
 const HERO_IDS = ['glass-pricing', 'kin-marquee', 'classic-clock', 'tri-switch', 'gen-modal'];
 
-function Card({ widget, i }: { widget: Widget; i: number }) {
+function Card({ widget, i, live }: { widget: Widget; i: number; live: boolean }) {
   const fam = familyOf(widget);
   return (
     <motion.article
@@ -19,7 +19,7 @@ function Card({ widget, i }: { widget: Widget; i: number }) {
       transition={{ duration: 0.55, delay: Math.min(i, 12) * 0.035, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="card-stage">
-        <Stage widget={widget} height={280} />
+        <Stage widget={widget} height={280} live={live} />
         <a className="card-open" href={`#/w/${widget.id}`}>
           Open <span aria-hidden="true">→</span>
         </a>
@@ -42,6 +42,8 @@ function Card({ widget, i }: { widget: Widget; i: number }) {
 }
 
 export function Gallery() {
+  const [live, setLive] = useState(() => { try { return localStorage.getItem('wowdges.live') === '1'; } catch { return false; } });
+  const toggleLive = () => setLive((v) => { try { localStorage.setItem('wowdges.live', v ? '0' : '1'); } catch {} return !v; });
   const [family, setFamily] = useState<FamilyId | 'all'>('all');
   const [query, setQuery] = useState('');
   const [hero, setHero] = useState(0);
@@ -81,6 +83,7 @@ export function Gallery() {
           <nav className="topnav" aria-label="Sections">
             <a href="#library">Library</a>
             <a href="#families">Families</a>
+            <a href="#/ai" className="topnav-ai">AI agent</a>
             <a href="#/studio">Studio</a>
             <a href="#/motion">Motion</a>
             <a href="#/system">System</a>
@@ -101,6 +104,16 @@ export function Gallery() {
               </svg>
               Search
               <kbd>/</kbd>
+            </button>
+            <button
+              type="button"
+              className={`live-toggle ${live ? 'is-on' : ''}`}
+              onClick={toggleLive}
+              aria-pressed={live}
+              title="Mount real iframes for every card"
+            >
+              <span className="live-dot" aria-hidden="true" />
+              Live previews
             </button>
             <span className="count-chip">{WIDGETS.length} widgets</span>
           </div>
@@ -124,8 +137,11 @@ export function Gallery() {
               Chart.js, three.js, tsParticles, 98.css, daisyUI and Bootstrap.
             </p>
             <div className="hero-actions">
-              <a className="btn btn-lime" href="#library">
-                Browse the library <span aria-hidden="true">→</span>
+              <a className="btn btn-lime" href="#/ai">
+                Describe it, the AI builds it <span aria-hidden="true">→</span>
+              </a>
+              <a className="btn btn-ghost" href="#library">
+                Browse the library
               </a>
               <a className="btn btn-ghost" href="#how">
                 How to embed
@@ -336,7 +352,7 @@ export function Gallery() {
           {results.length > 0 ? (
             <div className="grid">
               {results.map((w, i) => (
-                <Card key={w.id} widget={w} i={i} />
+                <Card key={w.id} widget={w} i={i} live={live} />
               ))}
             </div>
           ) : (

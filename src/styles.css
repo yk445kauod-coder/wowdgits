@@ -2062,3 +2062,117 @@ input[type='range']::-moz-range-thumb {
     gap: 8px;
   }
 }
+
+/* Poster-first previews: no iframe until the card is touched */
+.poster {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  padding: 24px 26px;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 18% 8%, color-mix(in srgb, var(--fa) 24%, transparent), transparent 62%),
+    radial-gradient(75% 75% at 88% 92%, hsl(var(--fh, 80) 65% 55% / 0.16), transparent 62%),
+    radial-gradient(90% 80% at 92% 100%, rgba(255, 255, 255, 0.05), transparent 60%),
+    #0b0b0d;
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.poster-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, rgba(236, 233, 221, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(236, 233, 221, 0.06) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: radial-gradient(80% 80% at 50% 40%, #000 20%, transparent 78%);
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.poster-fam {
+  position: relative;
+  font-family: var(--mono);
+  font-size: 8.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--fa);
+}
+
+.poster-name {
+  position: relative;
+  max-width: 82%;
+  font-family: var(--serif);
+  font-size: clamp(20px, 2.3vw, 30px);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  color: #ece9dd;
+}
+
+.poster-tags {
+  position: relative;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  color: rgba(236, 233, 221, 0.45);
+}
+
+.poster-play {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(236, 233, 221, 0.35);
+}
+
+.stage:hover .poster {
+  transform: scale(1.015);
+}
+
+.live-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 0.18s, border-color 0.18s, background 0.18s;
+}
+
+.live-toggle:hover {
+  color: var(--ink);
+  border-color: rgba(236, 233, 221, 0.3);
+}
+
+.live-toggle.is-on {
+  color: var(--lime);
+  border-color: rgba(216, 255, 74, 0.45);
+  background: rgba(216, 255, 74, 0.07);
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+}
+
+.live-toggle.is-on .live-dot {
+  box-shadow: 0 0 8px var(--lime);
+  opacity: 1;
+}
