@@ -65,28 +65,87 @@ interface StageProps {
   live?: boolean;
 }
 
-/** Cheap stand-in for a live iframe: a family-tinted cover, no scripts. */
+function luminance(hex: string): number {
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  const [r, g, b] = [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
+  const lin = (c: number) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+/** Cheap stand-in for a live iframe: a printed specimen, no scripts. */
 export function Poster({ widget }: { widget: Widget }) {
   const fam = FAMILIES.find((f) => f.id === widget.family);
-  const hue = [...widget.id].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
+  const accent = fam?.accent ?? '#d8ff4a';
+  let h = 2166136261;
+  for (const ch of widget.id) {
+    h ^= ch.charCodeAt(0);
+    h = Math.imul(h, 16777619);
+  }
+  const seed = Math.abs(h);
+  const variant = seed % 6;
+  const paper = variant >= 3;
+  const hue = seed % 360;
+  const text = luminance(accent) > 0.45 ? '#14110c' : '#f5f1e6';
   return (
-    <div className="poster" style={{ '--fa': fam?.accent ?? '#d8ff4a', '--fh': hue } as CSSProperties}>
-      <span className="poster-grid" aria-hidden="true" />
+    <div
+      className={`poster poster--v${variant + 1}${paper ? ' poster--paper' : ''}`}
+      style={{ '--fa': accent, '--fh': hue, '--pt': text } as CSSProperties}
+    >
+      <span className="poster-art" aria-hidden="true" />
+      <span className="poster-grain" aria-hidden="true" />
+      <span className="poster-glyph" aria-hidden="true">
+        {widget.name.slice(0, 1)}
+      </span>
+      <span className="poster-index" aria-hidden="true">
+        {String((seed % 89) + 10).padStart(2, '0')}
+      </span>
       <span className="poster-fam">{fam?.name ?? 'Widget'}</span>
       <span className="poster-name">{widget.name}</span>
       <span className="poster-tags">{widget.tags.slice(0, 2).join(' · ')}</span>
       <span className="poster-play" aria-hidden="true">
-        ▶ live preview
+        live →
       </span>
     </div>
   );
 }
 
+let mountSlot = 0;
+
+/** Stagger iframe mounts so a page of previews never blocks the main thread. */
+function scheduleMount(run: () => void): () => void {
+  const now = Date.now();
+  mountSlot = Math.max(mountSlot + 90, now);
+  const timer = setTimeout(run, mountSlot - now);
+  return () => clearTimeout(timer);
+}
+
 /** Shows the whole widget at full fidelity, scaled to fit the stage height. */
 export function Stage({ widget, props = {}, height, transparent, className, live = true }: StageProps) {
-  const [hot, setHot] = useState(live);
+  const ref = useRef<HTMLDivElement>(null);
+  const [hot, setHot] = useState(false);
+
   useEffect(() => {
-    if (live) setHot(true);
+    const el = ref.current;
+    if (!el || !live) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setHot(true);
+      return;
+    }
+    let cancel: (() => void) | undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        cancel = scheduleMount(() => setHot(true));
+      },
+      { rootMargin: '240px 0px' },
+    );
+    io.observe(el);
+    return () => {
+      io.disconnect();
+      cancel?.();
+    };
   }, [live]);
 
   const natural = widget.height ?? 320;
@@ -94,13 +153,15 @@ export function Stage({ widget, props = {}, height, transparent, className, live
   const offset = Math.max(0, (height - natural * scale) / 2);
   return (
     <div
-      className={`stage ${className ?? ''}`}
+      ref={ref}
+      className={`stage ${hot ? 'is-hot' : ''} ${className ?? ''}`}
       style={{ height }}
       onMouseEnter={() => setHot(true)}
       onFocus={() => setHot(true)}
       onTouchStart={() => setHot(true)}
     >
-      {hot ? (
+      <Poster widget={widget} />
+      {hot && (
         <div
           className="stage-zoom"
           style={{
@@ -112,8 +173,6 @@ export function Stage({ widget, props = {}, height, transparent, className, live
         >
           <WidgetFrame widget={widget} props={props} transparent={transparent} />
         </div>
-      ) : (
-        <Poster widget={widget} />
       )}
     </div>
   );

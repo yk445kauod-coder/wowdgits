@@ -459,7 +459,28 @@ ul {
 .stage-zoom {
   position: absolute;
   left: 0;
+  z-index: 2;
   transform-origin: top left;
+  animation: stage-in 0.35s ease both;
+}
+
+@keyframes stage-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.stage .poster {
+  z-index: 1;
+  transition: opacity 0.3s ease;
+}
+
+.stage.is-hot .poster {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .w-frame {
@@ -2063,34 +2084,185 @@ input[type='range']::-moz-range-thumb {
   }
 }
 
-/* Poster-first previews: no iframe until the card is touched */
+/* Poster-first previews: printed specimens, no iframe until the card is touched */
 .poster {
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 7px;
-  padding: 24px 26px;
+  justify-content: flex-end;
+  gap: 4px;
+  padding: 20px 22px;
   overflow: hidden;
-  background:
-    radial-gradient(120% 90% at 18% 8%, color-mix(in srgb, var(--fa) 24%, transparent), transparent 62%),
-    radial-gradient(75% 75% at 88% 92%, hsl(var(--fh, 80) 65% 55% / 0.16), transparent 62%),
-    radial-gradient(90% 80% at 92% 100%, rgba(255, 255, 255, 0.05), transparent 60%),
-    #0b0b0d;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  isolation: isolate;
+  background: #0a0a0b;
 }
 
-.poster-grid {
+.poster::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 66%;
+  z-index: -1;
+  background: linear-gradient(transparent, rgba(8, 8, 10, 0.92) 64%);
+}
+
+.poster-art {
+  position: absolute;
+  inset: -8%;
+  z-index: -2;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.poster-grain {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(236, 233, 221, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(236, 233, 221, 0.06) 1px, transparent 1px);
-  background-size: 42px 42px;
-  mask-image: radial-gradient(80% 80% at 50% 40%, #000 20%, transparent 78%);
-  opacity: 0.7;
+  opacity: 0.15;
+  mix-blend-mode: overlay;
   pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='.6'/></svg>");
+  background-size: 140px 140px;
+}
+
+/* 01 — disc, dark */
+.poster--v1 .poster-art {
+  background:
+    radial-gradient(52% 58% at 74% 26%, color-mix(in srgb, var(--fa) 70%, transparent), transparent 68%),
+    linear-gradient(155deg, #15151a, #08080a 62%);
+}
+
+.poster--v1 .poster-art::after {
+  content: '';
+  position: absolute;
+  right: 8%;
+  top: 10%;
+  width: 40%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--fa);
+  opacity: 0.9;
+  mix-blend-mode: screen;
+}
+
+/* 02 — hairline bands, dark */
+.poster--v2 .poster-art {
+  background:
+    repeating-linear-gradient(90deg, color-mix(in srgb, var(--fa) 42%, transparent) 0 1px, transparent 1px 16px),
+    radial-gradient(85% 95% at 92% -8%, hsl(var(--fh) 75% 46% / 0.75), transparent 62%),
+    radial-gradient(80% 90% at 0% 108%, hsl(calc(var(--fh) + 40) 70% 40% / 0.55), transparent 60%),
+    #0b0b0e;
+}
+
+/* 03 — diagonal stripes, dark */
+.poster--v3 .poster-art {
+  background:
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--fa) 30%, transparent) 0 10px, transparent 10px 26px),
+    radial-gradient(70% 70% at 88% 8%, hsl(var(--fh) 65% 40% / 0.55), transparent 66%),
+    linear-gradient(180deg, #101014, #08080a);
+}
+
+/* 04 — paper with an accent rule */
+.poster--v4 {
+  background: #f2ecdf;
+}
+
+.poster--v4 .poster-art {
+  background:
+    linear-gradient(var(--fa), var(--fa)) 0 0 / 100% 16% no-repeat,
+    repeating-linear-gradient(0deg, rgba(26, 23, 18, 0.07) 0 1px, transparent 1px 34px);
+}
+
+/* 05 — paper grid */
+.poster--v5 {
+  background: #efe9dc;
+}
+
+.poster--v5 .poster-art {
+  background:
+    radial-gradient(46% 46% at 84% 18%, color-mix(in srgb, var(--fa) 75%, transparent), transparent 70%),
+    repeating-linear-gradient(0deg, rgba(26, 23, 18, 0.09) 0 1px, transparent 1px 30px),
+    repeating-linear-gradient(90deg, rgba(26, 23, 18, 0.09) 0 1px, transparent 1px 30px);
+}
+
+/* 06 — solid accent field */
+.poster--v6 {
+  background: var(--fa);
+}
+
+.poster--v6 .poster-art {
+  background: repeating-linear-gradient(135deg, rgba(10, 10, 11, 0.06) 0 8px, transparent 8px 22px);
+}
+
+.poster--paper::before {
+  background: linear-gradient(transparent, rgba(242, 236, 223, 0.94) 62%);
+}
+
+.poster--v6::before {
+  background: none;
+}
+
+.poster--paper .poster-name,
+.poster--v6 .poster-name {
+  color: var(--pt, #14110c);
+}
+
+.poster--paper .poster-tags,
+.poster--v6 .poster-tags {
+  color: color-mix(in srgb, var(--pt, #14110c) 60%, transparent);
+}
+
+.poster--paper .poster-fam {
+  color: color-mix(in srgb, var(--fa) 55%, #14110c);
+}
+
+.poster--v6 .poster-fam {
+  color: color-mix(in srgb, var(--pt, #14110c) 72%, transparent);
+}
+
+.poster--paper .poster-index,
+.poster--v6 .poster-index {
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--pt, #14110c) 30%, transparent);
+}
+
+.poster-glyph {
+  position: absolute;
+  right: -1%;
+  top: -6%;
+  font-family: var(--serif);
+  font-size: 168px;
+  line-height: 1;
+  letter-spacing: -0.06em;
+  color: color-mix(in srgb, var(--fa) 30%, transparent);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.poster--paper .poster-glyph,
+.poster--v6 .poster-glyph {
+  opacity: 1;
+}
+
+.poster--v6 .poster-glyph {
+  color: color-mix(in srgb, var(--pt, #14110c) 16%, transparent);
+}
+
+.poster--paper .poster-play,
+.poster--v6 .poster-play {
+  color: #14110c;
+}
+
+.poster-index {
+  position: absolute;
+  top: 6px;
+  left: 16px;
+  font-family: var(--serif);
+  font-size: 50px;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--fa) 38%, transparent);
 }
 
 .poster-fam {
@@ -2102,12 +2274,18 @@ input[type='range']::-moz-range-thumb {
   color: var(--fa);
 }
 
+.poster-fam::before {
+  content: '● ';
+  font-size: 7px;
+  vertical-align: 1px;
+}
+
 .poster-name {
   position: relative;
-  max-width: 82%;
+  max-width: 86%;
   font-family: var(--serif);
-  font-size: clamp(20px, 2.3vw, 30px);
-  line-height: 1.06;
+  font-size: clamp(19px, 2.05vw, 27px);
+  line-height: 1.04;
   letter-spacing: -0.02em;
   color: #ece9dd;
 }
@@ -2115,24 +2293,30 @@ input[type='range']::-moz-range-thumb {
 .poster-tags {
   position: relative;
   font-family: var(--mono);
-  font-size: 9px;
-  letter-spacing: 0.06em;
-  color: rgba(236, 233, 221, 0.45);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  color: rgba(236, 233, 221, 0.42);
 }
 
 .poster-play {
   position: absolute;
-  right: 16px;
-  bottom: 14px;
+  right: 14px;
+  bottom: 12px;
   font-family: var(--mono);
   font-size: 8px;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: rgba(236, 233, 221, 0.35);
+  color: var(--fa);
+  opacity: 0;
+  transition: opacity 0.25s;
 }
 
-.stage:hover .poster {
-  transform: scale(1.015);
+.stage:hover .poster-art {
+  transform: scale(1.05);
+}
+
+.stage:hover .poster-play {
+  opacity: 1;
 }
 
 .live-toggle {
@@ -2175,4 +2359,236 @@ input[type='range']::-moz-range-thumb {
 .live-toggle.is-on .live-dot {
   box-shadow: 0 0 8px var(--lime);
   opacity: 1;
+}
+
+/* Studio cards get their own temperature */
+.studio-card {
+  border-top: 2px solid color-mix(in srgb, var(--sc, var(--lime)) 55%, transparent);
+  transition: border-color 0.2s, transform 0.25s, box-shadow 0.25s;
+}
+
+.studio-card:hover {
+  border-top-color: var(--sc, var(--lime));
+  transform: translateY(-2px);
+  box-shadow: 0 22px 50px -40px var(--sc, var(--lime));
+}
+
+.studio-card .studio-kicker {
+  color: var(--sc, var(--lime));
+}
+
+.studio-card .studio-go {
+  color: var(--sc, var(--lime));
+}
+
+/* ============================================================
+   Skin v2 — deeper canvas, aurora light, gradient edges.
+   Overrides only; layout stays put.
+   ============================================================ */
+
+:root {
+  --violet: #8b6cff;
+  --cyan: #49d8ff;
+  --pink: #ff7ac6;
+  --ink: #f4f1e8;
+  --muted: #a09c92;
+  --line: rgba(244, 241, 232, 0.13);
+  --line-soft: rgba(244, 241, 232, 0.075);
+}
+
+body {
+  background-color: #07070b;
+  background-image:
+    radial-gradient(1100px 620px at 82% -12%, rgba(80, 54, 190, 0.34), transparent 62%),
+    radial-gradient(820px 520px at 4% -6%, rgba(0, 120, 150, 0.26), transparent 58%),
+    radial-gradient(900px 700px at 46% 108%, rgba(96, 40, 140, 0.24), transparent 62%),
+    linear-gradient(180deg, #08080d, #07070b 42%, #08080c);
+  background-attachment: fixed;
+}
+
+.topbar {
+  background: rgba(8, 8, 13, 0.62);
+  backdrop-filter: blur(16px) saturate(140%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.brand {
+  letter-spacing: -0.03em;
+}
+
+.brand-dot {
+  box-shadow: 0 0 14px rgba(216, 255, 74, 0.8);
+}
+
+.hero::before {
+  top: -220px;
+  width: 78%;
+  height: 720px;
+  background:
+    radial-gradient(closest-side, rgba(139, 108, 255, 0.28), transparent 72%),
+    radial-gradient(closest-side at 30% 60%, rgba(73, 216, 255, 0.16), transparent 70%);
+  filter: blur(6px);
+}
+
+.hero h1 {
+  letter-spacing: -0.035em;
+}
+
+.hero h1 em {
+  background: linear-gradient(96deg, #e9ff8f, #b6ff5c 28%, #6fffd2 58%, #8b6cff 96%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 10px 40px rgba(139, 108, 255, 0.35));
+}
+
+.lede {
+  color: #b9b5aa;
+}
+
+.btn-lime {
+  background: linear-gradient(100deg, #eeff9a, #d8ff4a 42%, #a8f24a);
+  box-shadow: 0 16px 44px -18px rgba(216, 255, 74, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.btn-lime:hover {
+  box-shadow: 0 22px 54px -18px rgba(216, 255, 74, 0.95), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(8px);
+}
+
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.26);
+}
+
+.section-head h2 {
+  letter-spacing: -0.03em;
+}
+
+.section-note {
+  color: #8f8b81;
+}
+
+.chip {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.chip.is-on {
+  background: linear-gradient(100deg, rgba(216, 255, 74, 0.16), rgba(139, 108, 255, 0.16));
+  border-color: rgba(216, 255, 74, 0.55);
+  color: #f6ffd8;
+}
+
+.card {
+  border-color: rgba(255, 255, 255, 0.08);
+  background:
+    linear-gradient(168deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015) 46%, rgba(255, 255, 255, 0.008)),
+    rgba(10, 10, 14, 0.6);
+  backdrop-filter: blur(4px);
+}
+
+.card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--fa, #d8ff4a) 60%, transparent),
+    transparent 42%,
+    transparent 62%,
+    color-mix(in srgb, var(--fa, #d8ff4a) 22%, transparent)
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+
+.card:hover::before {
+  opacity: 1;
+}
+
+.card:hover {
+  box-shadow:
+    0 40px 80px -60px #000,
+    0 0 46px -22px color-mix(in srgb, var(--fa, #d8ff4a) 60%, transparent);
+}
+
+.stage {
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.055),
+    inset 0 40px 80px -70px rgba(255, 255, 255, 0.7);
+}
+
+.studio-card {
+  background:
+    linear-gradient(170deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012)),
+    rgba(10, 10, 14, 0.5);
+}
+
+.hero-stage {
+  filter: drop-shadow(0 40px 80px rgba(0, 0, 0, 0.55));
+}
+
+/* Display voice: grotesk instead of the thin serif */
+:root {
+  --display: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+}
+
+.hero h1,
+.section-head h2,
+.poster-name,
+.ai-title,
+h1,
+h2 {
+  font-family: var(--display);
+}
+
+.hero h1 {
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 0.92;
+}
+
+.hero h1 em {
+  font-style: normal;
+  font-weight: 800;
+}
+
+.section-head h2 {
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+.poster-name {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+body {
+  background-image:
+    radial-gradient(1200px 680px at 84% -14%, rgba(96, 60, 220, 0.5), transparent 60%),
+    radial-gradient(880px 560px at 2% -8%, rgba(0, 140, 170, 0.34), transparent 56%),
+    radial-gradient(900px 760px at 48% 112%, rgba(120, 40, 170, 0.3), transparent 62%),
+    linear-gradient(180deg, #08080d, #07070b 42%, #08080c);
+}
+
+:root {
+  --serif: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+}
+
+.hero h1 em,
+.detail h1 em {
+  font-style: normal;
 }

@@ -42,8 +42,9 @@ function Card({ widget, i, live }: { widget: Widget; i: number; live: boolean })
 }
 
 export function Gallery() {
-  const [live, setLive] = useState(() => { try { return localStorage.getItem('wowdges.live') === '1'; } catch { return false; } });
+  const [live, setLive] = useState(() => { try { return localStorage.getItem('wowdges.live') !== '0'; } catch { return true; } });
   const toggleLive = () => setLive((v) => { try { localStorage.setItem('wowdges.live', v ? '0' : '1'); } catch {} return !v; });
+
   const [family, setFamily] = useState<FamilyId | 'all'>('all');
   const [query, setQuery] = useState('');
   const [hero, setHero] = useState(0);
@@ -266,7 +267,7 @@ export function Gallery() {
             <span className="section-note">no code required</span>
           </div>
           <div className="studio-grid">
-            <a className="studio-card" href="#/studio">
+            <a className="studio-card" href="#/studio" style={{ '--sc': '#8fd8ff' } as CSSProperties}>
               <span className="studio-kicker">01 / compose</span>
               <strong>Component studio</strong>
               <p>
@@ -275,7 +276,7 @@ export function Gallery() {
               </p>
               <span className="studio-go">Open studio →</span>
             </a>
-            <a className="studio-card" href="#/motion">
+            <a className="studio-card" href="#/motion" style={{ '--sc': '#b9a2ff' } as CSSProperties}>
               <span className="studio-kicker">02 / animate</span>
               <strong>Motion studio</strong>
               <p>
@@ -284,7 +285,7 @@ export function Gallery() {
               </p>
               <span className="studio-go">Open motion →</span>
             </a>
-            <a className="studio-card" href="#/system">
+            <a className="studio-card" href="#/system" style={{ '--sc': '#ff9ec4' } as CSSProperties}>
               <span className="studio-kicker">03 / systematise</span>
               <strong>Design system</strong>
               <p>

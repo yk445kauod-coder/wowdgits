@@ -427,3 +427,211 @@
     flex: 1 1 auto;
   }
 }
+
+/* ---- colour pass: the agent page had no temperature ---- */
+.ai {
+  position: relative;
+  isolation: isolate;
+}
+
+.ai::before {
+  content: '';
+  position: absolute;
+  inset: -120px -40px auto -40px;
+  height: 480px;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 60% at 16% 0%, rgba(143, 216, 255, 0.16), transparent 68%),
+    radial-gradient(30% 50% at 62% -10%, rgba(185, 162, 255, 0.14), transparent 70%),
+    radial-gradient(34% 52% at 92% 4%, rgba(216, 255, 74, 0.12), transparent 70%);
+  filter: blur(2px);
+}
+
+.ai-modes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.ai-mode {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: flex-start;
+  padding: 9px 10px 8px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.015);
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s, background 0.18s, transform 0.18s, color 0.18s;
+}
+
+.ai-mode:hover {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--mc) 45%, transparent);
+  transform: translateY(-1px);
+}
+
+.ai-mode.is-on {
+  color: var(--ink);
+  border-color: color-mix(in srgb, var(--mc) 70%, transparent);
+  background: color-mix(in srgb, var(--mc) 13%, transparent);
+  box-shadow: 0 8px 24px -18px var(--mc);
+}
+
+.ai-mode-icon {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--mc);
+  opacity: 0.85;
+}
+
+.ai-mode.is-on .ai-mode-icon {
+  opacity: 1;
+  text-shadow: 0 0 12px color-mix(in srgb, var(--mc) 60%, transparent);
+}
+
+.ai-mode-label {
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.ai-mode-hint {
+  font-family: var(--mono);
+  font-size: 7.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  opacity: 0.75;
+}
+
+.ai-out {
+  border-top-color: color-mix(in srgb, var(--ma) 55%, transparent);
+  box-shadow: 0 -1px 0 0 color-mix(in srgb, var(--ma) 35%, transparent), 0 30px 60px -50px var(--ma);
+}
+
+.ai-out .st-tabs button.is-on {
+  color: var(--ma);
+  box-shadow: inset 0 -2px 0 var(--ma);
+}
+
+.ai-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: linear-gradient(100deg, #e6ff7a, var(--lime) 45%, #b6f24a);
+  box-shadow: 0 10px 30px -18px rgba(216, 255, 74, 0.9);
+}
+
+.ai-go-arrow {
+  transition: transform 0.2s;
+}
+
+.ai-go:hover:not(:disabled) .ai-go-arrow {
+  transform: translateX(3px);
+}
+
+.ai-empty-glyph,
+.ai-think-glyph {
+  display: block;
+  font-size: 40px;
+  line-height: 1;
+  color: var(--ma);
+  text-align: center;
+  margin-bottom: 6px;
+  animation: ai-spin 9s linear infinite;
+}
+
+@keyframes ai-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.ai-thinking {
+  min-height: 380px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 40px;
+}
+
+.ai-think-text {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.ai-think-bar {
+  width: min(320px, 60%);
+  height: 9px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(236, 233, 221, 0.06) 0%,
+    color-mix(in srgb, var(--ma) 40%, transparent) 50%,
+    rgba(236, 233, 221, 0.06) 100%
+  );
+  background-size: 200% 100%;
+  animation: ai-shimmer 1.5s ease-in-out infinite;
+}
+
+.ai-think-bar--2 {
+  width: min(240px, 48%);
+  animation-delay: 0.15s;
+}
+
+.ai-think-bar--3 {
+  width: min(180px, 36%);
+  animation-delay: 0.3s;
+}
+
+@keyframes ai-shimmer {
+  from {
+    background-position: 140% 0;
+  }
+  to {
+    background-position: -40% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-empty-glyph,
+  .ai-think-glyph,
+  .ai-think-bar {
+    animation: none;
+  }
+}
+
+.ai-go--ghost {
+  background: transparent;
+  box-shadow: none;
+  color: var(--muted);
+  border: 1px solid var(--line);
+  font-weight: 400;
+  font-size: 11.5px;
+  padding: 9px 12px;
+}
+
+.ai-go--ghost:hover:not(:disabled) {
+  color: var(--ink);
+  box-shadow: none;
+  transform: none;
+}
+
+.ai-empty-glyph,
+.ai-think-glyph {
+  font-size: 62px;
+  margin-bottom: 10px;
+  opacity: 0.9;
+}

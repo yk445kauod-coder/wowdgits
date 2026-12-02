@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState, type CSSProperties } from 'react';
 import { toast } from 'sonner';
 import { docFor, defaults } from '../lib/doc';
 import { designWidget, encodeDesign } from '../lib/compose';
@@ -18,7 +18,6 @@ import {
   type WidgetSpec,
 } from '../lib/ai';
 import { WidgetFrame } from './WidgetFrame';
-import { Seg } from './ui';
 import type { Widget } from '../lib/types';
 
 interface Out {
@@ -35,13 +34,15 @@ interface HistoryItem extends Out {
   ts: number;
 }
 
-const MODES: { label: string; value: AiMode }[] = [
-  { label: 'Component', value: 'design' },
-  { label: 'Motion', value: 'motion' },
-  { label: 'Page', value: 'page' },
-  { label: 'System', value: 'system' },
-  { label: 'Widget', value: 'widget' },
+const MODES: { label: string; value: AiMode; icon: string; color: string; hint: string }[] = [
+  { label: 'Component', value: 'design', icon: '◆', color: '#8fd8ff', hint: 'card, form, panel' },
+  { label: 'Motion', value: 'motion', icon: '◐', color: '#b9a2ff', hint: 'GSAP animation' },
+  { label: 'Page', value: 'page', icon: '▤', color: '#f0b866', hint: 'full landing' },
+  { label: 'System', value: 'system', icon: '❖', color: '#ff9ec4', hint: 'brand tokens' },
+  { label: 'Widget', value: 'widget', icon: '{ }', color: '#7ee7c7', hint: 'raw html/js' },
 ];
+
+const modeColor = (m: AiMode) => MODES.find((x) => x.value === m)?.color ?? '#d8ff4a';
 
 const EXAMPLES: Record<AiMode, string[]> = {
   design: [
@@ -287,7 +288,7 @@ export function AiStudio() {
   };
 
   return (
-    <div className="ai">
+    <div className="ai" style={{ '--ma': modeColor(mode) } as CSSProperties}>
       <header className="st-head">
         <div className="st-head-copy">
           <a className="st-back" href="#/">
@@ -311,7 +312,24 @@ export function AiStudio() {
             <span>TEXT OR FILES</span>
           </div>
           <div className="ai-brief-body">
-            <Seg value={mode} options={MODES} onChange={(m) => setMode(m)} label="What should it build?" />
+            <div className="ai-modes" role="group" aria-label="What should it build?">
+              {MODES.map((m) => (
+                <button
+                  key={m.value}
+                  type="button"
+                  className={`ai-mode ${mode === m.value ? 'is-on' : ''}`}
+                  style={{ '--mc': m.color } as CSSProperties}
+                  aria-pressed={mode === m.value}
+                  onClick={() => setMode(m.value)}
+                >
+                  <span className="ai-mode-icon" aria-hidden="true">
+                    {m.icon}
+                  </span>
+                  <span className="ai-mode-label">{m.label}</span>
+                  <span className="ai-mode-hint">{m.hint}</span>
+                </button>
+              ))}
+            </div>
 
             <label className="ai-field">
               <span className="ui-label">Prompt</span>
@@ -360,7 +378,10 @@ export function AiStudio() {
             )}
 
             <button type="button" className="ai-go" onClick={() => run(false)} disabled={busy}>
-              {busy ? 'Generating…' : 'Generate →'}
+              <span>{busy ? 'Generating…' : 'Generate'}</span>
+              <span className="ai-go-arrow" aria-hidden="true">
+                →
+              </span>
             </button>
             <button type="button" className="ai-go ai-go--ghost" onClick={() => run(true)} disabled={busy}>
               Offline generator
@@ -371,7 +392,7 @@ export function AiStudio() {
           </div>
         </section>
 
-        <section className="ai-out">
+        <section className="ai-out" style={{ '--ma': modeColor(out?.mode ?? mode) } as CSSProperties}>
           <div className="st-tabs">
             <button type="button" className={tab === 'preview' ? 'is-on' : ''} onClick={() => setTab('preview')}>
               Preview
@@ -384,8 +405,21 @@ export function AiStudio() {
             </span>
           </div>
 
-          {!out ? (
+          {busy ? (
+            <div className="ai-thinking">
+              <span className="ai-think-glyph" aria-hidden="true">
+                ✳
+              </span>
+              <span className="ai-think-text">Writing your {MODES.find((m) => m.value === mode)?.label.toLowerCase()}…</span>
+              <span className="ai-think-bar" aria-hidden="true" />
+              <span className="ai-think-bar ai-think-bar--2" aria-hidden="true" />
+              <span className="ai-think-bar ai-think-bar--3" aria-hidden="true" />
+            </div>
+          ) : !out ? (
             <div className="ai-empty">
+              <span className="ai-empty-glyph" aria-hidden="true">
+                ✳
+              </span>
               <p>Nothing generated yet.</p>
               <span>Pick a mode, write a brief, hit Generate. The result lands here, live.</span>
             </div>
