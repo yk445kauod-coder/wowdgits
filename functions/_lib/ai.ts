@@ -128,7 +128,7 @@ function userPrompt(mode: Mode, prompt: string, files: { name: string; text: str
   return out;
 }
 
-async function callGemini(key: string, system: string, user: string): Promise<string> {
+async function callGemini(key: string, system: string, user: string, maxTokens = 4096): Promise<string> {
   const res = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
     {
@@ -139,7 +139,7 @@ async function callGemini(key: string, system: string, user: string): Promise<st
         contents: [{ role: 'user', parts: [{ text: user }] }],
         generationConfig: {
           temperature: 0.85,
-          maxOutputTokens: 4096,
+          maxOutputTokens: maxTokens,
           responseMimeType: 'application/json',
         },
       }),
@@ -370,13 +370,14 @@ export async function generate(
   const geminiKey = env.GEMINI_API_KEY || env.GEMINI_API_KEY_ALT;
   const pollKey = env.POLLINATIONS_API_KEY;
   const orKey = env.OPENROUTER_API_KEY || env.OPENROTER_API_KEY;
-  if (geminiKey) attempts.push({ name: 'gemini-2.5-flash', key: geminiKey, run: (k) => callGemini(k, system, user) });
+  const tokens = mode === 'widget' || mode === 'page' ? 8192 : 4096;
+  if (geminiKey) attempts.push({ name: 'gemini-2.5-flash', key: geminiKey, run: (k) => callGemini(k, system, user, tokens) });
   if (pollKey) attempts.push({ name: 'pollinations/openai', key: pollKey, run: (k) => callPollinations(k, system, user) });
   if (orKey) attempts.push({ name: 'openrouter', key: orKey, run: (k) => callOpenRouter(k, system, user) });
 
   if (!attempts.length) throw new Error('no AI provider configured');
 
-  let lastError = 'unknown error';
+  const failures: string[] = [];
   for (const attempt of attempts) {
     try {
       const raw = await attempt.run(attempt.key!);
@@ -389,8 +390,8 @@ export async function generate(
       else result = coercePage(json.page ?? json);
       return { provider: attempt.name, ms: Date.now() - started, result };
     } catch (err: any) {
-      lastError = `${attempt.name}: ${err?.message ?? err}`;
+      failures.push(`${attempt.name}: ${err?.message ?? err}`);
     }
   }
-  throw new Error(lastError);
+  throw new Error(failures.join(' · ') || 'unknown error');
 }
