@@ -102,14 +102,4 @@ export const SERVICES = [
     url: 'https://fonts.google.com/',
     note: 'Instrument Serif, Instrument Sans and JetBrains Mono, served free.',
   },
-  {
-    name: 'Lorem Picsum',
-    url: 'https://picsum.photos/',
-    note: 'Free placeholder photography used by the gallery widgets.',
-  },
-  {
-    name: 'Iconify',
-    url: 'https://iconify.design/',
-    note: 'Open icon sets (Lucide, Phosphor, Tabler) behind the icon pickers.',
-  },
 ];

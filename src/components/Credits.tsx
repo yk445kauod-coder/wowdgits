@@ -121,8 +121,8 @@ export function Credits() {
             <a href="https://gsap.com/standard-license" target="_blank" rel="noreferrer">
               standard licence
             </a>
-            ; every other library here is MIT or ISC. Fonts are served by Google Fonts, libraries by
-            jsDelivr, photography by Lorem Picsum.
+            ; every other library here is MIT or ISC. Fonts are served by Google Fonts and libraries
+            by jsDelivr.
           </p>
         </div>
       </section>
