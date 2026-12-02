@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties } from 'react';
-import { docFor, embedUrl, iframeSnippet, sourceOf, defaults } from '../lib/doc';
+import { depsOf, docFor, embedUrl, iframeSnippet, sourceOf, defaults } from '../lib/doc';
 import { downloadFile } from '../lib/clipboard';
 import { WIDGETS, familyOf, indexOf } from '../lib/registry';
 import type { Control, Props, Widget } from '../lib/types';
@@ -137,6 +137,7 @@ export function Detail({ widget }: { widget: Widget }) {
     [widget, props, origin, transparent],
   );
   const snippet = useMemo(() => iframeSnippet(url, widget), [url, widget]);
+  const deps = useMemo(() => depsOf(widget), [widget]);
 
   const code =
     codeTab === 'standalone'
@@ -287,6 +288,12 @@ export function Detail({ widget }: { widget: Widget }) {
                       </button>
                     ))}
                   </div>
+                  {deps.length > 0 && (
+                    <p className="dep-note">
+                      Loads {deps.map((d) => d.name).join(' + ')} from jsDelivr ·{' '}
+                      {[...new Set(deps.map((d) => d.license))].join(' / ')}
+                    </p>
+                  )}
                   <CodeBlock
                     code={code}
                     label={codeTab === 'standalone' ? 'index.html' : `${widget.id}.${codeTab}`}
@@ -343,6 +350,24 @@ export function Detail({ widget }: { widget: Widget }) {
                 </>
               )}
             </div>
+          </div>
+
+          <div className="d-footcard">
+            <span className="d-footcard-k">Built with</span>
+            {deps.length ? (
+              <ul className="dep-list">
+                {deps.map((d) => (
+                  <li key={d.url}>
+                    <a href={d.repo} target="_blank" rel="noreferrer">
+                      {d.name}
+                    </a>
+                    <span>{d.license}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>No dependencies — plain HTML, CSS and JavaScript.</p>
+            )}
           </div>
 
           <div className="d-footcard">

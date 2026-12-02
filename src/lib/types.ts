@@ -1,4 +1,14 @@
-export type FamilyId = 'glassify' | 'classic' | 'tricheck' | 'generic' | 'kinetic';
+export type FamilyId =
+  | 'glassify'
+  | 'classic'
+  | 'tricheck'
+  | 'generic'
+  | 'kinetic'
+  | 'motion'
+  | 'retro'
+  | 'data'
+  | 'effects'
+  | 'frameworks';
 
 export type Props = Record<string, string | number | boolean>;
 
@@ -6,6 +16,23 @@ export interface Source {
   html: string;
   css: string;
   js?: string;
+}
+
+/** A third-party library the widget loads from a CDN. */
+export interface Dep {
+  name: string;
+  url: string;
+  kind: 'js' | 'css';
+  license: string;
+  repo: string;
+}
+
+/** Something the widget was adapted from or inspired by. */
+export interface Credit {
+  name: string;
+  url: string;
+  license: string;
+  note?: string;
 }
 
 export type Control =
@@ -41,6 +68,9 @@ export interface Widget {
   /** stage tone the widget is designed for */
   bg?: 'dark' | 'light';
   controls?: Control[];
+  /** libraries loaded from a CDN before the widget runs */
+  deps?: Dep[];
+  credits?: Credit[];
   build(p: Props): Source;
 }
 
@@ -87,5 +117,40 @@ export const FAMILIES: Family[] = [
     tagline: 'Type that moves, breathes and refuses to sit still.',
     accent: '#ff8a6b',
     numeral: '05',
+  },
+  {
+    id: 'motion',
+    name: 'Motion',
+    tagline: 'Real timelines, springs and physics — powered by GSAP.',
+    accent: '#86efac',
+    numeral: '06',
+  },
+  {
+    id: 'retro',
+    name: 'Retro',
+    tagline: 'Windows 98, pixel for pixel — powered by 98.css.',
+    accent: '#c9c9c9',
+    numeral: '07',
+  },
+  {
+    id: 'data',
+    name: 'Data',
+    tagline: 'Charts that ship — powered by Chart.js.',
+    accent: '#7dd3fc',
+    numeral: '08',
+  },
+  {
+    id: 'effects',
+    name: 'Effects',
+    tagline: 'Particles and WebGL — powered by tsParticles and three.js.',
+    accent: '#f472b6',
+    numeral: '09',
+  },
+  {
+    id: 'frameworks',
+    name: 'Frameworks',
+    tagline: 'Production UI kits — daisyUI, Bootstrap and friends.',
+    accent: '#38bdf8',
+    numeral: '10',
   },
 ];

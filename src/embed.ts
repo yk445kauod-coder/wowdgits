@@ -6,15 +6,11 @@ const params = new URLSearchParams(window.location.search);
 const widget = WIDGET_MAP.get(params.get('id') ?? '');
 
 function mount(html: string) {
-  const parsed = new DOMParser().parseFromString(html, 'text/html');
-  document.head.innerHTML = parsed.head.innerHTML;
-  document.body.innerHTML = parsed.body.innerHTML;
-  parsed.querySelectorAll('script').forEach((old) => {
-    const script = document.createElement('script');
-    for (const attr of Array.from(old.attributes)) script.setAttribute(attr.name, attr.value);
-    script.textContent = old.textContent;
-    document.body.appendChild(script);
-  });
+  // document.write keeps parser semantics: CDN <script> tags execute in order,
+  // before the widget's inline script. Re-creating them with DOM APIs would not.
+  const doc = document.open('text/html', 'replace');
+  doc.write(html);
+  doc.close();
 }
 
 if (!widget) {

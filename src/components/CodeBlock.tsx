@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toast } from 'sonner';
 import { copyText } from '../lib/clipboard';
 
 export function CopyButton({
@@ -19,6 +20,7 @@ export function CopyButton({
         const done = await copyText(text);
         if (done) {
           setOk(true);
+          toast.success('Copied to clipboard');
           window.setTimeout(() => setOk(false), 1600);
         }
       }}

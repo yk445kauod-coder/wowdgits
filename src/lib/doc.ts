@@ -1,4 +1,4 @@
-import type { Props, Source, Widget } from './types';
+import type { Dep, Props, Source, Widget } from './types';
 
 export const FONT_HREF =
   'https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap';
@@ -17,6 +17,12 @@ export function sourceOf(w: Widget, props: Props = {}): Source {
   return w.build(resolveProps(w, props));
 }
 
+/** Unique CDN dependencies, in the order the widget declares them. */
+export function depsOf(w: Widget): Dep[] {
+  const seen = new Set<string>();
+  return (w.deps ?? []).filter((d) => (seen.has(d.url) ? false : (seen.add(d.url), true)));
+}
+
 const STAGE: Record<'dark' | 'light', string> = {
   dark: 'radial-gradient(130% 120% at 50% 0%, #1a1a21 0%, #0b0b0d 62%)',
   light: 'radial-gradient(130% 120% at 50% 0%, #fbf9f3 0%, #e8e3d6 72%)',
@@ -29,7 +35,14 @@ export function docFor(
   opts: { transparent?: boolean } = {},
 ): string {
   const s = sourceOf(w, props);
-  const bg = opts.transparent ? 'transparent' : STAGE[w.bg ?? 'dark'];
+  const bg = opts.transparent
+    ? 'transparent'
+    : w.family === 'retro'
+      ? '#c0c0c0'
+      : STAGE[w.bg ?? 'dark'];
+  const deps = depsOf(w);
+  const depCss = deps.filter((d) => d.kind === 'css');
+  const depJs = deps.filter((d) => d.kind === 'js');
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -40,6 +53,7 @@ export function docFor(
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="${FONT_HREF}" rel="stylesheet" />
+${depCss.map((d) => `<link rel="stylesheet" href="${d.url}" crossorigin="anonymous" />`).join('\n')}
 <style>
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0}
@@ -49,6 +63,7 @@ ${s.css}
 </head>
 <body>
 ${s.html}
+${depJs.map((d) => `<script src="${d.url}" crossorigin="anonymous"></script>`).join('\n')}
 ${s.js ? `<script>\n${s.js}\n</script>` : ''}
 </body>
 </html>`;

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { motion } from 'motion/react';
 import { iframeSnippet } from '../lib/doc';
-import { WIDGETS, WIDGET_MAP, countOf, familyOf, indexOf, searchWidgets } from '../lib/registry';
+import { LIBRARY_COUNT, WIDGETS, WIDGET_MAP, countOf, familyOf, indexOf, searchWidgets } from '../lib/registry';
 import { FAMILIES, type FamilyId, type Widget } from '../lib/types';
 import { CodeBlock } from './CodeBlock';
 import { Stage } from './WidgetFrame';
@@ -10,9 +11,12 @@ const HERO_IDS = ['glass-pricing', 'kin-marquee', 'classic-clock', 'tri-switch',
 function Card({ widget, i }: { widget: Widget; i: number }) {
   const fam = familyOf(widget);
   return (
-    <article
+    <motion.article
       className="card"
-      style={{ '--fa': fam.accent, animationDelay: `${Math.min(i, 12) * 45}ms` } as CSSProperties}
+      style={{ '--fa': fam.accent } as CSSProperties}
+      initial={{ opacity: 0, y: 18 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.55, delay: Math.min(i, 12) * 0.035, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="card-stage">
         <Stage widget={widget} height={280} />
@@ -28,11 +32,12 @@ function Card({ widget, i }: { widget: Widget; i: number }) {
             {fam.name} · {widget.tags.slice(0, 2).join(' / ')}
           </span>
         </span>
+        {widget.deps?.[0] && <span className="card-lib">{widget.deps[0].name.split(' ')[0]}</span>}
         <span className="card-arrow" aria-hidden="true">
           ↗
         </span>
       </a>
-    </article>
+    </motion.article>
   );
 }
 
@@ -77,6 +82,7 @@ export function Gallery() {
             <a href="#library">Library</a>
             <a href="#families">Families</a>
             <a href="#how">How it works</a>
+            <a href="#/credits">Credits</a>
           </nav>
           <div className="topbar-right">
             <button
@@ -110,9 +116,10 @@ export function Gallery() {
               Widgets that make people <em>stop</em> scrolling.
             </h1>
             <p className="lede">
-              {WIDGETS.length} hand-built components across five families — frosted glass, analogue
-              knobs, honest three-state controls, and type that refuses to sit still. Each one is
-              plain HTML, CSS and JavaScript. Copy the source, or drop in a single iframe.
+              {WIDGETS.length} widgets across {FAMILIES.length} families — frosted glass, analogue
+              knobs, honest three-state controls, and type that refuses to sit still. Some are
+              hand-built with zero dependencies; the rest run on production libraries — GSAP,
+              Chart.js, three.js, tsParticles, 98.css, daisyUI and Bootstrap.
             </p>
             <div className="hero-actions">
               <a className="btn btn-lime" href="#library">
@@ -132,8 +139,8 @@ export function Gallery() {
                 <dd>{FAMILIES.length}</dd>
               </div>
               <div>
-                <dt>Dependencies</dt>
-                <dd>0</dd>
+                <dt>Libraries</dt>
+                <dd>{LIBRARY_COUNT}</dd>
               </div>
               <div>
                 <dt>License</dt>
@@ -205,7 +212,7 @@ export function Gallery() {
 
         <section className="families shell" id="families">
           <div className="section-head">
-            <h2>Five families</h2>
+            <h2>Ten families</h2>
             <span className="section-note">every widget belongs to one</span>
           </div>
           <div className="fam-grid">
@@ -319,8 +326,9 @@ export function Gallery() {
               <span className="how-num">01</span>
               <h3>Copy the source</h3>
               <p>
-                Every widget ships as one self-contained block of HTML, CSS and vanilla JavaScript.
-                Paste it anywhere — WordPress, a Rails view, a static page.
+                Every widget ships as one self-contained block of HTML, CSS and JavaScript. Hand-built
+                ones have zero dependencies; library-powered ones carry pinned CDN script tags. Paste
+                it anywhere — WordPress, a Rails view, a static page.
               </p>
               <CodeBlock
                 label="standalone.html"
@@ -368,8 +376,8 @@ export function Gallery() {
               wowdges<span>✳</span>
             </p>
             <p>
-              A library of web widgets, built by hand. Plain HTML, CSS and JavaScript — no
-              frameworks, no dependencies, no tracking.
+              A library of web widgets. Hand-built ones ship zero dependencies; the rest load pinned
+              open-source builds from jsDelivr. No tracking, no accounts.
             </p>
             <p className="foot-made">Made to be copied, embedded and taken apart.</p>
           </div>
@@ -396,9 +404,12 @@ export function Gallery() {
               <h4>Colophon</h4>
               <ul className="plain">
                 <li>{WIDGETS.length} widgets</li>
-                <li>Zero dependencies</li>
+                <li>{LIBRARY_COUNT} libraries</li>
                 <li>MIT licensed</li>
                 <li>Built in Cairo</li>
+                <li>
+                  <a href="#/credits">Credits &amp; licences</a>
+                </li>
               </ul>
             </div>
           </div>
