@@ -4,6 +4,23 @@ import type { Kit } from './kits';
 export function kitCss(k: Kit): string {
   const controlRadius = k.pill > 0.6 ? 999 : Math.max(2, Math.round(k.radius * 0.75));
   const border = k.borderWidth > 0 ? `${k.borderWidth}px solid ${k.border}` : 'none';
+  const elev = k.elevation ?? 'soft';
+  const controlShadow =
+    elev === 'hard'
+      ? '4px 4px 0 var(--wk-ink)'
+      : elev === 'bevel'
+        ? 'inset 1px 1px 0 rgba(255,255,255,.65), inset -1px -1px 0 rgba(0,0,0,.28)'
+        : elev === 'glow'
+          ? '0 0 22px -6px var(--wk-primary)'
+          : elev === 'flat'
+            ? 'none'
+            : '0 1px 2px rgba(0,0,0,.06)';
+  const press =
+    elev === 'hard'
+      ? '.wk-btn:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--wk-ink)}'
+      : elev === 'bevel'
+        ? '.wk-btn:active{box-shadow:inset -1px -1px 0 rgba(255,255,255,.65), inset 1px 1px 0 rgba(0,0,0,.28)}'
+        : '';
   return `:root{
   --wk-bg:${k.bg}; --wk-surface:${k.surface}; --wk-ink:${k.ink}; --wk-muted:${k.muted};
   --wk-border:${k.border}; --wk-primary:${k.primary}; --wk-on-primary:${k.onPrimary};
@@ -29,10 +46,11 @@ h2{font-size:var(--wk-h2);letter-spacing:var(--wk-tracking);margin:0 0 calc(var(
   background:var(--wk-primary);color:var(--wk-on-primary);
   border:${border};border-radius:var(--wk-control-radius);
   padding:calc(var(--wk-space) * 2.5) calc(var(--wk-space) * 5);
-  font:inherit;font-weight:600;${k.uppercase ? 'text-transform:uppercase;letter-spacing:.08em;' : ''}
-  cursor:pointer;
+  font:inherit;font-weight:${elev === 'bevel' || elev === 'hard' ? 700 : 600};${k.uppercase ? 'text-transform:uppercase;letter-spacing:.08em;' : ''}
+  box-shadow:${controlShadow};cursor:pointer;
 }
-.wk-btn:hover{filter:brightness(1.06)}
+.wk-btn:hover{filter:brightness(1.05)}
+${press}
 .wk-btn--ghost{background:transparent;color:var(--wk-ink)}
 
 .wk-input{

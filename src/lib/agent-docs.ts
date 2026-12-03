@@ -1,3 +1,4 @@
+import { PAGES } from './landing';
 import { KITS } from './kits.generated';
 import { WIDGETS, familyOf } from './registry';
 import { FAMILIES } from './types';
@@ -39,6 +40,7 @@ Endpoint: ${ORIGIN}/mcp — streamable HTTP, JSON-RPC 2.0, no auth.
 ## Browse
 ${ORIGIN}/#/ — search ${WIDGETS.length} widgets
 ${ORIGIN}/#/brands — ${KITS.length} design kits
+${ORIGIN}/#/pages — ${PAGES.length} ready landing pages
 ${ORIGIN}/llms.txt — compact index for agents
 `;
 }
@@ -63,6 +65,9 @@ export function llmsTxt(): string {
 
 ## Families
 ${families}
+
+## Pages
+${PAGES.map((p) => `- ${p.id} — ${p.name}, ${p.sections.reduce((n, s) => n + s.widgets.length, 0)} widgets on kit ${p.kit}`).join('\n')}
 
 ## Widgets
 ${widgets}

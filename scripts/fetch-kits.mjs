@@ -13,6 +13,7 @@
  * Usage: node scripts/fetch-kits.mjs
  */
 import { mkdir, writeFile } from 'node:fs/promises';
+import { EXTRA_BRANDS, EXTRA_DS } from './kits-extra.mjs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -1352,15 +1353,24 @@ function validate(kits) {
   }
   const ds = kits.filter((k) => k.kind === 'ds').length;
   const brandCount = kits.filter((k) => k.kind === 'brand').length;
-  if (kits.length < 105) throw new Error('need >= 105 kits, got ' + kits.length);
-  if (ds < 55) throw new Error('need >= 55 ds kits, got ' + ds);
-  if (brandCount < 50) throw new Error('need >= 50 brand kits, got ' + brandCount);
+  if (kits.length < 200) throw new Error('need >= 200 kits, got ' + kits.length);
+  if (ds < 100) throw new Error('need >= 100 ds kits, got ' + ds);
+  if (brandCount < 100) throw new Error('need >= 100 brand kits, got ' + brandCount);
   return { ds, brandCount };
 }
 
 async function main() {
   const ds = await designSystems();
-  const kits = [...ds, ...BRANDS];
+  const seen = new Set([...ds, ...BRANDS].map((k) => k.id));
+  const extra = [...EXTRA_DS, ...EXTRA_BRANDS].filter((k) => {
+    if (seen.has(k.id)) {
+      console.warn('skip duplicate kit id: ' + k.id);
+      return false;
+    }
+    seen.add(k.id);
+    return true;
+  });
+  const kits = [...ds, ...extra, ...BRANDS];
   const counts = validate(kits);
 
   const body = kits.map((k) => '  ' + JSON.stringify(k) + ',').join('\n');

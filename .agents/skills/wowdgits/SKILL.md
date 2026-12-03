@@ -22,6 +22,7 @@ Endpoint: https://wowdgits.pages.dev/mcp — streamable HTTP, JSON-RPC 2.0, no a
 4. `compose_design {kit, blocks}` — one component when no widget fits.
 5. `compose_page {kit, title, sections}` — a full page.
 6. `create_widget {kit, name, blocks}` — a brand-new widget.
+7. `list_pages` / `get_page {id}` — a whole landing page as one document.
 
 ```bash
 curl -s https://wowdgits.pages.dev/mcp \
@@ -37,6 +38,7 @@ curl -s https://wowdgits.pages.dev/mcp \
 - Tell the user which kit and which widget you used, with the page URL.
 
 ## Browse
-- https://wowdgits.pages.dev/#/ — search 141 widgets
-- https://wowdgits.pages.dev/#/brands — 118 design kits
+- https://wowdgits.pages.dev/#/ — search 206 widgets
+- https://wowdgits.pages.dev/#/brands — 225 design kits
+- https://wowdgits.pages.dev/#/pages — 8 ready landing pages
 - https://wowdgits.pages.dev/llms.txt — compact index

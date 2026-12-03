@@ -11,6 +11,7 @@ import {
 import { defaults, embedUrl, iframeSnippet, resolveProps, sourceOf } from '../../src/lib/doc';
 import { kitCss, kitRules } from '../../src/lib/kit-css';
 import { BLOCK_CATALOGUE, BLOCK_KINDS, ORIGIN, PROMPTS, RESOURCES } from '../../src/lib/mcp-spec';
+import { PAGES, landingDoc, pageWidgetCount } from '../../src/lib/landing';
 import { WIDGETS, WIDGET_MAP, familyOf } from '../../src/lib/registry';
 import { llmsTxt, skillMarkdown } from '../../src/lib/agent-docs';
 import { themeById } from '../../src/lib/tokens';
@@ -742,6 +743,54 @@ function createWidget(args: Record<string, unknown>, origin: string): ToolResult
   };
 }
 
+
+function listPages(origin: string): ToolResult {
+  const pages = PAGES.map((p) => ({
+    id: p.id,
+    name: p.name,
+    blurb: p.blurb,
+    kit: p.kit,
+    widgets: pageWidgetCount(p),
+    sections: p.sections.map((s) => s.heading),
+  }));
+  const body = pages.map((p) => `- **${p.name}** \`${p.id}\` — ${p.widgets} widgets on kit \`${p.kit}\`. ${p.blurb}`).join('\n');
+  return {
+    content: [
+      text(`# ${pages.length} ready pages\n\n${body}\n\nCall get_page for the full document.`),
+      ...pages.slice(0, 4).map((p) => link(`${origin}/#/pages/${p.id}`, p.name, p.blurb)),
+    ],
+    structuredContent: { pages },
+  };
+}
+
+function getPage(args: Record<string, unknown>, origin: string): ToolResult {
+  const id = strArg(args.id);
+  const page = PAGES.find((p) => p.id === id);
+  if (!page) {
+    return {
+      content: [
+        text(`No page "${id}". Available: ${PAGES.map((p) => `\`${p.id}\``).join(', ')}.`),
+      ],
+      isError: true,
+    };
+  }
+  const html = landingDoc(page, origin);
+  return {
+    content: [
+      text(`# ${page.name}\n\n${page.blurb}\n\n**Kit** ${page.kit} · **${pageWidgetCount(page)} widgets**\n\n\`\`\`html\n${html}\n\`\`\``),
+      link(`${origin}/#/pages/${page.id}`, page.name, 'Live page'),
+    ],
+    structuredContent: {
+      id: page.id,
+      name: page.name,
+      kit: page.kit,
+      widgets: pageWidgetCount(page),
+      html,
+      previewUrl: `${origin}/#/pages/${page.id}`,
+    },
+  };
+}
+
 function getSkill(origin: string): ToolResult {
   return {
     content: [text(skillMarkdown()), link(`${origin}/skill.md`, 'skill.md', 'Hosted copy', 'text/markdown')],
@@ -763,6 +812,8 @@ export const TOOL_HANDLERS: Record<string, (args: Record<string, unknown>, origi
   compose_design: composeDesign,
   compose_page: composePage,
   create_widget: createWidget,
+  list_pages: listPages,
+  get_page: getPage,
   get_skill: getSkill,
 };
 

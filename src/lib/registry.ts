@@ -1,5 +1,9 @@
 import { batch } from '../widgets/batch';
 import { batch2 } from '../widgets/batch2';
+import { batch3 } from '../widgets/batch3';
+import { batch4 } from '../widgets/batch4';
+import { batch5 } from '../widgets/batch5';
+import { batch6 } from '../widgets/batch6';
 import { classic } from '../widgets/classic';
 import { data } from '../widgets/data';
 import { effects } from '../widgets/effects';
@@ -26,6 +30,10 @@ export const WIDGETS: Widget[] = [
   ...frameworks,
   ...batch,
   ...batch2,
+  ...batch3,
+  ...batch4,
+  ...batch5,
+  ...batch6,
 ];
 
 export const WIDGET_MAP = new Map(WIDGETS.map((w) => [w.id, w]));

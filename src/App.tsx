@@ -9,6 +9,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { Gallery } from './components/Gallery';
 import { MotionStudio } from './components/MotionStudio';
 import { SavedDesign } from './components/SavedDesign';
+import { LandingDetail, Landings } from './components/Landings';
 import { Mcp } from './components/Mcp';
 import { Studio } from './components/Studio';
 import { System } from './components/System';
@@ -29,6 +30,8 @@ export function App() {
   const isMotion = /^#\/motion/.test(hash);
   const isSystem = /^#\/system/.test(hash);
   const isMcp = /^#\/mcp/.test(hash);
+  const pageId = (hash.match(/^#\/pages\/([\w-]+)/) || [])[1];
+  const isPages = /^#\/pages/.test(hash);
   const isHow = /^#\/how/.test(hash);
   const isBrands = /^#\/brands\/?$/.test(hash);
   const brandId = hash.match(/^#\/brands\/([a-z0-9-]+)/i)?.[1];
@@ -62,7 +65,7 @@ export function App() {
             : isSystem
               ? 'Design system — wowdgits'
               : 'wowdgits — a library of web widgets';
-  }, [hash, widget, familyId, isHow, isBrands, brandId, isCredits, isStudio, isMotion, isSystem, isMcp]);
+  }, [hash, widget, familyId, isHow, isBrands, brandId, isCredits, isStudio, isMotion, isSystem, isMcp, isPages, pageId]);
 
   useEffect(() => {
     if (!widget) return;
@@ -91,6 +94,10 @@ export function App() {
         <System key="system" />
       ) : isMcp ? (
         <Mcp key="mcp" />
+      ) : pageId ? (
+        <LandingDetail key={pageId} id={pageId} />
+      ) : isPages ? (
+        <Landings key="pages" />
       ) : brandId ? (
         <BrandDetail key={brandId} id={brandId} />
       ) : isBrands ? (

@@ -139,6 +139,7 @@ export function Gallery() {
             <a href="#/mcp" className="topnav-ai">
               MCP
             </a>
+            <a href="#/pages">Pages</a>
             <a href="#/how">Embed guide</a>
           </nav>
           <div className="topbar-right">

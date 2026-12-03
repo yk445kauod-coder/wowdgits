@@ -1,4 +1,5 @@
 import { PALETTE, type BlockKind } from './compose';
+import { PAGES } from './landing';
 import { KITS } from './kits.generated';
 import { WIDGETS } from './registry';
 import { FAMILIES } from './types';
@@ -419,6 +420,60 @@ export const TOOLS: ToolSpec[] = [
       required: ['name', 'html', 'css', 'previewUrl'],
     },
     annotations: { title: 'Design a new widget', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'list_pages',
+    title: 'List ready pages',
+    description:
+      `The ${PAGES.length} landing pages assembled from the library — SaaS launch, portfolio, product, waitlist, dashboard tour, event, docs and an agent page. Each names the kit it uses and the widgets inside, so you can copy the structure or fetch the whole document with get_page.`,
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        pages: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: str('Page id.'),
+              name: str('Page name.'),
+              blurb: str('What it is for.'),
+              kit: str('Kit id.'),
+              widgets: int('Widgets on the page.'),
+              sections: { type: 'array', items: { type: 'string' } },
+            },
+            required: ['id', 'name', 'kit'],
+          },
+        },
+      },
+      required: ['pages'],
+    },
+    annotations: { title: 'List ready pages', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'get_page',
+    title: 'Get a ready page',
+    description:
+      'Return a complete landing page as one HTML document: kit tokens, sections and one iframe per widget. Use it when the user wants a whole page rather than a single block.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: str('Page id from list_pages.') },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        id: str('Page id.'),
+        name: str('Page name.'),
+        kit: str('Kit id.'),
+        widgets: int('Widgets on the page.'),
+        html: str('Complete HTML document.'),
+        previewUrl: str('Renders the page.'),
+      },
+      required: ['id', 'html', 'previewUrl'],
+    },
+    annotations: { title: 'Get a ready page', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: 'get_skill',

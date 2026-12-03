@@ -28,6 +28,8 @@ export type Kit = {
   uppercase: boolean;
   /** spacing unit in px */
   space: number;
+  /** how surfaces sit on the page — the biggest tell after radius */
+  elevation?: 'flat' | 'soft' | 'hard' | 'bevel' | 'glow';
   /** where the values come from */
   source: string;
   license: string;

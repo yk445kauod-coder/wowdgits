@@ -68,6 +68,10 @@ function checkSchema(name, structured, schema) {
 
 console.log(`wowdgits MCP conformance — ${ENDPOINT}\n`);
 
+const DISCOVERY = await fetch(ENDPOINT, { headers: { accept: 'application/json' } }).then((r) => r.json());
+const WIDGET_COUNT = DISCOVERY.widgets;
+const KIT_COUNT = DISCOVERY.kits;
+
 group('HTTP surface');
 {
   const res = await fetch(ENDPOINT, { headers: { accept: 'application/json' } });
@@ -161,7 +165,7 @@ let schemas = {};
 {
   const { body } = await rpc('tools/list');
   const tools = body.result?.tools ?? [];
-  ok('10 tools are listed', tools.length === 10, String(tools.length));
+  ok('12 tools are listed', tools.length === 12, String(tools.length));
   ok('every tool has a description', tools.every((t) => (t.description ?? '').length > 40));
   ok('every tool has an inputSchema', tools.every((t) => t.inputSchema?.type === 'object'));
   ok('every tool has an outputSchema', tools.every((t) => t.outputSchema?.type === 'object'));
@@ -187,7 +191,7 @@ group('search_widgets');
   checkSchema('search_widgets', r.structuredContent, schemas.search_widgets);
 
   const page1 = await tool('search_widgets', { query: '', limit: 3 });
-  ok('empty query paginates the whole library', page1.structuredContent.total === 141);
+  ok('empty query paginates the whole library', page1.structuredContent.total === WIDGET_COUNT, `${page1.structuredContent.total}/${WIDGET_COUNT}`);
   ok('nextCursor is returned', typeof page1.structuredContent.nextCursor === 'string');
   const page2 = await tool('search_widgets', { query: '', limit: 3, cursor: page1.structuredContent.nextCursor });
   const overlap = page2.structuredContent.widgets.filter((w) => page1.structuredContent.widgets.some((p) => p.id === w.id));
@@ -235,10 +239,10 @@ group('get_widget');
 group('list_kits / get_kit');
 {
   const all = await tool('list_kits', { limit: 100 });
-  ok('118 kits', all.structuredContent.total === 118, String(all.structuredContent.total));
+  ok(`${KIT_COUNT} kits`, all.structuredContent.total === KIT_COUNT, String(all.structuredContent.total));
   ok('pagination cursor offered', typeof all.structuredContent.nextCursor === 'string');
   const next = await tool('list_kits', { limit: 100, cursor: all.structuredContent.nextCursor });
-  ok('second kit page is short', next.structuredContent.count === 18, String(next.structuredContent.count));
+  ok('second kit page continues the list', next.structuredContent.count === Math.min(100, KIT_COUNT - 100), String(next.structuredContent.count));
 
   const ds = await tool('list_kits', { kind: 'ds', limit: 100 });
   ok('ds filter works', ds.structuredContent.kits.every((k) => k.kind === 'ds'));
@@ -347,6 +351,21 @@ group('create_widget');
 
   const noName = await tool('create_widget', { kit: 'stripe' });
   ok('missing name → -32602', noName.error?.code === -32602);
+}
+
+group('Ready pages');
+{
+  const list = await tool('list_pages');
+  ok('eight pages', list.structuredContent.pages.length === 8, String(list.structuredContent.pages.length));
+
+  const page = await tool('get_page', { id: 'saas-launch' });
+  ok('page returns a full document', page.structuredContent.html.startsWith('<!doctype html'));
+  ok('page carries the kit tokens', page.structuredContent.html.includes('--wk-primary'));
+  ok('page embeds widgets as iframes', page.structuredContent.html.includes('/embed.html?'));
+  checkSchema('get_page', page.structuredContent, schemas.get_page);
+
+  const missing = await tool('get_page', { id: 'nope' });
+  ok('unknown page → tool error', missing.isError === true);
 }
 
 group('get_skill');
