@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { motion } from 'motion/react';
-import { iframeSnippet } from '../lib/doc';
+import { toast } from 'sonner';
+import { copyText } from '../lib/clipboard';
+import { embedUrl, iframeSnippet } from '../lib/doc';
 import { LIBRARY_COUNT, WIDGETS, WIDGET_MAP, countOf, familyOf, indexOf, searchWidgets } from '../lib/registry';
 import { FAMILIES, type FamilyId, type Widget } from '../lib/types';
 import { CodeBlock } from './CodeBlock';
@@ -10,6 +12,12 @@ const HERO_IDS = ['glass-pricing', 'kin-marquee', 'classic-clock', 'tri-switch',
 
 function Card({ widget, i, live }: { widget: Widget; i: number; live: boolean }) {
   const fam = familyOf(widget);
+  const copyEmbed = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    const snippet = iframeSnippet(embedUrl(widget, {}, window.location.origin), widget);
+    if (await copyText(snippet)) toast.success(`Embed copied — ${widget.name}`);
+    else toast.error('Clipboard blocked by the browser');
+  };
   return (
     <motion.article
       className="card"
@@ -23,6 +31,9 @@ function Card({ widget, i, live }: { widget: Widget; i: number; live: boolean })
         <a className="card-open" href={`#/w/${widget.id}`}>
           Open <span aria-hidden="true">→</span>
         </a>
+        <button className="card-copy" type="button" onClick={copyEmbed}>
+          ⧉ Copy embed
+        </button>
       </div>
       <a className="card-meta" href={`#/w/${widget.id}`}>
         <span className="card-num">{String(indexOf(widget)).padStart(3, '0')}</span>

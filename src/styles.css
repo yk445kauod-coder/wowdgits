@@ -2731,3 +2731,69 @@ body {
   opacity: 0.95;
   transform: scale(1.15);
 }
+
+/* Quick embed copy straight from the grid */
+.card-copy {
+  position: absolute;
+  left: 20px;
+  bottom: 14px;
+  z-index: 4;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 10, 14, 0.74);
+  backdrop-filter: blur(10px);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #f4f1e8;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.22s, transform 0.22s, border-color 0.22s;
+}
+
+.card:hover .card-copy,
+.card:focus-within .card-copy {
+  opacity: 1;
+  transform: none;
+}
+
+.card-copy:hover {
+  border-color: color-mix(in srgb, var(--fa) 65%, transparent);
+  color: #fff;
+}
+
+/* One tidy filter row on desktop */
+@media (min-width: 920px) {
+  .filters {
+    flex-wrap: nowrap;
+  }
+
+  .chips {
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .search {
+    flex: 0 0 268px;
+  }
+}
+
+.chip {
+  white-space: nowrap;
+  flex: 0 0 auto;
+}
+
+@media (min-width: 920px) {
+  .filters .search {
+    background: rgba(10, 10, 12, 0.92);
+    box-shadow: -18px 0 18px -6px rgba(10, 10, 12, 0.92);
+  }
+}
