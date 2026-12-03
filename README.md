@@ -1,98 +1,102 @@
 # wowdgits
 
-A library of web widgets — glass, classic, tri-check, generic and kinetic typography families —
-plus four tools that generate widgets for you:
+A library of **206 live web widgets** and **225 design kits**, built so a person can copy a block
+and an agent can call it. Every widget is self-contained HTML, CSS and JS — no build step, no account.
+
+Live: <https://wowdgits.pages.dev> · Agents: <https://wowdgits.pages.dev/llms.txt> · MCP: `/mcp`
+
+## What is here
 
 | Route | What it is |
 | --- | --- |
-| `#/` | Gallery of 82 widgets, poster-first previews, filters and search |
-| `#/w/:id` | Widget detail: live stage, controls, copy HTML/CSS/JS, embed snippet |
-| `#/ai` | **AI agent** — text or file brief → component, motion study, page, design system, widget |
-| `#/studio` | No-code component studio (blocks, themes, export) |
-| `#/motion` | GSAP motion studio (12 presets, timeline controls) |
-| `#/system` | Design system: 8 themes, one token contract, `tokens.css` download |
-| `#/d/:id` | A saved AI design, shareable and embeddable |
-
-Live: <https://wowdgits.pages.dev>
+| `#/` | Gallery: search, filter by family, live poster previews |
+| `#/w/:id` | One widget: live stage, prop controls, HTML/CSS/JS, embed snippet |
+| `#/family/:id` | A family landing page |
+| `#/pages` | **8 ready landing pages** assembled from the library, copyable as one HTML file |
+| `#/brands` | 225 design kits — 107 design systems, 118 company looks — with tokens and CSS |
+| `#/studio` | Block composer over 126 themes |
+| `#/system` | Token contract: colour, type, spacing, motion |
+| `#/motion` | Motion presets and a timeline |
+| `#/mcp` | The MCP server, its tools, resources and prompts |
+| `#/how` | How to embed, in four steps |
+| `#/credits` | Sources and licences |
 
 ## Stack
 
-- **Frontend** — Vite + React + TypeScript, hash routing, no UI framework. Widgets are rendered in
-  iframes from generated source, so each preview is exactly what you copy.
-- **Backend** — Cloudflare Pages Functions (`functions/`), D1 for storage, free AI providers.
-- **AI** — Gemini (`gemini-2.5-flash`) → Pollinations → OpenRouter, in that order. Output is
-  validated against the widget schema before it ever reaches the browser.
+- **Frontend** — Vite + React 19 + TypeScript. Hash routing, no UI framework, no CSS framework.
+  Widgets render in iframes from the same source you copy, so the preview cannot drift from the code.
+- **Backend** — Cloudflare Pages Functions: a stateless MCP server (`functions/mcp.ts`), a preview
+  renderer (`functions/preview.ts`), sitemap, health and the agent docs (`llms.txt`, `skill.md`).
+- **Data** — everything is generated at build time from `src/lib/registry.ts` (widgets) and
+  `src/lib/kits.generated.ts` (kits). No database, no runtime secrets.
 
-## AI agent
-
-Five modes, one endpoint:
-
-| Mode | Output | You get |
-| --- | --- | --- |
-| `design` | `Design` (blocks + theme) | live card, copy code, embed, open in studio |
-| `motion` | `MotionSpec` | GSAP animation, copy code, embed, open in motion studio |
-| `page` | `PageSpec` (sections) | full landing page, copy code |
-| `system` | token set | palette + `:root` CSS, preview |
-| `widget` | raw HTML/CSS/JS | sandboxed preview, code |
-
-The response is parsed as JSON, clamped (`width` ≤ 980, `padding` ≤ 64, block kinds whitelisted,
-≤ 12 blocks, ≤ 24 sections) and, for `widget` mode, scanned for `fetch`, `eval`, `localStorage`,
-`document.cookie` and friends — a hit downgrades the result instead of shipping it.
-
-### API
-
-| Endpoint | Method | Notes |
-| --- | --- | --- |
-| `/api/ai` | `GET` | provider availability |
-| `/api/ai` | `POST` | `{mode, prompt, files?, theme?}` — 20 requests / 10 min per IP, prompt ≤ 4000 chars, 3 files × 3000 chars |
-| `/api/designs` | `GET` | recent saved designs |
-| `/api/designs` | `POST` | save `{kind, title, spec, theme, prompt, provider}` → `{id, url, embed}` |
-| `/api/designs/:id` | `GET` | fetch one, increments `views` |
-
-## Local development
+## Agents
 
 ```bash
-npm install
-npm run dev          # UI only; AI calls fall back to the offline generator
-npm run dev:worker   # build + wrangler pages dev (real functions + local D1)
+curl -s https://wowdgits.pages.dev/mcp -H 'content-type: application/json' \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call",
+       "params":{"name":"search_widgets","arguments":{"query":"pricing card"}}}'
 ```
 
-The offline generator is deliberate: the AI panel stays demonstrable on a static host, and it is
-labelled `offline` so nobody mistakes it for model output.
+12 tools (`list_families`, `search_widgets`, `get_widget`, `list_kits`, `get_kit`, `list_blocks`,
+`compose_design`, `compose_page`, `create_widget`, `list_pages`, `get_page`, `get_skill`), 4 resources
+plus 2 templates, 3 prompts, and `completion/complete`. Streamable HTTP, JSON or SSE, no auth.
+
+Agent-facing docs: `/llms.txt` (index), `/skill.md` (installable skill), `/#/mcp` (human page).
+The skill also lives in `.agents/skills/wowdgits/SKILL.md`.
+
+## Develop
+
+```bash
+npm ci
+npm run dev            # vite on :12000
+npm run dev:worker     # build + wrangler pages dev on :8788 (functions)
+```
+
+## Verify
+
+```bash
+npm run typecheck      # tsc --noEmit
+npm run build          # typecheck + vite build
+npm run test:mcp       # 116 MCP conformance checks against a running worker
+npm run test:smoke     # endpoints, every route, widget embeds (puppeteer-core + chromium)
+npm run test:all       # build, boot the worker, run both suites, tear down
+npm run smoke:live     # the smoke suite against production
+```
+
+`npm run test:smoke` needs a Chromium binary; it uses `/usr/bin/chromium` unless `CHROME_PATH` is set.
+CI runs the same script (`.github/workflows/ci.yml`).
 
 ## Deploy
 
 ```bash
-npm run db:migrate   # apply migrations/ to the remote D1 database
-npm run deploy       # build + wrangler pages deploy dist --branch main
+npm run build
+npx wrangler pages deploy dist --project-name wowdgits --branch main
 ```
 
-Secrets live in Cloudflare, never in the repo:
+Cloudflare Pages project `wowdgits`; `wowdges.pages.dev` 301-redirects here. Headers live in
+`public/_headers`, robots in `public/robots.txt`, the sitemap is generated by `functions/sitemap.xml.ts`.
 
-```bash
-wrangler pages secret put GEMINI_API_KEY --project-name wowdgits
-wrangler pages secret put POLLINATIONS_API_KEY --project-name wowdgits
-wrangler pages secret put OPENROUTER_API_KEY --project-name wowdgits   # optional fallback
+## Structure
+
+```
+src/lib/       registry, kits, tokens, compose, landing pages, MCP spec, agent docs
+src/widgets/   the widget implementations (batch, batch2 … batch6)
+src/components one file per route or shared piece
+functions/     Pages Functions: mcp, preview, sitemap, health, llms.txt, skill.md
+scripts/       fetch-kits.mjs (kit generator), kits-extra.mjs (curated table),
+               mcp-check.mjs (conformance), smoke.mjs (end-to-end), ci.sh
 ```
 
-`wrangler.toml` binds `DB` (D1 `wowdgits-db`) and serves `dist/` as assets. `.dev.vars` holds the
-same keys locally and is gitignored.
+## Notes on sources
 
-## Performance
+Kits that come from open systems are scraped from their published token files (daisyUI, Radix,
+Catppuccin, Primer, Polaris, Bootstrap, Open Props, Pico, Water.css, 98.css, NES.css, Tailwind,
+Mantine, MUI, Chakra, Foundation) or curated from each system's documentation. Company looks are
+approximations of public brand pages, marked as such in the UI, and are not official kits.
 
-82 widgets would mean 82 iframes. Cards render a static poster (family tint + per-widget hue) and
-mount the real frame on hover, focus or touch; the header toggle "Live previews" opts into the old
-behaviour and remembers the choice.
+## Known limits
 
-## Extending
-
-- **Templates** — `src/lib/compose.ts` → `TEMPLATES`; each entry is data, no renderer changes.
-- **Blocks** — add a `BlockKind` to `compose.ts` plus its `blockHtml` branch and CSS.
-- **Motion presets** — `src/lib/motion-spec.ts` → `EFFECTS`.
-- **Themes** — `src/lib/tokens.ts` → `THEMES` (the token contract is `--a/--ai/--sur/--sur2/--ink/--mu/--ln/--r/--sh/--glow`).
-
-## Credits
-
-Widgets are either hand-built with zero dependencies or built on open-source libraries (GSAP,
-Chart.js, three.js, tsParticles, 98.css, daisyUI, Bootstrap). Per-widget licences are listed on the
-detail page and in `#/credits`.
+- Widgets inside ready pages are iframes, so a copied page needs a network connection.
+- The gallery ships the widget source in one chunk (~720 KB raw, ~150 KB gzipped) because search,
+  previews and copy all read from the same registry. Splitting builders per family is the next win.

@@ -137,9 +137,17 @@ export const onRequest = async (context: { request: Request }): Promise<Response
     return new Response('Method not allowed', { status: 405, headers: { ...CORS, allow: 'POST, GET, DELETE, OPTIONS' } });
   }
 
+  const raw = await request.text();
+  if (raw.length > 64_000) {
+    return fail(null, -32600, 'Request body too large: 64 KB is the limit.', undefined, { status: 413 });
+  }
+  if (!raw.trim()) {
+    return fail(null, -32700, 'Parse error: empty body.');
+  }
+
   let body: unknown;
   try {
-    body = await request.json();
+    body = JSON.parse(raw);
   } catch {
     return fail(null, -32700, 'Parse error: the body is not JSON.');
   }

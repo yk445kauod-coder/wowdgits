@@ -1,0 +1,45 @@
+# Cloudflare Pages headers.
+# Deliberately minimal: the widget pages load third-party CDN scripts, so the app
+# carries no script-src policy. Only framing is constrained, because widgets are
+# meant to be embedded by anyone.
+
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Cross-Origin-Opener-Policy: same-origin
+  Content-Security-Policy: frame-ancestors 'self'
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+/mcp
+  Cache-Control: no-store
+  Access-Control-Allow-Origin: *
+  X-Content-Type-Options: nosniff
+
+/llms.txt
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *
+
+/skill.md
+  Cache-Control: public, max-age=300
+  Access-Control-Allow-Origin: *
+
+/robots.txt
+  Cache-Control: public, max-age=3600
+
+/sitemap.xml
+  Cache-Control: public, max-age=3600
+
+# Widgets are the product: frameable everywhere.
+/embed.html
+  Cache-Control: public, max-age=300
+  Content-Security-Policy: frame-ancestors *
+
+/preview
+  Cache-Control: public, max-age=3600
+  Content-Security-Policy: frame-ancestors *

@@ -1,7 +1,7 @@
 {
   "name": "wowdgits",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite --host 0.0.0.0 --port 12000",
@@ -10,7 +10,12 @@
     "typecheck": "tsc --noEmit",
     "deploy": "npm run build && wrangler pages deploy dist --project-name wowdgits --branch main",
     "db:migrate": "wrangler d1 migrations apply wowdgits-db --remote",
-    "dev:worker": "npm run build && wrangler pages dev dist --port 8788"
+    "dev:worker": "npm run build && wrangler pages dev dist --port 8788",
+    "check": "npm run typecheck",
+    "test:mcp": "node scripts/mcp-check.mjs",
+    "test:smoke": "node scripts/smoke.mjs",
+    "test:all": "bash scripts/ci.sh",
+    "smoke:live": "node scripts/smoke.mjs https://wowdgits.pages.dev --sample"
   },
   "dependencies": {
     "motion": "^14.14.0",
@@ -22,8 +27,12 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "puppeteer-core": "^26.0.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
     "wrangler": "^4.170.0"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }

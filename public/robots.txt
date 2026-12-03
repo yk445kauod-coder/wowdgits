@@ -1,0 +1,7 @@
+# wowdgits — 206 live web widgets, 225 design kits, 8 ready pages.
+# Crawl everything. The MCP endpoint and previews are for agents, not crawlers.
+User-agent: *
+Allow: /
+Disallow: /preview
+
+Sitemap: https://wowdgits.pages.dev/sitemap.xml

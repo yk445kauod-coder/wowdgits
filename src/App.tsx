@@ -1,20 +1,29 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
 import { Credits } from './components/Credits';
 import { Detail } from './components/Detail';
 import { FamilyPage } from './components/FamilyPage';
 import { How } from './components/How';
-import { Brands, BrandDetail } from './components/Brands';
+
 import { CommandPalette } from './components/CommandPalette';
 import { Gallery } from './components/Gallery';
-import { MotionStudio } from './components/MotionStudio';
+
 import { SavedDesign } from './components/SavedDesign';
-import { LandingDetail, Landings } from './components/Landings';
-import { Mcp } from './components/Mcp';
+
+
+import { NotFound } from './components/NotFound';
 import { pageById } from './lib/landing';
-import { Studio } from './components/Studio';
-import { System } from './components/System';
+
+
 import { WIDGET_MAP } from './lib/registry';
+
+import { Brands, BrandDetail } from './components/Brands';
+const MotionStudio = lazy(() => import('./components/MotionStudio').then((m) => ({ default: m.MotionStudio })));
+const Landings = lazy(() => import('./components/Landings').then((m) => ({ default: m.Landings })));
+const LandingDetail = lazy(() => import('./components/Landings').then((m) => ({ default: m.LandingDetail })));
+const Mcp = lazy(() => import('./components/Mcp').then((m) => ({ default: m.Mcp })));
+const Studio = lazy(() => import('./components/Studio').then((m) => ({ default: m.Studio })));
+const System = lazy(() => import('./components/System').then((m) => ({ default: m.System })));
 import { FAMILIES } from './lib/types';
 import { BRANDS } from './lib/brands';
 
@@ -38,6 +47,21 @@ export function App() {
   const brandId = hash.match(/^#\/brands\/([a-z0-9-]+)/i)?.[1];
   const savedId = hash.match(/^#\/d\/([a-z0-9]{6,16})/i)?.[1];
   const familyId = hash.match(/^#\/family\/([a-z0-9-]+)/i)?.[1];
+  const isHome = /^#\/?$/.test(hash);
+  const knownRoute =
+    isHome ||
+    !!widget ||
+    (!!familyId && FAMILIES.some((f) => f.id === familyId)) ||
+    isBrands ||
+    !!brandId ||
+    isHow ||
+    isCredits ||
+    isStudio ||
+    isMotion ||
+    isSystem ||
+    isMcp ||
+    isPages ||
+    !!savedId;
 
   useEffect(() => {
     const onHash = () => setHash(window.location.hash || '#/');
@@ -71,8 +95,10 @@ export function App() {
                   ? `${pageById(pageId)?.name ?? 'Page'} — wowdgits`
                   : isPages
                     ? 'Ready pages — wowdgits'
-                    : 'wowdgits — a library of web widgets';
-  }, [hash, widget, familyId, isHow, isBrands, brandId, isCredits, isStudio, isMotion, isSystem, isMcp, isPages, pageId]);
+                    : !knownRoute
+                      ? 'Not found — wowdgits'
+                      : 'wowdgits — a library of web widgets';
+  }, [hash, widget, familyId, isHow, isBrands, brandId, isCredits, isStudio, isMotion, isSystem, isMcp, isPages, pageId, knownRoute]);
 
   useEffect(() => {
     if (!widget) return;
@@ -85,13 +111,20 @@ export function App() {
 
   return (
     <>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <CommandPalette />
       <div className="aurora" aria-hidden="true">
         <span />
         <span />
         <span />
       </div>
-      {widget ? (
+      <main id="main" tabIndex={-1}>
+      <Suspense fallback={<div className="route-loading" aria-busy="true" aria-live="polite">Loading…</div>}>
+      {!knownRoute ? (
+        <NotFound key={hash} path={hash} />
+      ) : widget ? (
         <Detail key={widget.id} widget={widget} />
       ) : isStudio ? (
         <Studio key="studio" />
@@ -120,6 +153,8 @@ export function App() {
       ) : (
         <Gallery />
       )}
+      </Suspense>
+      </main>
       <Toaster
         position="bottom-right"
         theme="dark"
