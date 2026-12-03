@@ -186,7 +186,7 @@ export function motionWidget(s: MotionSpec): Widget {
     id: 'motion',
     name: 'Custom motion',
     family: 'motion',
-    blurb: 'A motion study composed in the wowdges motion studio.',
+    blurb: 'A motion study composed in the wowdgits motion studio.',
     tags: ['studio', 'gsap'],
     height: 360,
     bg: 'dark',

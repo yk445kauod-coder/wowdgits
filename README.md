@@ -1,4 +1,4 @@
-# wowdges
+# wowdgits
 
 A library of web widgets — glass, classic, tri-check, generic and kinetic typography families —
 plus four tools that generate widgets for you:
@@ -13,7 +13,7 @@ plus four tools that generate widgets for you:
 | `#/system` | Design system: 8 themes, one token contract, `tokens.css` download |
 | `#/d/:id` | A saved AI design, shareable and embeddable |
 
-Live: <https://wowdges.pages.dev>
+Live: <https://wowdgits.pages.dev>
 
 ## Stack
 
@@ -70,12 +70,12 @@ npm run deploy       # build + wrangler pages deploy dist --branch main
 Secrets live in Cloudflare, never in the repo:
 
 ```bash
-wrangler pages secret put GEMINI_API_KEY --project-name wowdges
-wrangler pages secret put POLLINATIONS_API_KEY --project-name wowdges
-wrangler pages secret put OPENROUTER_API_KEY --project-name wowdges   # optional fallback
+wrangler pages secret put GEMINI_API_KEY --project-name wowdgits
+wrangler pages secret put POLLINATIONS_API_KEY --project-name wowdgits
+wrangler pages secret put OPENROUTER_API_KEY --project-name wowdgits   # optional fallback
 ```
 
-`wrangler.toml` binds `DB` (D1 `wowdges-db`) and serves `dist/` as assets. `.dev.vars` holds the
+`wrangler.toml` binds `DB` (D1 `wowdgits-db`) and serves `dist/` as assets. `.dev.vars` holds the
 same keys locally and is gitignored.
 
 ## Performance

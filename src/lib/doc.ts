@@ -48,7 +48,7 @@ export function docFor(
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>${w.name} — wowdges</title>
+<title>${w.name} — wowdgits</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0b0d'/%3E%3Cpath d='M12 22l7 22 6-15 6 15 7-22' stroke='%23d8ff4a' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -93,7 +93,7 @@ export function iframeSnippet(url: string, w: Widget): string {
   height="${h}"
   style="border:0;overflow:hidden;border-radius:16px"
   loading="lazy"
-  title="${w.name} — wowdges"
+  title="${w.name} — wowdgits"
 ></iframe>`;
 }
 

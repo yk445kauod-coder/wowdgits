@@ -887,11 +887,11 @@ export const generic: Widget[] = [
     bg: 'light',
     controls: [
       { key: 'accent', label: 'Accent', type: 'color', value: '#2f5d3a' },
-      { key: 'snippet', label: 'Snippet', type: 'textarea', value: 'npm i wowdges' },
+      { key: 'snippet', label: 'Snippet', type: 'textarea', value: 'npm i wowdgits' },
     ],
     build(p) {
       const accent = String(p.accent);
-      const snippet = esc(String(p.snippet) || 'npm i wowdges');
+      const snippet = esc(String(p.snippet) || 'npm i wowdgits');
       return {
         html: `<div class="gcp" data-gcp>
   <span class="gcp-glow" aria-hidden="true"></span>

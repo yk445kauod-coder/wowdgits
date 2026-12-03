@@ -91,7 +91,7 @@ export function newBlock(kind: BlockKind): Block {
     case 'progress':
       return { ...base, label: 'Storage used', value: 68 };
     case 'image':
-      return { ...base, seed: 'wowdges' };
+      return { ...base, seed: 'wowdgits' };
     case 'tags':
       return { ...base, items: 'Design,Motion,Systems' };
     case 'features':
@@ -241,7 +241,7 @@ export const TEMPLATES: { id: string; name: string; blurb: string; make: () => D
       name: 'Media card',
       padding: 18,
       blocks: [
-        { ...newBlock('image'), seed: 'wowdges-media' },
+        { ...newBlock('image'), seed: 'wowdgits-media' },
         { ...newBlock('badge'), text: 'Case study' },
         { ...newBlock('heading'), text: 'A quieter dashboard for a louder brand' },
         { ...newBlock('tags'), items: 'Product,Web,2026' },
@@ -447,7 +447,7 @@ function blockHtml(b: Block): string {
       )}%"></i></div></div>`;
     case 'image':
       return `<img class="wds-img" src="https://picsum.photos/seed/${encodeURIComponent(
-        b.seed ?? 'wowdges',
+        b.seed ?? 'wowdgits',
       )}/720/400" alt="" loading="lazy" />`;
     case 'tags':
       return `<div class="wds-tags">${splitItems(b.items)
@@ -539,7 +539,7 @@ export function designWidget(d: Design): Widget {
     id: 'custom',
     name: d.name || 'Custom design',
     family: 'generic',
-    blurb: 'A component composed in the wowdges studio.',
+    blurb: 'A component composed in the wowdgits studio.',
     tags: ['studio', 'composed'],
     height: d.height,
     bg: theme.dark ? 'dark' : 'light',

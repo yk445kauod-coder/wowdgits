@@ -1,4 +1,5 @@
 import { useMemo, useState, type CSSProperties } from 'react';
+import { widgetBrief } from '../lib/ai-brief';
 import { depsOf, docFor, embedUrl, iframeSnippet, sourceOf, defaults } from '../lib/doc';
 import { downloadFile } from '../lib/clipboard';
 import { WIDGETS, familyOf, indexOf } from '../lib/registry';
@@ -278,6 +279,11 @@ export function Detail({ widget }: { widget: Widget }) {
                       </button>
                     )}
                     <CopyButton text={snippet} label="Copy embed" className="btn-mini" />
+                    <CopyButton
+                      text={widgetBrief(widget, props)}
+                      label="Copy for AI"
+                      className="btn-mini"
+                    />
                   </div>
                   <p className="panel-note">
                     Edits update the source and the embed link as you go. Nothing is saved.

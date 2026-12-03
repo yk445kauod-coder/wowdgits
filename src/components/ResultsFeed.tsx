@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from 'react';
 import { toast } from 'sonner';
 import { copyText } from '../lib/clipboard';
+import { widgetBrief } from '../lib/ai-brief';
 import { embedUrl, iframeSnippet } from '../lib/doc';
 import { familyOf } from '../lib/registry';
 import { type Hit } from '../lib/search';
@@ -54,7 +55,7 @@ export function ResultRow({ hit, i, live, query }: { hit: Hit; i: number; live: 
 
       <div className="result-body">
         <p className="result-crumb">
-          wowdges.pages.dev <span>›</span> {fam.name.toLowerCase()} <span>›</span> {widget.id}
+          wowdgits.pages.dev <span>›</span> {fam.name.toLowerCase()} <span>›</span> {widget.id}
         </p>
 
         <a className="result-title" href={`#/w/${widget.id}`}>
@@ -93,6 +94,15 @@ export function ResultRow({ hit, i, live, query }: { hit: Hit; i: number; live: 
         <button type="button" onClick={copy} title="Copy the iframe snippet">
           ⧉ Copy embed
         </button>
+        <button
+          type="button"
+          onClick={async () => {
+            if (await copyText(widgetBrief(widget))) toast.success('Brief copied — paste it into your agent');
+          }}
+          title="Copy a brief an AI agent can act on"
+        >
+          ✦ Copy for AI
+        </button>
       </div>
     </li>
   );
@@ -115,7 +125,7 @@ export function ResultsFeed({
     return (
       <p className="serp-empty">
         Nothing matches “{query}”. Try a shorter word — <em>card</em>, <em>nav</em>,{' '}
-        <em>chart</em>, <em>toggle</em> — or describe it to the <a href="#/ai">AI builder</a>.
+        <em>chart</em>, <em>toggle</em> — or let your agent call the <a href="#/mcp">MCP server</a>.
       </p>
     );
   }

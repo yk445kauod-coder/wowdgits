@@ -1,5 +1,5 @@
 {
-  "name": "wowdges",
+  "name": "wowdgits",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -8,8 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0 --port 12000",
     "typecheck": "tsc --noEmit",
-    "deploy": "npm run build && wrangler pages deploy dist --project-name wowdges --branch main",
-    "db:migrate": "wrangler d1 migrations apply wowdges-db --remote",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name wowdgits --branch main",
+    "db:migrate": "wrangler d1 migrations apply wowdgits-db --remote",
     "dev:worker": "npm run build && wrangler pages dev dist --port 8788"
   },
   "dependencies": {

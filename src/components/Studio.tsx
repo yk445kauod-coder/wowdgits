@@ -16,7 +16,7 @@ import {
   type Design,
 } from '../lib/compose';
 import { docFor } from '../lib/doc';
-import { THEMES, themeById } from '../lib/tokens';
+import { ALL_THEMES, THEMES, themeById } from '../lib/tokens';
 
 const KIND_LABEL: Record<BlockKind, string> = {
   heading: 'Heading',
@@ -271,9 +271,9 @@ export function Studio() {
                 <Range label="Gap" value={design.gap} min={0} max={40} unit="px" onChange={(v) => patch({ gap: v })} />
               </Panel>
 
-              <Panel title="Theme" hint={theme.name}>
+              <Panel title="Theme" hint={`${theme.name}${ALL_THEMES.length > THEMES.length ? ` · ${ALL_THEMES.length - THEMES.length} kits` : ''}`}>
                 <div className="st-themes">
-                  {THEMES.map((t) => (
+                  {ALL_THEMES.map((t) => (
                     <button
                       key={t.id}
                       type="button"

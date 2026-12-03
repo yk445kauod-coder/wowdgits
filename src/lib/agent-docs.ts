@@ -1,0 +1,73 @@
+import { KITS } from './kits.generated';
+import { WIDGETS, familyOf } from './registry';
+import { FAMILIES } from './types';
+
+export const ORIGIN = 'https://wowdgits.pages.dev';
+
+export function skillMarkdown(): string {
+  return `---
+name: wowdgits
+description: Build interfaces with the wowdgits widget library — ${WIDGETS.length} live widgets and ${KITS.length} design kits (Tailwind, shadcn, daisyUI, Material 3, Fluent, Primer, Carbon, Polaris, Apple, Stripe…). Use when a task needs a ready-made UI block, a design system's tokens, or a composed page.
+---
+
+# wowdgits
+
+A library of live web widgets plus the design kits that style them. Everything is copy-paste
+HTML/CSS/JS — no build step, no account.
+
+## When to use it
+- The user wants a card, pricing table, hero, chart, toast, nav, form, loader or any UI block.
+- The user names a design system (shadcn, Tailwind, Material 3, Fluent, daisyUI, Primer…) and wants its tokens.
+- No existing widget fits: compose one from blocks instead of inventing markup.
+
+## Tools (MCP)
+Endpoint: ${ORIGIN}/mcp — streamable HTTP, JSON-RPC 2.0, no auth.
+
+1. \`search_widgets {query, family}\` — find candidates.
+2. \`get_widget {id, props}\` — HTML/CSS/JS plus the embed URL.
+3. \`list_kits {kind}\` / \`get_kit {id}\` — design tokens and shape rules.
+4. \`compose_design {kit, blocks}\` — one component when no widget fits.
+5. \`compose_page {kit, title, sections}\` — a full page.
+6. \`create_widget {kit, name, blocks}\` — a brand-new widget.
+
+## Rules
+- Prefer a library widget over a composed one; prefer a composed one over hand-written markup.
+- Style with the kit's tokens (\`--wk-*\` variables) instead of new colours.
+- Keep the class names; change copy and props only.
+- Tell the user which kit and which widget you used, with the page URL.
+
+## Browse
+${ORIGIN}/#/ — search ${WIDGETS.length} widgets
+${ORIGIN}/#/brands — ${KITS.length} design kits
+${ORIGIN}/llms.txt — compact index for agents
+`;
+}
+
+export function llmsTxt(): string {
+  const families = FAMILIES.map((f) => `- ${f.name} (${f.id}): ${f.tagline}`).join('\n');
+  const widgets = WIDGETS.map(
+    (w) => `- [${w.name}](${ORIGIN}/#/w/${w.id}): ${w.blurb} (${familyOf(w).name})`,
+  ).join('\n');
+  const kits = KITS.map((k) => `- [${k.name}](${k.source}): ${k.note} — ${k.license}`).join('\n');
+
+  return `# wowdgits
+
+> ${WIDGETS.length} live web widgets and ${KITS.length} design kits for agents and developers.
+> Every widget ships as copy-paste HTML/CSS/JS with no dependencies unless listed.
+> Style with a kit's tokens; compose a new block when nothing fits.
+
+## MCP
+- Endpoint: ${ORIGIN}/mcp (POST, JSON-RPC 2.0, no auth)
+- Tools: list_families, search_widgets, get_widget, list_kits, get_kit, compose_design, compose_page, create_widget, get_skill
+- Skill: ${ORIGIN}/skill.md
+
+## Families
+${families}
+
+## Widgets
+${widgets}
+
+## Design kits
+${kits}
+`;
+}

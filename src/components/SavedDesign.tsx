@@ -4,7 +4,7 @@ import { defaults, docFor } from '../lib/doc';
 import { designWidget, encodeDesign } from '../lib/compose';
 import { motionWidget, encodeMotion } from '../lib/motion-spec';
 import { pageWidget } from '../lib/page-spec';
-import { loadDesign } from '../lib/ai';
+import { loadDesign } from '../lib/saved';
 import { WidgetFrame } from './WidgetFrame';
 import type { Widget } from '../lib/types';
 

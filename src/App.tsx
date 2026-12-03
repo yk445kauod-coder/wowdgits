@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
-import { AiStudio } from './components/AiStudio';
 import { Credits } from './components/Credits';
 import { Detail } from './components/Detail';
 import { FamilyPage } from './components/FamilyPage';
@@ -10,6 +9,7 @@ import { CommandPalette } from './components/CommandPalette';
 import { Gallery } from './components/Gallery';
 import { MotionStudio } from './components/MotionStudio';
 import { SavedDesign } from './components/SavedDesign';
+import { Mcp } from './components/Mcp';
 import { Studio } from './components/Studio';
 import { System } from './components/System';
 import { WIDGET_MAP } from './lib/registry';
@@ -28,7 +28,7 @@ export function App() {
   const isStudio = /^#\/studio/.test(hash);
   const isMotion = /^#\/motion/.test(hash);
   const isSystem = /^#\/system/.test(hash);
-  const isAi = /^#\/ai/.test(hash);
+  const isMcp = /^#\/mcp/.test(hash);
   const isHow = /^#\/how/.test(hash);
   const isBrands = /^#\/brands\/?$/.test(hash);
   const brandId = hash.match(/^#\/brands\/([a-z0-9-]+)/i)?.[1];
@@ -44,25 +44,25 @@ export function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
     document.title = widget
-      ? `${widget.name} — wowdges`
+      ? `${widget.name} — wowdgits`
       : familyId
-        ? `${FAMILIES.find((f) => f.id === familyId)?.name ?? 'Family'} widgets — wowdges`
+        ? `${FAMILIES.find((f) => f.id === familyId)?.name ?? 'Family'} widgets — wowdgits`
         : isHow
-          ? 'How to embed — wowdges'
+          ? 'How to embed — wowdgits'
           : isBrands
-            ? 'Brand kits — wowdges'
+            ? 'Brand kits — wowdgits'
             : brandId
-              ? `${BRANDS.find((b) => b.id === brandId)?.name ?? 'Brand'} kit — wowdges`
+              ? `${BRANDS.find((b) => b.id === brandId)?.name ?? 'Brand'} kit — wowdgits`
           : isCredits
-        ? 'Credits & licences — wowdges'
+        ? 'Credits & licences — wowdgits'
         : isStudio
-          ? 'Studio — wowdges'
+          ? 'Studio — wowdgits'
           : isMotion
-            ? 'Motion studio — wowdges'
+            ? 'Motion studio — wowdgits'
             : isSystem
-              ? 'Design system — wowdges'
-              : 'wowdges — a library of web widgets';
-  }, [hash, widget, familyId, isHow, isBrands, brandId, isCredits, isStudio, isMotion, isSystem]);
+              ? 'Design system — wowdgits'
+              : 'wowdgits — a library of web widgets';
+  }, [hash, widget, familyId, isHow, isBrands, brandId, isCredits, isStudio, isMotion, isSystem, isMcp]);
 
   useEffect(() => {
     if (!widget) return;
@@ -89,8 +89,8 @@ export function App() {
         <MotionStudio key="motion" />
       ) : isSystem ? (
         <System key="system" />
-      ) : isAi ? (
-        <AiStudio key="ai" />
+      ) : isMcp ? (
+        <Mcp key="mcp" />
       ) : brandId ? (
         <BrandDetail key={brandId} id={brandId} />
       ) : isBrands ? (

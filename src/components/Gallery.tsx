@@ -64,7 +64,7 @@ const readQuery = () => {
 
 const readRecent = (): string[] => {
   try {
-    return JSON.parse(localStorage.getItem('wowdges.recent') || '[]').slice(0, 6);
+    return JSON.parse(localStorage.getItem('wowdgits.recent') || '[]').slice(0, 6);
   } catch {
     return [];
   }
@@ -73,7 +73,7 @@ const readRecent = (): string[] => {
 export function Gallery() {
   const [live, setLive] = useState(() => {
     try {
-      return localStorage.getItem('wowdges.live') !== '0';
+      return localStorage.getItem('wowdgits.live') !== '0';
     } catch {
       return true;
     }
@@ -81,7 +81,7 @@ export function Gallery() {
   const toggleLive = () =>
     setLive((v) => {
       try {
-        localStorage.setItem('wowdges.live', v ? '0' : '1');
+        localStorage.setItem('wowdgits.live', v ? '0' : '1');
       } catch {}
       return !v;
     });
@@ -112,7 +112,7 @@ export function Gallery() {
       const next = [t, ...recent.filter((r) => r.toLowerCase() !== t.toLowerCase())].slice(0, 6);
       setRecent(next);
       try {
-        localStorage.setItem('wowdges.recent', JSON.stringify(next));
+        localStorage.setItem('wowdgits.recent', JSON.stringify(next));
       } catch {}
     }
     history.replaceState(null, '', t ? `#/?q=${encodeURIComponent(t)}` : '#/');
@@ -129,15 +129,15 @@ export function Gallery() {
       <header className="topbar">
         <div className="shell topbar-in">
           <a className="brand" href="#/">
-            wowdges<span className="brand-dot">✳</span>
+            wowdgits<span className="brand-dot">✳</span>
           </a>
           <nav className="topnav" aria-label="Sections">
             <a href="#library">Library</a>
             <a href="#families">Families</a>
-            <a href="#/brands">Brand kits</a>
+            <a href="#/brands">Design kits</a>
             <a href="#studios">Studios</a>
-            <a href="#/ai" className="topnav-ai">
-              AI builder
+            <a href="#/mcp" className="topnav-ai">
+              MCP
             </a>
             <a href="#/how">Embed guide</a>
           </nav>
@@ -145,7 +145,7 @@ export function Gallery() {
             <button
               type="button"
               className="topsearch"
-              onClick={() => window.dispatchEvent(new Event('wowdges:cmdk'))}
+              onClick={() => window.dispatchEvent(new Event('wowdgits:cmdk'))}
             >
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
@@ -274,7 +274,7 @@ export function Gallery() {
           <div className="section-head">
             <h2>Start from a familiar look</h2>
             <a className="section-note" href="#/brands">
-              All {BRANDS.length} brand kits →
+              All {BRANDS.length} design kits →
             </a>
           </div>
           <div className="brand-strip">
@@ -383,7 +383,7 @@ export function Gallery() {
         <div className="shell foot-in">
           <div className="foot-lead">
             <p className="foot-mark">
-              wowdges<span>✳</span>
+              wowdgits<span>✳</span>
             </p>
             <p>
               {WIDGETS.length} web widgets you can copy or embed. Hand-built ones have no
@@ -420,7 +420,7 @@ export function Gallery() {
           </div>
         </div>
         <div className="shell foot-bot">
-          <span>© 2026 wowdges</span>
+          <span>© 2026 wowdgits</span>
           <span>Type set in Bricolage Grotesque &amp; Instrument Sans.</span>
         </div>
       </footer>

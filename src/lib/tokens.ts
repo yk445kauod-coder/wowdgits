@@ -1,3 +1,6 @@
+import { KITS } from './kits.generated';
+import type { Kit } from './kits';
+
 export interface Theme {
   id: string;
   name: string;
@@ -155,8 +158,51 @@ export const THEMES: Theme[] = [
   },
 ];
 
+/** Turn a design kit into a studio theme, so 118 systems drive the composer. */
+export function kitTheme(k: Kit): Theme {
+  const dark = contrastOn(k.bg) > 0.55;
+  return {
+    id: k.id,
+    name: k.name,
+    blurb: k.note,
+    dark,
+    bg: k.bg,
+    surface: k.surface,
+    surfaceAlt: k.border,
+    ink: k.ink,
+    muted: k.muted,
+    line: withAlpha(k.ink, 0.14),
+    accent: k.primary,
+    accentInk: k.onPrimary,
+    radius: k.radius,
+    shadow: k.shadow,
+    glow: `0 0 60px -12px ${withAlpha(k.primary, 0.45)}`,
+  };
+}
+
+export const KIT_THEMES: Theme[] = KITS.map(kitTheme);
+export const ALL_THEMES: Theme[] = [...THEMES, ...KIT_THEMES];
+
+function rgb(hex: string): [number, number, number] {
+  const h = hex.replace('#', '');
+  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
+  const n = parseInt(full.slice(0, 6), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+/** 0 = black, 1 = white. Decides whether a kit paints a dark surface. */
+function contrastOn(hex: string): number {
+  const [r, g, b] = rgb(hex).map((v) => v / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function withAlpha(hex: string, a: number): string {
+  const [r, g, b] = rgb(hex);
+  return `rgba(${r},${g},${b},${a})`;
+}
+
 export function themeById(id: string): Theme {
-  return THEMES.find((t) => t.id === id) ?? THEMES[0];
+  return ALL_THEMES.find((t) => t.id === id) ?? THEMES[0];
 }
 
 /** CSS custom properties shared by the composer, the motion studio and exports. */

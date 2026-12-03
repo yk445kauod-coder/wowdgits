@@ -3,14 +3,14 @@ import { embedUrl, iframeSnippet, defaults } from '../lib/doc';
 import { CodeBlock } from './CodeBlock';
 
 const sample = WIDGETS[0];
-const url = embedUrl(sample, defaults(sample), 'https://wowdges.pages.dev');
+const url = embedUrl(sample, defaults(sample), 'https://wowdgits.pages.dev');
 
 const SNIPPETS = {
   iframe: iframeSnippet(url, sample),
   html: `<!-- paste this into any HTML file -->
-<link rel="stylesheet" href="https://wowdges.pages.dev/w/${sample.id}.css" />
+<link rel="stylesheet" href="https://wowdgits.pages.dev/w/${sample.id}.css" />
 <div class="wdg-${sample.id}">…</div>
-<script src="https://wowdges.pages.dev/w/${sample.id}.js"></script>`,
+<script src="https://wowdgits.pages.dev/w/${sample.id}.js"></script>`,
   react: `export function Widget() {
   return (
     <iframe
@@ -89,7 +89,7 @@ export function How() {
         <dl>
           <dt>Does the embed work offline?</dt>
           <dd>
-            No. The iframe points at wowdges.pages.dev. For offline use, take the single-file source
+            No. The iframe points at wowdgits.pages.dev. For offline use, take the single-file source
             instead — it is plain HTML.
           </dd>
           <dt>Can I change the colours?</dt>

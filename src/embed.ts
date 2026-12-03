@@ -77,7 +77,7 @@ async function boot() {
     else props[c.key] = raw;
   }
   mount(docFor(widget, props, { transparent: params.get('bg') === 'transparent' }));
-  document.title = `${widget.name} — wowdges embed`;
+  document.title = `${widget.name} — wowdgits embed`;
 }
 
 boot();

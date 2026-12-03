@@ -270,7 +270,7 @@ export const classic: Widget[] = [
     height: 400,
     bg: 'light',
     controls: [
-      { key: 'brand', label: 'Dial text', type: 'text', value: 'wowdges' },
+      { key: 'brand', label: 'Dial text', type: 'text', value: 'wowdgits' },
       { key: 'accent', label: 'Second-hand colour', type: 'color', value: '#b0762a' },
       { key: 'seconds', label: 'Show second hand', type: 'toggle', value: true },
     ],

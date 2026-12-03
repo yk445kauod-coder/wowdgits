@@ -44,7 +44,7 @@ export function SearchHero({
   return (
     <section className="s-hero shell">
       <p className="s-mark">
-        wowdges<span aria-hidden="true">✳</span>
+        wowdgits<span aria-hidden="true">✳</span>
       </p>
       <p className="s-tag">
         {WIDGETS.length} widgets, free to copy or embed. No account, no build step.

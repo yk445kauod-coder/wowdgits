@@ -48,10 +48,10 @@ export function CommandPalette() {
     };
     const onOpen = () => setOpen(true);
     window.addEventListener('keydown', onKey);
-    window.addEventListener('wowdges:cmdk', onOpen);
+    window.addEventListener('wowdgits:cmdk', onOpen);
     return () => {
       window.removeEventListener('keydown', onKey);
-      window.removeEventListener('wowdges:cmdk', onOpen);
+      window.removeEventListener('wowdgits:cmdk', onOpen);
     };
   }, []);
 
@@ -79,7 +79,7 @@ export function CommandPalette() {
 
   return (
     <div className="cmdk" role="presentation" onClick={() => setOpen(false)}>
-      <div className="cmdk-panel" role="dialog" aria-modal="true" aria-label="Search wowdges" onClick={(e) => e.stopPropagation()}>
+      <div className="cmdk-panel" role="dialog" aria-modal="true" aria-label="Search wowdgits" onClick={(e) => e.stopPropagation()}>
         <input
           ref={inputRef}
           className="cmdk-input"
