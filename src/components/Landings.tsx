@@ -132,7 +132,13 @@ export function LandingDetail({ id }: { id: string }) {
       </header>
 
       {tab === 'preview' ? (
-        <div className="lp-preview" style={{ background: KITS.find((k) => k.id === page.kit)?.bg }}>
+        <div
+          className="lp-preview"
+          style={{
+            background: KITS.find((k) => k.id === page.kit)?.bg,
+            color: KITS.find((k) => k.id === page.kit)?.ink,
+          }}
+        >
           {page.sections.map((s) => (
             <section className="lp-sec" key={s.heading}>
               <div className="lp-sec-head">
