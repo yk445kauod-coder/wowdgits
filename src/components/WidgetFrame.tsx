@@ -7,15 +7,16 @@ interface FrameProps {
   props: Props;
   transparent?: boolean;
   className?: string;
+  eager?: boolean;
 }
 
-export function WidgetFrame({ widget, props, transparent, className }: FrameProps) {
+export function WidgetFrame({ widget, props, transparent, className, eager }: FrameProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
+  const [visible, setVisible] = useState(!!eager);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || eager) return;
     if (typeof IntersectionObserver === 'undefined') {
       setVisible(true);
       return;
@@ -31,7 +32,7 @@ export function WidgetFrame({ widget, props, transparent, className }: FrameProp
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [eager]);
 
   const key = JSON.stringify(props);
   const doc = useMemo(
@@ -63,6 +64,7 @@ interface StageProps {
   transparent?: boolean;
   className?: string;
   live?: boolean;
+  eager?: boolean;
 }
 
 function luminance(hex: string): number {
@@ -121,13 +123,21 @@ function scheduleMount(run: () => void): () => void {
 }
 
 /** Shows the whole widget at full fidelity, scaled to fit the stage height. */
-export function Stage({ widget, props = {}, height, transparent, className, live = true }: StageProps) {
+export function Stage({
+  widget,
+  props = {},
+  height,
+  transparent,
+  className,
+  live = true,
+  eager = false,
+}: StageProps) {
   const ref = useRef<HTMLDivElement>(null);
-  const [hot, setHot] = useState(false);
+  const [hot, setHot] = useState(eager);
 
   useEffect(() => {
     const el = ref.current;
-    if (!el || !live) return;
+    if (!el || !live || eager) return;
     if (typeof IntersectionObserver === 'undefined') {
       setHot(true);
       return;
@@ -146,7 +156,7 @@ export function Stage({ widget, props = {}, height, transparent, className, live
       io.disconnect();
       cancel?.();
     };
-  }, [live]);
+  }, [live, eager]);
 
   const natural = widget.height ?? 320;
   const scale = Math.min(1, height / natural);
@@ -171,7 +181,7 @@ export function Stage({ widget, props = {}, height, transparent, className, live
             transform: `scale(${scale})`,
           }}
         >
-          <WidgetFrame widget={widget} props={props} transparent={transparent} />
+          <WidgetFrame widget={widget} props={props} transparent={transparent} eager={eager} />
         </div>
       )}
     </div>

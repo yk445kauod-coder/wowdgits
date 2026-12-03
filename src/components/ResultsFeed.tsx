@@ -49,7 +49,7 @@ export function ResultRow({ hit, i, live, query }: { hit: Hit; i: number; live: 
         tabIndex={-1}
         aria-label={`Preview of ${widget.name}`}
       >
-        <Stage widget={widget} height={thumbHeight} live={live} />
+        <Stage widget={widget} height={thumbHeight} live={live} eager={i < 4} />
       </a>
 
       <div className="result-body">
