@@ -105,7 +105,12 @@ export const batch4: Widget[] = [
 .bl-legend u{width:2px;height:10px;background:#17150f;display:inline-block;text-decoration:none}`,
         js: `(function(){
   var bars=[].slice.call(document.querySelectorAll('.bl-track i'));
-  bars.forEach(function(b){b.style.width='0';setTimeout(function(){b.style.width=b.dataset.w||b.getAttribute('style').match(/width:([\\d.]+%)/)[1]},60)});
+  bars.forEach(function(b){
+    var m=b.getAttribute('style').match(/width:([\\d.]+%)/);
+    var w=b.dataset.w||(m?m[1]:'0%');
+    b.style.width='0';
+    setTimeout(function(){b.style.width=w},60);
+  });
 })();`,
       };
     },

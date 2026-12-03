@@ -132,7 +132,7 @@ export function Studio() {
           </p>
         </div>
         <div className="st-head-actions">
-          <button type="button" className="st-btn" onClick={() => copy(`${embedBase()}embed.html?design=${encodeDesign(design)}`, 'Embed URL copied')}>
+          <button type="button" className="st-btn" onClick={() => copy(`${embedBase()}embed?design=${encodeDesign(design)}`, 'Embed URL copied')}>
             Copy embed
           </button>
           <button
@@ -327,11 +327,11 @@ export function Studio() {
                 <CodeBlock code={code} label="index.html" maxHeight={420} />
                 <Field
                   label="Embed URL"
-                  value={`${embedBase()}embed.html?design=${encodeDesign(design)}`}
+                  value={`${embedBase()}embed?design=${encodeDesign(design)}`}
                   onChange={() => {}}
                 />
                 <div className="st-code-actions">
-                  <button type="button" className="st-btn" onClick={() => copy(`${embedBase()}embed.html?design=${encodeDesign(design)}`, 'Embed URL copied')}>
+                  <button type="button" className="st-btn" onClick={() => copy(`${embedBase()}embed?design=${encodeDesign(design)}`, 'Embed URL copied')}>
                     Copy URL
                   </button>
                   <a className="st-btn" href={`data:text/html;charset=utf-8,${encodeURIComponent(code)}`} download="component.html">

@@ -39,7 +39,7 @@ Endpoint: ${ORIGIN}/mcp — streamable HTTP, JSON-RPC 2.0, no auth.
 
 ## Browse
 ${ORIGIN}/#/ — search ${WIDGETS.length} widgets
-${ORIGIN}/#/brands — ${KITS.length} design kits
+${ORIGIN}/#/systems — ${KITS.length} design systems
 ${ORIGIN}/#/pages — ${PAGES.length} ready landing pages
 ${ORIGIN}/llms.txt — compact index for agents
 `;

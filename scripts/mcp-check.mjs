@@ -217,7 +217,7 @@ group('get_widget');
 
   const r = await tool('get_widget', { id });
   ok('returns markup and styles', r.structuredContent.html.length > 40 && r.structuredContent.css.length > 40);
-  ok('returns an embed URL', /\/embed\.html\?/.test(r.structuredContent.embedUrl) && r.structuredContent.embedUrl.startsWith(BASE));
+  ok('returns an embed URL', /\/embed\??/.test(r.structuredContent.embedUrl) && r.structuredContent.embedUrl.startsWith(BASE));
   ok('returns the iframe snippet', r.structuredContent.snippet.includes('<iframe'));
   ok('markdown carries the code', r.content[0].text.includes('```html') && r.content[0].text.includes('```css'));
   ok('result links the live page', r.content.some((c) => c.type === 'resource_link' && c.uri.includes('/#/w/')));
@@ -356,12 +356,12 @@ group('create_widget');
 group('Ready pages');
 {
   const list = await tool('list_pages');
-  ok('eight pages', list.structuredContent.pages.length === 8, String(list.structuredContent.pages.length));
+  ok('lists every ready page', list.structuredContent.pages.length >= 16, String(list.structuredContent.pages.length));
 
   const page = await tool('get_page', { id: 'saas-launch' });
   ok('page returns a full document', page.structuredContent.html.startsWith('<!doctype html'));
   ok('page carries the kit tokens', page.structuredContent.html.includes('--wk-primary'));
-  ok('page embeds widgets as iframes', page.structuredContent.html.includes('/embed.html?'));
+  ok('page embeds widgets as iframes', page.structuredContent.html.includes('/embed?'));
   checkSchema('get_page', page.structuredContent, schemas.get_page);
 
   const missing = await tool('get_page', { id: 'nope' });

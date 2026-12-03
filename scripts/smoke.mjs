@@ -79,9 +79,10 @@ group('Endpoints');
   const headers = await fetch(`${BASE}/`);
   ok('security headers are set', headers.headers.get('x-content-type-options') === 'nosniff');
   ok('referrer policy is set', (headers.headers.get('referrer-policy') ?? '').length > 0);
-  ok('the app is not frameable elsewhere', (headers.headers.get('content-security-policy') ?? '').includes("frame-ancestors 'self'"));
+  const appCsp = headers.headers.get('content-security-policy') ?? '';
+  ok('no duplicate frame-ancestors (a merged directive is ignored)', !/frame-ancestors[^;]*frame-ancestors/.test(appCsp));
 
-  const embedHeaders = await fetch(`${BASE}/embed.html?id=${ids[0]}`);
+  const embedHeaders = await fetch(`${BASE}/embed?id=${ids[0]}`);
   ok('embeds stay frameable', (embedHeaders.headers.get('content-security-policy') ?? '').includes('frame-ancestors *'));
 }
 
@@ -164,7 +165,7 @@ console.log(`  (${sample.length} of ${ids.length} widgets)`);
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
       try {
-        await page.goto(`${BASE}/embed.html?id=${id}`, { waitUntil: 'networkidle2', timeout: 20_000 });
+        await page.goto(`${BASE}/embed?id=${id}`, { waitUntil: 'networkidle2', timeout: 20_000 });
         await new Promise((r) => setTimeout(r, 350));
         const info = await page.evaluate(() => ({
           nodes: document.body.querySelectorAll('*').length,

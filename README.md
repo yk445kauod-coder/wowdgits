@@ -1,6 +1,6 @@
 # wowdgits
 
-A library of **206 live web widgets** and **225 design kits**, built so a person can copy a block
+A library of **206 live web widgets** and **225 design systems**, built so a person can copy a block
 and an agent can call it. Every widget is self-contained HTML, CSS and JS — no build step, no account.
 
 Live: <https://wowdgits.pages.dev> · Agents: <https://wowdgits.pages.dev/llms.txt> · MCP: `/mcp`
@@ -13,7 +13,7 @@ Live: <https://wowdgits.pages.dev> · Agents: <https://wowdgits.pages.dev/llms.t
 | `#/w/:id` | One widget: live stage, prop controls, HTML/CSS/JS, embed snippet |
 | `#/family/:id` | A family landing page |
 | `#/pages` | **8 ready landing pages** assembled from the library, copyable as one HTML file |
-| `#/brands` | 225 design kits — 107 design systems, 118 company looks — with tokens and CSS |
+| `#/systems` | 225 design systems and brand looks — previews, tokens, CSS (`#/brands` still resolves) |
 | `#/studio` | Block composer over 126 themes |
 | `#/system` | Token contract: colour, type, spacing, motion |
 | `#/motion` | Motion presets and a timeline |

@@ -11,11 +11,15 @@ export interface LandingSection {
   columns?: 1 | 2 | 3;
 }
 
+/** Four document shapes, so two pages on different kits do not read as the same site. */
+export type LandingLayout = 'stack' | 'split' | 'magazine' | 'terminal';
+
 export interface LandingPage {
   id: string;
   name: string;
   blurb: string;
   kit: string;
+  layout?: LandingLayout;
   sections: LandingSection[];
 }
 
@@ -110,13 +114,129 @@ export const PAGES: LandingPage[] = [
       { eyebrow: 'Design', heading: 'Compose when nothing fits', widgets: ['b3-spotlight-border'] },
     ],
   },
+  {
+    id: 'newsletter',
+    name: 'Newsletter',
+    blurb: 'A friendly signup page: split hero, one field, archive strip and a testimonial.',
+    kit: 'daisy-cupcake',
+    layout: 'split',
+    sections: [
+      { eyebrow: 'Weekly', heading: 'One letter, every Friday', copy: 'Interface notes, no growth hacks.', widgets: ['gen-newsletter'] },
+      { eyebrow: 'Archive', heading: 'Recent issues', widgets: ['b3-reveal-stack', 'gen-quote'], columns: 2 },
+      { eyebrow: 'Join', heading: 'Save your place', widgets: ['b3-count-up'] },
+    ],
+  },
+  {
+    id: 'agency',
+    name: 'Agency',
+    blurb: 'A studio front page: editorial hero, numbered case list, services and a contact card.',
+    kit: 'figma',
+    layout: 'magazine',
+    sections: [
+      { eyebrow: 'Studio', heading: 'Brand, product, motion', copy: 'Six people, twelve years, no account managers.', widgets: ['kin-split-reveal'] },
+      { eyebrow: 'Work', heading: 'Selected', widgets: ['b3-holo-foil', 'b3-noise-card', 'b3-spotlight-border'], columns: 3 },
+      { eyebrow: 'Services', heading: 'What we do', widgets: ['gen-accordion'] },
+    ],
+  },
+  {
+    id: 'app',
+    name: 'Mobile app',
+    blurb: 'An app store page: device mock, feature list, rating row and a download strip.',
+    kit: 'ionic',
+    sections: [
+      { heading: 'Your day, in one screen', copy: 'iOS and Android, same code, same tokens.', widgets: ['fx-three-orb'] },
+      { eyebrow: 'Features', heading: 'Small things that add up', widgets: ['b3-stepper-vertical', 'gen-rating'], columns: 2 },
+      { eyebrow: 'Get it', heading: 'Free to start', widgets: ['gen-badges'] },
+    ],
+  },
+  {
+    id: 'pricing-page',
+    name: 'Pricing',
+    blurb: 'A pricing page that is only pricing: plan switcher, comparison table and an FAQ.',
+    kit: 'bootstrap',
+    layout: 'split',
+    sections: [
+      { eyebrow: 'Plans', heading: 'Pay for what you ship', widgets: ['b3-plan-switcher'] },
+      { eyebrow: 'Compare', heading: 'Every difference', widgets: ['b3-threeway-compare'] },
+      { eyebrow: 'FAQ', heading: 'Before you buy', widgets: ['bs-accordion'] },
+    ],
+  },
+  {
+    id: 'changelog',
+    name: 'Changelog',
+    blurb: 'A release log: dated timeline, version badges and a marquee of what shipped.',
+    kit: 'primer',
+    layout: 'magazine',
+    sections: [
+      { eyebrow: 'v2.0', heading: 'What changed', copy: 'Every release, in the order it landed.', widgets: ['dai-timeline'] },
+      { eyebrow: 'Shipped', heading: 'This month', widgets: ['b3-marquee', 'gen-badges'], columns: 2 },
+    ],
+  },
+  {
+    id: 'blog',
+    name: 'Blog',
+    blurb: 'A reading-first page: serif headings, a wide lede, two article cards and a subscribe row.',
+    kit: 'notion',
+    layout: 'magazine',
+    sections: [
+      { eyebrow: 'Essay', heading: 'The interface is the argument', copy: 'Long form, set for reading.', widgets: ['kin-stroke-fill'] },
+      { eyebrow: 'More', heading: 'Elsewhere', widgets: ['b3-noise-card', 'gen-quote'], columns: 2 },
+      { eyebrow: 'Subscribe', heading: 'Get the next one', widgets: ['gen-newsletter'] },
+    ],
+  },
+  {
+    id: 'community',
+    name: 'Community',
+    blurb: 'A community page: member stack, live counter, rules accordion and a join CTA.',
+    kit: 'discord',
+    sections: [
+      { heading: '12,400 people building in public', copy: 'Channels, office hours, and a monthly demo night.', widgets: ['gen-avatar-stack'] },
+      { eyebrow: 'Live', heading: 'Right now', widgets: ['dat-live', 'b3-count-up'], columns: 2 },
+      { eyebrow: 'Rules', heading: 'Keep it useful', widgets: ['gen-accordion'] },
+      { eyebrow: 'Join', heading: 'Doors are open', widgets: ['fx-repulse-cta'] },
+    ],
+  },
+  {
+    id: 'hiring',
+    name: 'Hiring',
+    blurb: 'A jobs page: role list, process timeline, benefits and an apply card.',
+    kit: 'atlassian',
+    layout: 'split',
+    sections: [
+      { eyebrow: 'Careers', heading: 'Six open roles', copy: 'Remote-first, four-day weeks in August.', widgets: ['b3-filter-chips'] },
+      { eyebrow: 'Process', heading: 'How hiring works', widgets: ['tri-steps'] },
+      { eyebrow: 'Apply', heading: 'One form, no cover letter', widgets: ['gen-newsletter'] },
+    ],
+  },
 ];
 
 export const pageById = (id: string) => PAGES.find((p) => p.id === id);
 
 /** A standalone, copy-pasteable document: kit tokens, sections, and one iframe per widget. */
+const LAYOUT_CSS: Record<LandingLayout, string> = {
+  stack: '',
+  split: `.pg-split .pg-sec:first-of-type{display:grid;grid-template-columns:1.05fr .95fr;gap:44px;align-items:center}
+.pg-split .pg-sec:first-of-type .pg-sec-head{grid-column:1;margin:0}
+.pg-split .pg-sec:first-of-type .pg-grid{grid-column:2}
+.pg-split .pg-sec+.pg-sec{border-top:1px solid var(--wk-border);padding-top:40px}
+@media (max-width:820px){.pg-split .pg-sec:first-of-type{grid-template-columns:1fr;gap:24px}.pg-split .pg-sec:first-of-type .pg-grid{grid-column:1}}`,
+  magazine: `body{counter-reset:sec}
+.pg-magazine .pg-sec-head{position:relative;border-top:1px solid var(--wk-border);padding-top:16px;max-width:70ch}
+.pg-magazine .pg-sec-head::after{counter-increment:sec;content:counter(sec,decimal-leading-zero);position:absolute;right:0;top:6px;font:400 54px/1 Georgia,serif;opacity:.14}
+.pg-magazine h2{font-size:calc(var(--wk-h2) * 1.3);letter-spacing:calc(var(--wk-tracking) - .01em)}
+.pg-magazine .pg-eyebrow{letter-spacing:.34em}
+.pg-magazine .pg-sub{font-size:calc(var(--wk-body) * 1.05);max-width:56ch}
+.pg-magazine .pg{max-width:980px}`,
+  terminal: `body{background-image:linear-gradient(var(--wk-border) 1px,transparent 1px),linear-gradient(90deg,var(--wk-border) 1px,transparent 1px);background-size:28px 28px;background-blend-mode:normal}
+.pg-terminal .pg-eyebrow::before{content:'> '}
+.pg-terminal h2{text-transform:uppercase;letter-spacing:.02em}
+.pg-terminal .pg-sec-head{border-left:2px solid var(--wk-primary);padding-left:14px}
+.pg-terminal .pg-grid{border:1px dashed var(--wk-border);padding:14px}`,
+};
+
 export function landingDoc(page: LandingPage, origin: string): string {
   const kit = KITS.find((k) => k.id === page.kit) ?? KITS[0];
+  const layout = page.layout ?? 'stack';
   const frames = page.sections
     .map((s) => {
       const cols = s.columns ?? 1;
@@ -161,10 +281,13 @@ body{margin:0;background:var(--wk-bg);color:var(--wk-ink);font-family:var(--wk-f
 .wdg{display:block;background:transparent}
 footer{color:var(--wk-muted);font-size:12px;border-top:1px solid var(--wk-border);padding-top:18px}
 footer a{color:var(--wk-primary)}
+.pg-kitmark{margin:0;font:600 10px ui-monospace,monospace;letter-spacing:.18em;text-transform:uppercase;color:var(--wk-muted)}
+${LAYOUT_CSS[layout]}
 </style>
 </head>
-<body>
+<body class="pg-body pg-${layout}">
 <main class="pg">
+<p class="pg-kitmark">${page.name} · ${kit.name}</p>
 ${frames}
 <footer>Built with <a href="${origin}">wowdgits</a> — ${page.sections.reduce((n, s) => n + s.widgets.length, 0)} widgets, kit <b>${kit.name}</b>.</footer>
 </main>

@@ -48,7 +48,7 @@ export async function onRequestPost({ request, env }: any) {
     return json({ ok: false, error: 'Could not save: ' + String(err?.message ?? err) }, 500);
   }
 
-  return json({ ok: true, id, kind, url: `/#/d/${id}`, embed: `/embed.html?d=${id}` });
+  return json({ ok: true, id, kind, url: `/#/d/${id}`, embed: `/embed?d=${id}` });
 }
 
 export async function onRequestGet({ env, request }: any) {

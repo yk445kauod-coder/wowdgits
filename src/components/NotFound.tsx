@@ -57,8 +57,8 @@ export function NotFound({ path }: { path: string }) {
         <a className="btn btn-ghost" href="#/pages">
           Ready pages
         </a>
-        <a className="btn btn-ghost" href="#/brands">
-          Design kits
+        <a className="btn btn-ghost" href="#/systems">
+          Design systems
         </a>
       </div>
 

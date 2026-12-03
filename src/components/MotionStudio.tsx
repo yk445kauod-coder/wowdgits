@@ -69,7 +69,7 @@ export function MotionStudio() {
           <button type="button" className="st-btn" onClick={() => setRun((r) => r + 1)}>
             ↻ Replay
           </button>
-          <button type="button" className="st-btn" onClick={() => copy(`${embedBase()}embed.html?motion=${encodeMotion(spec)}`, 'Embed URL copied')}>
+          <button type="button" className="st-btn" onClick={() => copy(`${embedBase()}embed?motion=${encodeMotion(spec)}`, 'Embed URL copied')}>
             Copy embed
           </button>
           <button
@@ -174,9 +174,9 @@ export function MotionStudio() {
             <Panel title="Export" hint="GSAP + CDN">
               <p className="st-hint">The snippet loads GSAP from jsDelivr, pins the version, and respects reduced motion.</p>
               <CodeBlock code={code} label="motion.html" maxHeight={420} />
-              <Field label="Embed URL" value={`${embedBase()}embed.html?motion=${encodeMotion(spec)}`} onChange={() => {}} />
+              <Field label="Embed URL" value={`${embedBase()}embed?motion=${encodeMotion(spec)}`} onChange={() => {}} />
               <div className="st-code-actions">
-                <button type="button" className="st-btn" onClick={() => copy(`${embedBase()}embed.html?motion=${encodeMotion(spec)}`, 'Embed URL copied')}>
+                <button type="button" className="st-btn" onClick={() => copy(`${embedBase()}embed?motion=${encodeMotion(spec)}`, 'Embed URL copied')}>
                   Copy URL
                 </button>
                 <a className="st-btn" href={`data:text/html;charset=utf-8,${encodeURIComponent(code)}`} download="motion.html">

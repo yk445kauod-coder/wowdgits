@@ -12,12 +12,13 @@ import { SavedDesign } from './components/SavedDesign';
 
 
 import { NotFound } from './components/NotFound';
+import { TabBar, TopBar } from './components/Nav';
 import { pageById } from './lib/landing';
 
 
 import { WIDGET_MAP } from './lib/registry';
 
-import { Brands, BrandDetail } from './components/Brands';
+import { Systems, SystemDetail } from './components/Systems';
 const MotionStudio = lazy(() => import('./components/MotionStudio').then((m) => ({ default: m.MotionStudio })));
 const Landings = lazy(() => import('./components/Landings').then((m) => ({ default: m.Landings })));
 const LandingDetail = lazy(() => import('./components/Landings').then((m) => ({ default: m.LandingDetail })));
@@ -25,7 +26,7 @@ const Mcp = lazy(() => import('./components/Mcp').then((m) => ({ default: m.Mcp 
 const Studio = lazy(() => import('./components/Studio').then((m) => ({ default: m.Studio })));
 const System = lazy(() => import('./components/System').then((m) => ({ default: m.System })));
 import { FAMILIES } from './lib/types';
-import { BRANDS } from './lib/brands';
+import { KITS } from './lib/kits.generated';
 
 function widgetFrom(hash: string) {
   const m = hash.match(/^#\/w\/([a-z0-9-]+)/i);
@@ -38,13 +39,13 @@ export function App() {
   const isCredits = /^#\/credits/.test(hash);
   const isStudio = /^#\/studio/.test(hash);
   const isMotion = /^#\/motion/.test(hash);
-  const isSystem = /^#\/system/.test(hash);
+  const isSystem = /^#\/system\/?$/.test(hash);
   const isMcp = /^#\/mcp/.test(hash);
   const pageId = (hash.match(/^#\/pages\/([\w-]+)/) || [])[1];
   const isPages = /^#\/pages/.test(hash);
   const isHow = /^#\/how/.test(hash);
-  const isBrands = /^#\/brands\/?$/.test(hash);
-  const brandId = hash.match(/^#\/brands\/([a-z0-9-]+)/i)?.[1];
+  const isSystems = /^#\/(systems|brands)\/?$/.test(hash);
+  const systemId = hash.match(/^#\/(?:systems|brands)\/([a-z0-9-]+)/i)?.[1];
   const savedId = hash.match(/^#\/d\/([a-z0-9]{6,16})/i)?.[1];
   const familyId = hash.match(/^#\/family\/([a-z0-9-]+)/i)?.[1];
   const isHome = /^#\/?$/.test(hash);
@@ -52,8 +53,8 @@ export function App() {
     isHome ||
     !!widget ||
     (!!familyId && FAMILIES.some((f) => f.id === familyId)) ||
-    isBrands ||
-    !!brandId ||
+    isSystems ||
+    !!systemId ||
     isHow ||
     isCredits ||
     isStudio ||
@@ -77,10 +78,10 @@ export function App() {
         ? `${FAMILIES.find((f) => f.id === familyId)?.name ?? 'Family'} widgets — wowdgits`
         : isHow
           ? 'How to embed — wowdgits'
-          : isBrands
-            ? 'Design kits — wowdgits'
-            : brandId
-              ? `${BRANDS.find((b) => b.id === brandId)?.name ?? 'Brand'} kit — wowdgits`
+          : isSystems
+            ? 'Design systems — wowdgits'
+            : systemId
+              ? `${KITS.find((k) => k.id === systemId)?.name ?? 'Design system'} — wowdgits`
           : isCredits
         ? 'Credits & licences — wowdgits'
         : isStudio
@@ -98,7 +99,7 @@ export function App() {
                     : !knownRoute
                       ? 'Not found — wowdgits'
                       : 'wowdgits — a library of web widgets';
-  }, [hash, widget, familyId, isHow, isBrands, brandId, isCredits, isStudio, isMotion, isSystem, isMcp, isPages, pageId, knownRoute]);
+  }, [hash, widget, familyId, isHow, isSystems, systemId, isCredits, isStudio, isMotion, isSystem, isMcp, isPages, pageId, knownRoute]);
 
   useEffect(() => {
     if (!widget) return;
@@ -111,6 +112,7 @@ export function App() {
 
   return (
     <>
+      <TopBar />
       <a className="skip-link" href="#main">
         Skip to content
       </a>
@@ -138,10 +140,10 @@ export function App() {
         <LandingDetail key={pageId} id={pageId} />
       ) : isPages ? (
         <Landings key="pages" />
-      ) : brandId ? (
-        <BrandDetail key={brandId} id={brandId} />
-      ) : isBrands ? (
-        <Brands key="brands" />
+      ) : systemId ? (
+        <SystemDetail key={systemId} id={systemId} />
+      ) : isSystems ? (
+        <Systems key="systems" />
       ) : isHow ? (
         <How key="how" />
       ) : familyId ? (
@@ -155,6 +157,7 @@ export function App() {
       )}
       </Suspense>
       </main>
+      <TabBar />
       <Toaster
         position="bottom-right"
         theme="dark"

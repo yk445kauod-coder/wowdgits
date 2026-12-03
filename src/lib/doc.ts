@@ -75,7 +75,7 @@ export function embedUrl(
   origin: string,
   transparent = false,
 ): string {
-  const u = new URL('/embed.html', origin);
+  const u = new URL('/embed', origin);
   u.searchParams.set('id', w.id);
   const def = defaults(w);
   for (const [k, v] of Object.entries(resolveProps(w, props))) {

@@ -77,7 +77,7 @@ export function SavedDesign({ id }: { id: string }) {
     );
 
   const d = state.design;
-  const embed = `<iframe src="${location.origin}${location.pathname.replace(/[^/]*$/, '')}embed.html?d=${d.id}" width="100%" height="520" style="border:0;border-radius:16px" loading="lazy"></iframe>`;
+  const embed = `<iframe src="${location.origin}${location.pathname.replace(/[^/]*$/, '')}embed?d=${d.id}" width="100%" height="520" style="border:0;border-radius:16px" loading="lazy"></iframe>`;
 
   return (
     <div className="ai">

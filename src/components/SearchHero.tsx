@@ -48,13 +48,7 @@ export function SearchHero({
         wowdgits<span aria-hidden="true">✳</span>
       </p>
       <p className="s-tag">
-        {WIDGETS.length} widgets and {KITS.length} design kits, free to copy or embed. No account, no
-        build step.
-      </p>
-      <p className="s-agent">
-        <span className="s-agent-dot" aria-hidden="true" />
-        Agents: one endpoint, no key — <a href="#/mcp">wowdgits.pages.dev/mcp</a> ·{' '}
-        <a href="/llms.txt" target="_blank" rel="noreferrer">llms.txt</a>
+        {WIDGETS.length} widgets · {KITS.length} design systems · copy or embed, no build step.
       </p>
 
       <form
@@ -94,7 +88,7 @@ export function SearchHero({
                 inputRef.current?.blur();
               }
             }}
-            placeholder={`Search ${WIDGETS.length} widgets — try “glass card” or “chart”`}
+            placeholder={`Search ${WIDGETS.length} widgets`}
             aria-label="Search widgets"
             autoComplete="off"
           />
@@ -153,14 +147,14 @@ export function SearchHero({
           <button className="s-go" type="submit">
             Search
           </button>
-          <button className="s-lucky" type="button" onClick={onLucky}>
-            Surprise me <span aria-hidden="true">✳</span>
+          <button className="s-lucky" type="button" onClick={onLucky} aria-label="Open a random widget">
+            ✳
           </button>
         </div>
       </form>
 
       <div className="s-trend">
-        <span className="s-trend-label">Popular searches</span>
+        <span className="s-trend-label">Try</span>
         {TRENDING.map((t) => (
           <button key={t} type="button" onClick={() => onChange(t)}>
             {t}

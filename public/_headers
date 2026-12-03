@@ -8,7 +8,6 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin
-  Content-Security-Policy: frame-ancestors 'self'
 
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
@@ -35,7 +34,12 @@
 /sitemap.xml
   Cache-Control: public, max-age=3600
 
-# Widgets are the product: frameable everywhere.
+# Widgets are the product: frameable everywhere. Cloudflare serves /embed for
+# /embed.html (clean urls), so both paths carry the header.
+/embed
+  Cache-Control: public, max-age=300
+  Content-Security-Policy: frame-ancestors *
+
 /embed.html
   Cache-Control: public, max-age=300
   Content-Security-Policy: frame-ancestors *

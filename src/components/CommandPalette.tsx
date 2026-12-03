@@ -9,7 +9,7 @@ const PAGES: Item[] = [
   { id: 'p-studio', label: 'Component studio', hint: 'compose a card, form or CTA', href: '#/studio' },
   { id: 'p-motion', label: 'Motion studio', hint: 'GSAP timelines', href: '#/motion' },
   { id: 'p-system', label: 'Design system', hint: 'tokens and themes', href: '#/system' },
-  { id: 'p-brands', label: 'Brand kits', hint: 'token sets for familiar interfaces', href: '#/brands' },
+  { id: 'p-brands', label: 'Design systems', hint: '225 systems and brand looks', href: '#/systems' },
   { id: 'p-how', label: 'How to embed', hint: 'iframe, source, framework', href: '#/how' },
   { id: 'p-credits', label: 'Credits & licences', hint: 'the libraries behind the widgets', href: '#/credits' },
 ];

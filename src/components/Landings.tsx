@@ -39,16 +39,11 @@ export function Landings() {
         <span className="d-count">{PAGES.length} pages</span>
       </div>
 
-      <header className="fam-hero">
-        <p className="eyebrow">
-          <span className="pulse" aria-hidden="true" />
-          whole pages, not parts
-        </p>
-        <h1 className="fam-hero-title">Ready pages</h1>
-        <p className="lede">
-          Eight pages assembled from the library, each on one design kit. Open one to see it live,
-          copy the HTML, or hand the id to your agent. Every widget inside is the same widget you
-          can use on its own.
+      <header className="page-head">
+        <h1>Pages</h1>
+        <p className="page-sub">
+          {PAGES.length} complete pages, each on one design system. Open one, copy the HTML, or hand
+          the id to an agent.
         </p>
       </header>
 
@@ -56,13 +51,12 @@ export function Landings() {
         {PAGES.map((page) => (
           <a className="lp-card" key={page.id} href={`#/pages/${page.id}`}>
             <div className="lp-thumbs" aria-hidden="true">
-              {page.sections[0].widgets.slice(0, 1).map((id) => (
+              {page.sections.flatMap((sec) => sec.widgets).slice(0, 2).map((id) => (
                 <Frame key={id} id={id} />
               ))}
             </div>
             <span className="lp-meta">
               <strong>{page.name}</strong>
-              <span>{page.blurb}</span>
               <em>
                 {pageWidgetCount(page)} widgets · {kitName(page.kit)}
               </em>
