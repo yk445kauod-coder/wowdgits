@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { KITS } from '../lib/kits.generated';
 import { WIDGETS, familyOf } from '../lib/registry';
 import { TRENDING, type Hit } from '../lib/search';
 import { Stage } from './WidgetFrame';
@@ -47,7 +48,13 @@ export function SearchHero({
         wowdgits<span aria-hidden="true">✳</span>
       </p>
       <p className="s-tag">
-        {WIDGETS.length} widgets, free to copy or embed. No account, no build step.
+        {WIDGETS.length} widgets and {KITS.length} design kits, free to copy or embed. No account, no
+        build step.
+      </p>
+      <p className="s-agent">
+        <span className="s-agent-dot" aria-hidden="true" />
+        Agents: one endpoint, no key — <a href="#/mcp">wowdgits.pages.dev/mcp</a> ·{' '}
+        <a href="/llms.txt" target="_blank" rel="noreferrer">llms.txt</a>
       </p>
 
       <form

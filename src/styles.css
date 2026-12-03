@@ -4159,3 +4159,44 @@ body {
   font-size: 12.5px;
   line-height: 1.7;
 }
+
+.s-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 7px 13px;
+  border: 1px solid rgba(216, 255, 74, 0.28);
+  border-radius: 999px;
+  background: rgba(216, 255, 74, 0.06);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.s-agent a {
+  color: var(--acid, #d8ff4a);
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 11.5px;
+}
+
+.s-agent a:hover {
+  text-decoration: underline;
+}
+
+.s-agent-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--acid, #d8ff4a);
+  box-shadow: 0 0 0 3px rgba(216, 255, 74, 0.15);
+}
+
+@media (max-width: 640px) {
+  .s-agent {
+    flex-wrap: wrap;
+    justify-content: center;
+    text-align: center;
+    border-radius: 14px;
+  }
+}
