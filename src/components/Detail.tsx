@@ -126,6 +126,7 @@ export function Detail({ widget }: { widget: Widget }) {
   const fam = familyOf(widget);
   const [props, setProps] = useState<Props>(() => defaults(widget));
   const [tab, setTab] = useState<'tweak' | 'code' | 'embed'>('tweak');
+  const [phone, setPhone] = useState(false);
   const [codeTab, setCodeTab] = useState<CodeTab>('standalone');
   const [transparent, setTransparent] = useState(false);
 
@@ -188,9 +189,21 @@ export function Detail({ widget }: { widget: Widget }) {
               <span>
                 <span className="pulse" aria-hidden="true" /> live
               </span>
-              <span>{widget.height ?? 320}px tall</span>
+              <span className="d-stagebar-right">
+                <button
+                  type="button"
+                  className={`d-phone ${phone ? 'is-on' : ''}`}
+                  aria-pressed={phone}
+                  onClick={() => setPhone((v) => !v)}
+                >
+                  ◱ Phone
+                </button>
+                <span>{widget.height ?? 320}px tall</span>
+              </span>
             </div>
-            <Stage widget={widget} props={props} height={Math.min(widget.height ?? 360, 560)} />
+            <div className={`d-canvas ${phone ? 'is-phone' : ''}`}>
+              <Stage widget={widget} props={props} height={Math.min(widget.height ?? 360, 560)} />
+            </div>
           </div>
 
           <div className="d-nav">

@@ -3,12 +3,17 @@ import { motion } from 'motion/react';
 import { toast } from 'sonner';
 import { copyText } from '../lib/clipboard';
 import { embedUrl, iframeSnippet } from '../lib/doc';
-import { LIBRARY_COUNT, WIDGETS, WIDGET_MAP, countOf, familyOf, indexOf, searchWidgets } from '../lib/registry';
+import { LIBRARY_COUNT, WIDGETS, countOf, familyOf, indexOf } from '../lib/registry';
+import { SORTS, rank, type Sort } from '../lib/search';
 import { FAMILIES, type FamilyId, type Widget } from '../lib/types';
+import { BRANDS } from '../lib/brands';
+import { BrandPreview } from './Brands';
 import { CodeBlock } from './CodeBlock';
+import { ResultsFeed } from './ResultsFeed';
+import { SearchHero } from './SearchHero';
 import { Stage } from './WidgetFrame';
 
-const HERO_IDS = ['glass-pricing', 'kin-marquee', 'classic-clock', 'tri-switch', 'gen-modal'];
+const PAGE = 12;
 
 export function Card({ widget, i, live }: { widget: Widget; i: number; live: boolean }) {
   const fam = familyOf(widget);
@@ -52,38 +57,72 @@ export function Card({ widget, i, live }: { widget: Widget; i: number; live: boo
   );
 }
 
+const readQuery = () => {
+  const m = window.location.hash.match(/[?&]q=([^&]*)/);
+  return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
+};
+
+const readRecent = (): string[] => {
+  try {
+    return JSON.parse(localStorage.getItem('wowdges.recent') || '[]').slice(0, 6);
+  } catch {
+    return [];
+  }
+};
+
 export function Gallery() {
-  const [live, setLive] = useState(() => { try { return localStorage.getItem('wowdges.live') !== '0'; } catch { return true; } });
-  const toggleLive = () => setLive((v) => { try { localStorage.setItem('wowdges.live', v ? '0' : '1'); } catch {} return !v; });
+  const [live, setLive] = useState(() => {
+    try {
+      return localStorage.getItem('wowdges.live') !== '0';
+    } catch {
+      return true;
+    }
+  });
+  const toggleLive = () =>
+    setLive((v) => {
+      try {
+        localStorage.setItem('wowdges.live', v ? '0' : '1');
+      } catch {}
+      return !v;
+    });
 
+  const [query, setQuery] = useState(readQuery);
+  const [sort, setSort] = useState<Sort>('relevance');
   const [family, setFamily] = useState<FamilyId | 'all'>('all');
-  const [query, setQuery] = useState('');
-  const [hero, setHero] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const searchRef = useRef<HTMLInputElement>(null);
+  const [shown, setShown] = useState(PAGE);
+  const [recent, setRecent] = useState<string[]>(readRecent);
+  const serpRef = useRef<HTMLElement>(null);
 
-  const results = useMemo(() => searchWidgets(query, family), [query, family]);
-  const heroWidget = WIDGET_MAP.get(HERO_IDS[hero % HERO_IDS.length]) ?? WIDGETS[0];
+  const hits = useMemo(() => {
+    const all = rank(query, sort);
+    return family === 'all' ? all : all.filter((h) => h.widget.family === family);
+  }, [query, sort, family]);
 
-  useEffect(() => {
-    if (paused) return;
-    const t = window.setInterval(() => setHero((h) => (h + 1) % HERO_IDS.length), 9000);
-    return () => window.clearInterval(t);
-  }, [paused]);
+  useEffect(() => setShown(PAGE), [query, sort, family]);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      const target = e.target as HTMLElement | null;
-      const typing = target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName);
-      if (e.key === '/' && !typing) {
-        e.preventDefault();
-        searchRef.current?.focus();
-        document.getElementById('library')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    const onHash = () => setQuery(readQuery());
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
   }, []);
+
+  const commit = (term: string) => {
+    const t = term.trim();
+    if (t) {
+      const next = [t, ...recent.filter((r) => r.toLowerCase() !== t.toLowerCase())].slice(0, 6);
+      setRecent(next);
+      try {
+        localStorage.setItem('wowdges.recent', JSON.stringify(next));
+      } catch {}
+    }
+    history.replaceState(null, '', t ? `#/?q=${encodeURIComponent(t)}` : '#/');
+    serpRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const lucky = () => {
+    const pick = WIDGETS[Math.floor(Math.random() * WIDGETS.length)];
+    window.location.hash = `#/w/${pick.id}`;
+  };
 
   return (
     <>
@@ -93,36 +132,36 @@ export function Gallery() {
             wowdges<span className="brand-dot">✳</span>
           </a>
           <nav className="topnav" aria-label="Sections">
-            <a href="#library">Library</a>
+            <a href="#library">Widgets</a>
             <a href="#families">Families</a>
-            <a href="#/ai" className="topnav-ai">AI agent</a>
+            <a href="#/ai" className="topnav-ai">
+              AI agent
+            </a>
             <a href="#/studio">Studio</a>
             <a href="#/motion">Motion</a>
             <a href="#/system">System</a>
-            <a href="#/credits">Credits</a>
+            <a href="#/brands">Brands</a>
+            <a href="#/how">Embed</a>
           </nav>
           <div className="topbar-right">
             <button
               type="button"
               className="topsearch"
-              onClick={() => {
-                document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' });
-                window.setTimeout(() => searchRef.current?.focus(), 450);
-              }}
+              onClick={() => window.dispatchEvent(new Event('wowdges:cmdk'))}
             >
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.5-3.5" />
               </svg>
               Search
-              <kbd>/</kbd>
+              <kbd>⌘K</kbd>
             </button>
             <button
               type="button"
               className={`live-toggle ${live ? 'is-on' : ''}`}
               onClick={toggleLive}
               aria-pressed={live}
-              title="Mount real iframes for every card"
+              title="Mount real iframes for the previews"
             >
               <span className="live-dot" aria-hidden="true" />
               Live previews
@@ -133,122 +172,78 @@ export function Gallery() {
       </header>
 
       <main>
-        <section className="hero shell">
-          <div className="hero-copy">
-            <p className="eyebrow">
-              <span className="pulse" aria-hidden="true" />
-              A library of web widgets · vol. 01
-            </p>
-            <h1>
-              Widgets that make people <em>stop</em> scrolling.
-            </h1>
-            <p className="lede">
-              {WIDGETS.length} widgets across {FAMILIES.length} families — frosted glass, analogue
-              knobs, honest three-state controls, and type that refuses to sit still. Some are
-              hand-built with zero dependencies; the rest run on production libraries — GSAP,
-              Chart.js, three.js, tsParticles, 98.css, daisyUI and Bootstrap.
-            </p>
-            <div className="hero-actions">
-              <a className="btn btn-lime" href="#/ai">
-                Describe it, the AI builds it <span aria-hidden="true">→</span>
-              </a>
-              <a className="btn btn-ghost" href="#library">
-                Browse the library
-              </a>
-              <a className="btn btn-ghost" href="#how">
-                How to embed
-              </a>
-              <button
-                className="btn btn-ghost"
-                type="button"
-                onClick={() => {
-                  const pick = WIDGETS[Math.floor(Math.random() * WIDGETS.length)];
-                  window.location.hash = `#/w/${pick.id}`;
-                }}
-              >
-                Surprise me <span aria-hidden="true">✳</span>
-              </button>
-            </div>
-            <dl className="hero-stats">
-              <div>
-                <dt>Widgets</dt>
-                <dd>{WIDGETS.length}</dd>
-              </div>
-              <div>
-                <dt>Families</dt>
-                <dd>{FAMILIES.length}</dd>
-              </div>
-              <div>
-                <dt>Libraries</dt>
-                <dd>{LIBRARY_COUNT}</dd>
-              </div>
-              <div>
-                <dt>License</dt>
-                <dd>MIT</dd>
-              </div>
-            </dl>
-          </div>
+        <SearchHero
+          value={query}
+          onChange={setQuery}
+          onSubmit={() => commit(query)}
+          onLucky={lucky}
+          hits={hits}
+          recent={recent}
+          onRecent={(t) => {
+            setQuery(t);
+            commit(t);
+          }}
+        />
 
-          <div
-            className="hero-stage"
-            onMouseEnter={() => setPaused(true)}
-            onMouseLeave={() => setPaused(false)}
-          >
-            <div className="specimen">
-              <div className="specimen-bar">
-                <span className="specimen-live">
-                  <span className="pulse" aria-hidden="true" /> Live specimen
-                </span>
-                <span className="specimen-id">
-                  {familyOf(heroWidget).numeral} / {heroWidget.name}
-                </span>
-              </div>
-              <Stage key={heroWidget.id} widget={heroWidget} height={Math.min(heroWidget.height ?? 360, 440)} />
-              <div className="specimen-foot">
-                <a href={`#/w/${heroWidget.id}`}>Open in studio →</a>
-                <button type="button" onClick={() => setHero((h) => (h + 1) % HERO_IDS.length)}>
-                  ↻ Another
-                </button>
-              </div>
-            </div>
-            <div className="specimen-dots" role="tablist" aria-label="Featured widgets">
-              {HERO_IDS.map((id, i) => (
+        <section className="serp shell" id="library" ref={serpRef}>
+          <div className="serp-head">
+            <p className="serp-stat">
+              {query.trim() ? (
+                <>
+                  <strong>{hits.length}</strong> results for “<span>{query.trim()}</span>”
+                </>
+              ) : (
+                <>
+                  <strong>{WIDGETS.length}</strong> widgets, ranked by what people copy
+                </>
+              )}
+              <em> ({(0.004 + hits.length * 0.0006).toFixed(3)}s)</em>
+            </p>
+            <div className="serp-sort" role="tablist" aria-label="Sort results">
+              {SORTS.map((s) => (
                 <button
-                  key={id}
+                  key={s.id}
                   type="button"
                   role="tab"
-                  aria-selected={i === hero}
-                  aria-label={WIDGET_MAP.get(id)?.name ?? id}
-                  className={i === hero ? 'is-on' : ''}
-                  onClick={() => setHero(i)}
-                />
+                  aria-selected={sort === s.id}
+                  className={sort === s.id ? 'is-on' : ''}
+                  onClick={() => setSort(s.id)}
+                >
+                  {s.label}
+                </button>
               ))}
             </div>
           </div>
-        </section>
 
-        <div className="ticker" aria-hidden="true">
-          <div className="ticker-track">
-            {[0, 1].map((k) => (
-              <div className="ticker-row" key={k}>
-                {FAMILIES.map((f) => (
-                  <span key={f.id}>
-                    {f.name}
-                    <i>✳</i>
-                  </span>
-                ))}
-                <span>
-                  Copy the source
-                  <i>✳</i>
-                </span>
-                <span>
-                  Embed in one line
-                  <i>✳</i>
-                </span>
-              </div>
+          <div className="chips serp-chips" role="group" aria-label="Filter by family">
+            <button
+              type="button"
+              className={`chip ${family === 'all' ? 'is-on' : ''}`}
+              onClick={() => setFamily('all')}
+            >
+              <span className="chip-dot chip-dot-all" /> All <b>{WIDGETS.length}</b>
+            </button>
+            {FAMILIES.map((f) => (
+              <button
+                key={f.id}
+                type="button"
+                className={`chip ${family === f.id ? 'is-on' : ''}`}
+                onClick={() => setFamily(f.id)}
+              >
+                <span className="chip-dot" style={{ background: f.accent }} /> {f.name}{' '}
+                <b>{countOf(f.id)}</b>
+              </button>
             ))}
           </div>
-        </div>
+
+          <ResultsFeed
+            hits={hits}
+            query={query}
+            live={live}
+            shown={shown}
+            onMore={() => setShown((n) => n + PAGE)}
+          />
+        </section>
 
         <section className="families shell" id="families">
           <div className="section-head">
@@ -259,7 +254,7 @@ export function Gallery() {
             {FAMILIES.map((f) => (
               <a
                 key={f.id}
-                className={`fam ${family === f.id ? 'is-on' : ''}`}
+                className="fam"
                 style={{ '--fa': f.accent } as CSSProperties}
                 href={`#/family/${f.id}`}
               >
@@ -277,6 +272,25 @@ export function Gallery() {
           </div>
         </section>
 
+        <section className="brands-home shell" id="brands">
+          <div className="section-head">
+            <h2>Brand kits</h2>
+            <a className="section-note" href="#/brands">
+              all {BRANDS.length} kits →
+            </a>
+          </div>
+          <div className="brand-strip">
+            {BRANDS.slice(0, 4).map((kit) => (
+              <a className="brand-card" key={kit.id} href={`#/brands/${kit.id}`}>
+                <BrandPreview kit={kit} scale={0.78} />
+                <span className="brand-meta">
+                  <strong>{kit.name}</strong>
+                  <span>{kit.note}</span>
+                </span>
+              </a>
+            ))}
+          </div>
+        </section>
 
         <section className="studios shell" id="studios">
           <div className="section-head">
@@ -297,8 +311,8 @@ export function Gallery() {
               <span className="studio-kicker">02 / animate</span>
               <strong>Motion studio</strong>
               <p>
-                Twelve GSAP presets with real duration, delay, stagger and easing controls. The export is
-                the snippet you just watched.
+                Twelve GSAP presets with real duration, delay, stagger and easing controls. The export
+                is the snippet you just watched.
               </p>
               <span className="studio-go">Open motion →</span>
             </a>
@@ -306,87 +320,12 @@ export function Gallery() {
               <span className="studio-kicker">03 / systematise</span>
               <strong>Design system</strong>
               <p>
-                Eight themes, one token contract. Preview the components, download the variables, take a
-                theme into the studio.
+                Eight themes, one token contract. Preview the components, download the variables, take
+                a theme into the studio.
               </p>
               <span className="studio-go">Open system →</span>
             </a>
           </div>
-        </section>
-
-        <section className="library shell" id="library">
-          <div className="section-head">
-            <h2>The library</h2>
-            <span className="section-note">
-              {results.length} {results.length === 1 ? 'widget' : 'widgets'}
-              {family !== 'all' ? ` in ${FAMILIES.find((f) => f.id === family)?.name}` : ''}
-            </span>
-          </div>
-
-          <div className="filters">
-            <div className="chips" role="group" aria-label="Filter by family">
-              <button
-                type="button"
-                className={`chip ${family === 'all' ? 'is-on' : ''}`}
-                onClick={() => setFamily('all')}
-              >
-                <span className="chip-dot chip-dot-all" /> All <b>{WIDGETS.length}</b>
-              </button>
-              {FAMILIES.map((f) => (
-                <button
-                  key={f.id}
-                  type="button"
-                  className={`chip ${family === f.id ? 'is-on' : ''}`}
-                  onClick={() => setFamily(f.id)}
-                >
-                  <span className="chip-dot" style={{ background: f.accent }} /> {f.name}{' '}
-                  <b>{countOf(f.id)}</b>
-                </button>
-              ))}
-            </div>
-            <label className="search">
-              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
-              <input
-                ref={searchRef}
-                type="search"
-                value={query}
-                placeholder="Search widgets, tags…"
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label="Search widgets"
-              />
-              {query ? (
-                <button type="button" className="search-clear" onClick={() => setQuery('')} aria-label="Clear search">
-                  ✕
-                </button>
-              ) : (
-                <kbd>/</kbd>
-              )}
-            </label>
-          </div>
-
-          {results.length > 0 ? (
-            <div className="grid">
-              {results.map((w, i) => (
-                <Card key={w.id} widget={w} i={i} live={live} />
-              ))}
-            </div>
-          ) : (
-            <p className="empty">
-              Nothing matches “{query}”.{' '}
-              <button
-                type="button"
-                onClick={() => {
-                  setQuery('');
-                  setFamily('all');
-                }}
-              >
-                Reset filters
-              </button>
-            </p>
-          )}
         </section>
 
         <section className="how shell" id="how">
@@ -460,15 +399,9 @@ export function Gallery() {
               <ul>
                 {FAMILIES.map((f) => (
                   <li key={f.id}>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setFamily(f.id);
-                        document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' });
-                      }}
-                    >
+                    <a href={`#/family/${f.id}`}>
                       {f.name} <span>{countOf(f.id)}</span>
-                    </button>
+                    </a>
                   </li>
                 ))}
               </ul>
@@ -489,7 +422,7 @@ export function Gallery() {
         </div>
         <div className="shell foot-bot">
           <span>© 2026 wowdges</span>
-          <span>Type set in Instrument Serif &amp; Instrument Sans.</span>
+          <span>Type set in Bricolage Grotesque &amp; Instrument Sans.</span>
         </div>
       </footer>
     </>

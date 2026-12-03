@@ -48,7 +48,7 @@ export function FamilyPage({ id }: { id: string }) {
         </p>
         <div className="fam-hero-actions">
           <a className="btn btn-ghost" href="#/">
-            Browse all 82 <span aria-hidden="true">→</span>
+            Browse all {WIDGETS.length} <span aria-hidden="true">→</span>
           </a>
           <a className="btn btn-ghost" href="#/ai">
             Ask the AI for a {fam.name.toLowerCase()} widget

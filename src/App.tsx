@@ -4,6 +4,9 @@ import { AiStudio } from './components/AiStudio';
 import { Credits } from './components/Credits';
 import { Detail } from './components/Detail';
 import { FamilyPage } from './components/FamilyPage';
+import { How } from './components/How';
+import { Brands, BrandDetail } from './components/Brands';
+import { CommandPalette } from './components/CommandPalette';
 import { Gallery } from './components/Gallery';
 import { MotionStudio } from './components/MotionStudio';
 import { SavedDesign } from './components/SavedDesign';
@@ -11,6 +14,7 @@ import { Studio } from './components/Studio';
 import { System } from './components/System';
 import { WIDGET_MAP } from './lib/registry';
 import { FAMILIES } from './lib/types';
+import { BRANDS } from './lib/brands';
 
 function widgetFrom(hash: string) {
   const m = hash.match(/^#\/w\/([a-z0-9-]+)/i);
@@ -25,6 +29,9 @@ export function App() {
   const isMotion = /^#\/motion/.test(hash);
   const isSystem = /^#\/system/.test(hash);
   const isAi = /^#\/ai/.test(hash);
+  const isHow = /^#\/how/.test(hash);
+  const isBrands = /^#\/brands\/?$/.test(hash);
+  const brandId = hash.match(/^#\/brands\/([a-z0-9-]+)/i)?.[1];
   const savedId = hash.match(/^#\/d\/([a-z0-9]{6,16})/i)?.[1];
   const familyId = hash.match(/^#\/family\/([a-z0-9-]+)/i)?.[1];
 
@@ -40,7 +47,13 @@ export function App() {
       ? `${widget.name} — wowdges`
       : familyId
         ? `${FAMILIES.find((f) => f.id === familyId)?.name ?? 'Family'} widgets — wowdges`
-        : isCredits
+        : isHow
+          ? 'How to embed — wowdges'
+          : isBrands
+            ? 'Brand kits — wowdges'
+            : brandId
+              ? `${BRANDS.find((b) => b.id === brandId)?.name ?? 'Brand'} kit — wowdges`
+          : isCredits
         ? 'Credits & licences — wowdges'
         : isStudio
           ? 'Studio — wowdges'
@@ -49,7 +62,7 @@ export function App() {
             : isSystem
               ? 'Design system — wowdges'
               : 'wowdges — a library of web widgets';
-  }, [hash, widget, familyId, isCredits, isStudio, isMotion, isSystem]);
+  }, [hash, widget, familyId, isHow, isBrands, brandId, isCredits, isStudio, isMotion, isSystem]);
 
   useEffect(() => {
     if (!widget) return;
@@ -62,6 +75,7 @@ export function App() {
 
   return (
     <>
+      <CommandPalette />
       <div className="aurora" aria-hidden="true">
         <span />
         <span />
@@ -77,6 +91,12 @@ export function App() {
         <System key="system" />
       ) : isAi ? (
         <AiStudio key="ai" />
+      ) : brandId ? (
+        <BrandDetail key={brandId} id={brandId} />
+      ) : isBrands ? (
+        <Brands key="brands" />
+      ) : isHow ? (
+        <How key="how" />
       ) : familyId ? (
         <FamilyPage key={familyId} id={familyId} />
       ) : savedId ? (
