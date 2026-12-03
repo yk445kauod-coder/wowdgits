@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { WIDGETS, familyOf } from '../lib/registry';
 import { TRENDING, type Hit } from '../lib/search';
+import { Stage } from './WidgetFrame';
 
 export function SearchHero({
   value,
@@ -20,8 +21,13 @@ export function SearchHero({
   onRecent: (term: string) => void;
 }) {
   const [focused, setFocused] = useState(false);
+  const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
-  const showSuggest = focused && value.trim().length > 0 && hits.length > 0;
+  const top = hits.slice(0, 5);
+  const showSuggest = focused && value.trim().length > 0 && top.length > 0;
+  const current = top[Math.min(active, top.length - 1)];
+
+  useEffect(() => setActive(0), [value]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -45,7 +51,7 @@ export function SearchHero({
       </p>
 
       <form
-        className="s-form"
+        className={`s-form${showSuggest ? ' is-suggest' : ''}`}
         onSubmit={(e) => {
           e.preventDefault();
           onSubmit();
@@ -64,6 +70,23 @@ export function SearchHero({
             onChange={(e) => onChange(e.target.value)}
             onFocus={() => setFocused(true)}
             onBlur={() => window.setTimeout(() => setFocused(false), 120)}
+            onKeyDown={(e) => {
+              if (!showSuggest) return;
+              if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                setActive((i) => (i + 1) % top.length);
+              } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                setActive((i) => (i - 1 + top.length) % top.length);
+              } else if (e.key === 'Escape') {
+                setFocused(false);
+                inputRef.current?.blur();
+              } else if (e.key === 'Enter' && current) {
+                e.preventDefault();
+                window.location.hash = `#/w/${current.widget.id}`;
+                inputRef.current?.blur();
+              }
+            }}
             placeholder={`Search ${WIDGETS.length} widgets — try “glass card” or “chart”`}
             aria-label="Search widgets"
             autoComplete="off"
@@ -78,24 +101,45 @@ export function SearchHero({
         </label>
 
         {showSuggest && (
-          <ul className="s-suggest">
-            {hits.slice(0, 6).map(({ widget }) => {
-              const fam = familyOf(widget);
-              return (
-                <li key={widget.id}>
-                  <a
-                    href={`#/w/${widget.id}`}
-                    onMouseDown={(e) => e.preventDefault()}
-                    style={{ '--fa': fam.accent } as CSSProperties}
-                  >
-                    <span className="s-dot" />
-                    <span className="s-name">{widget.name}</span>
-                    <span className="s-fam">{fam.name}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="s-panel">
+            <ul className="s-suggest" role="listbox" aria-label="Suggested widgets">
+              {top.map(({ widget }, i) => {
+                const fam = familyOf(widget);
+                return (
+                  <li key={widget.id} role="option" aria-selected={i === active}>
+                    <a
+                      href={`#/w/${widget.id}`}
+                      className={i === active ? 'is-on' : undefined}
+                      onMouseDown={(e) => e.preventDefault()}
+                      onMouseEnter={() => setActive(i)}
+                      style={{ '--fa': fam.accent } as CSSProperties}
+                    >
+                      <span className="s-dot" />
+                      <span className="s-name">{widget.name}</span>
+                      <span className="s-fam">{fam.name}</span>
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
+            {current && (
+              <a
+                className="s-preview"
+                href={`#/w/${current.widget.id}`}
+                onMouseDown={(e) => e.preventDefault()}
+                tabIndex={-1}
+                aria-hidden="true"
+              >
+                <Stage widget={current.widget} height={196} eager />
+                <span className="s-preview-meta">
+                  <strong>{current.widget.name}</strong>
+                  <span>
+                    {familyOf(current.widget).name} · {current.widget.height ?? 320}px tall
+                  </span>
+                </span>
+              </a>
+            )}
+          </div>
         )}
 
         <div className="s-actions">
