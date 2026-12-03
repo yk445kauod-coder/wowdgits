@@ -57,6 +57,11 @@ export function App() {
 
   return (
     <>
+      <div className="aurora" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
       {widget ? (
         <Detail key={widget.id} widget={widget} />
       ) : isStudio ? (
