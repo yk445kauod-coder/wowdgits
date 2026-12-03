@@ -11,6 +11,7 @@ import { MotionStudio } from './components/MotionStudio';
 import { SavedDesign } from './components/SavedDesign';
 import { LandingDetail, Landings } from './components/Landings';
 import { Mcp } from './components/Mcp';
+import { pageById } from './lib/landing';
 import { Studio } from './components/Studio';
 import { System } from './components/System';
 import { WIDGET_MAP } from './lib/registry';
@@ -53,7 +54,7 @@ export function App() {
         : isHow
           ? 'How to embed — wowdgits'
           : isBrands
-            ? 'Brand kits — wowdgits'
+            ? 'Design kits — wowdgits'
             : brandId
               ? `${BRANDS.find((b) => b.id === brandId)?.name ?? 'Brand'} kit — wowdgits`
           : isCredits
@@ -64,7 +65,13 @@ export function App() {
             ? 'Motion studio — wowdgits'
             : isSystem
               ? 'Design system — wowdgits'
-              : 'wowdgits — a library of web widgets';
+              : isMcp
+                ? 'MCP server — wowdgits'
+                : pageId
+                  ? `${pageById(pageId)?.name ?? 'Page'} — wowdgits`
+                  : isPages
+                    ? 'Ready pages — wowdgits'
+                    : 'wowdgits — a library of web widgets';
   }, [hash, widget, familyId, isHow, isBrands, brandId, isCredits, isStudio, isMotion, isSystem, isMcp, isPages, pageId]);
 
   useEffect(() => {
