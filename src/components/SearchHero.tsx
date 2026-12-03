@@ -41,7 +41,7 @@ export function SearchHero({
         wowdges<span aria-hidden="true">✳</span>
       </p>
       <p className="s-tag">
-        {WIDGETS.length} web widgets · 10 families · copy the code or embed a URL
+        {WIDGETS.length} widgets, free to copy or embed. No account, no build step.
       </p>
 
       <form
@@ -64,7 +64,7 @@ export function SearchHero({
             onChange={(e) => onChange(e.target.value)}
             onFocus={() => setFocused(true)}
             onBlur={() => window.setTimeout(() => setFocused(false), 120)}
-            placeholder={`Search ${WIDGETS.length} widgets — try “glass card”, “marquee”, “chart”`}
+            placeholder={`Search ${WIDGETS.length} widgets — try “glass card” or “chart”`}
             aria-label="Search widgets"
             autoComplete="off"
           />
@@ -103,13 +103,13 @@ export function SearchHero({
             Search
           </button>
           <button className="s-lucky" type="button" onClick={onLucky}>
-            I'm feeling lucky <span aria-hidden="true">✳</span>
+            Surprise me <span aria-hidden="true">✳</span>
           </button>
         </div>
       </form>
 
       <div className="s-trend">
-        <span className="s-trend-label">Trending</span>
+        <span className="s-trend-label">Popular searches</span>
         {TRENDING.map((t) => (
           <button key={t} type="button" onClick={() => onChange(t)}>
             {t}
@@ -119,7 +119,7 @@ export function SearchHero({
 
       {recent.length > 0 && (
         <div className="s-trend s-recent">
-          <span className="s-trend-label">Recent</span>
+          <span className="s-trend-label">You searched</span>
           {recent.map((t) => (
             <button key={t} type="button" onClick={() => onRecent(t)}>
               {t}

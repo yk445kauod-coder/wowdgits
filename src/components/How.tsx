@@ -42,8 +42,8 @@ export function How() {
         </p>
         <h1 className="fam-hero-title">How to embed</h1>
         <p className="lede">
-          Every widget ships as a self-contained page. Point an iframe at it, or copy the source and
-          own it forever. Both routes are free, MIT-licensed, and need no account.
+          Each widget is a self-contained page. Embed it with one iframe, or copy the source and
+          keep it. Both are free and need no account.
         </p>
       </header>
 
@@ -52,9 +52,8 @@ export function How() {
           <span className="how-num">01</span>
           <h2>Drop an iframe</h2>
           <p>
-            The fastest route. Open any widget, press <b>Copy embed</b> on the detail page (or hover
-            a card in the library), then paste. Add <code>&amp;bg=transparent</code> if the widget
-            should sit on your own background.
+            Open a widget, press <b>Copy embed</b>, paste it where you want it. Add{' '}
+            <code>&amp;bg=transparent</code> to drop the background and sit on your own.
           </p>
         </div>
         <CodeBlock code={SNIPPETS.iframe} label="Embed" maxHeight={200} />
@@ -65,9 +64,9 @@ export function How() {
           <span className="how-num">02</span>
           <h2>Copy the source</h2>
           <p>
-            On a widget page, the <b>Code</b> tab gives you HTML, CSS, JS and a standalone file.
-            Nothing is minified or obfuscated, and the only external dependency is the library the
-            widget already declares (GSAP, Chart.js, three.js, 98.css, Bootstrap or none at all).
+            The <b>Source</b> tab gives you the HTML, CSS and JavaScript, plus a single-file
+            version. Nothing is minified. The only outside code is the library the widget already
+            names — GSAP, Chart.js, three.js or none at all.
           </p>
         </div>
         <CodeBlock code={SNIPPETS.html} label="HTML" maxHeight={200} />
@@ -78,34 +77,32 @@ export function How() {
           <span className="how-num">03</span>
           <h2>Use it in a framework</h2>
           <p>
-            An iframe is still the sanest answer inside React, Vue or Svelte — no style leakage, no
-            global listeners, no hydration mismatch. Give it a fixed height so the page does not
-            jump while it loads.
+            In React, Vue or Svelte, an iframe is still the safest route: no leaking styles, no
+            global listeners. Give it a fixed height so the page does not jump while it loads.
           </p>
         </div>
         <CodeBlock code={SNIPPETS.react} label="React" maxHeight={220} />
       </section>
 
       <section className="how-faq">
-        <h2>Questions people actually ask</h2>
+        <h2>Questions</h2>
         <dl>
           <dt>Does the embed work offline?</dt>
           <dd>
-            No — the iframe points at wowdges.pages.dev. If you need offline, take the standalone
-            source instead; it is plain HTML.
+            No. The iframe points at wowdges.pages.dev. For offline use, take the single-file source
+            instead — it is plain HTML.
           </dd>
           <dt>Can I change the colours?</dt>
           <dd>
-            Yes. Every widget exposes its properties on the detail page (colours, speed, copy) and
-            the embed URL carries the tuned values, so the iframe matches your brand without
-            touching code.
+            Yes. Each widget lists its settings on its own page — colour, speed, text. The embed URL
+            carries your values, so the iframe matches your site without touching code.
           </dd>
           <dt>Is there a tracking pixel?</dt>
-          <dd>No. The embeds load the widget and nothing else.</dd>
+          <dd>No. The embed loads the widget and nothing else.</dd>
           <dt>What is the licence?</dt>
           <dd>
-            MIT for the widgets written here; the bundled libraries keep their own licences, listed
-            on the <a href="#/credits">credits page</a>.
+            MIT for the widgets written here. Bundled libraries keep their own licences, listed on
+            the <a href="#/credits">credits page</a>.
           </dd>
         </dl>
       </section>

@@ -20,8 +20,8 @@ export const rating = (w: Widget) => (4 + popularity(w) * 0.95).toFixed(1);
 export const addedDaysAgo = (w: Widget) => Math.round(hash01(`${w.id}:added`) * 240) + 2;
 
 export const SORTS: { id: Sort; label: string }[] = [
-  { id: 'relevance', label: 'Relevance' },
-  { id: 'popular', label: 'Most copied' },
+  { id: 'relevance', label: 'Best match' },
+  { id: 'popular', label: 'Most popular' },
   { id: 'newest', label: 'Newest' },
   { id: 'az', label: 'A–Z' },
 ];

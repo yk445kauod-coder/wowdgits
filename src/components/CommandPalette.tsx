@@ -84,7 +84,7 @@ export function CommandPalette() {
           ref={inputRef}
           className="cmdk-input"
           value={q}
-          placeholder="Search widgets, families, pages…"
+          placeholder="Search widgets, families, brand kits…"
           onChange={(e) => {
             setQ(e.target.value);
             setCursor(0);

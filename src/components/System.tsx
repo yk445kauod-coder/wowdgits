@@ -42,11 +42,10 @@ export function System() {
         <span className="d-fam">
           <span className="chip-dot" style={{ background: t.accent }} /> Design system
         </span>
-        <h1>One set of decisions, everywhere.</h1>
+        <h1>One set of decisions.</h1>
         <p>
-          Eight themes, one token contract. The studio, the motion presets and every export read the same
-          variables — colour, surface, ink, radius, shadow. Change a token, and the component changes with
-          it.
+          Eight themes, one set of variables. Change a token and every component, preset and export
+          follows.
         </p>
         <div className="ds-head-actions">
           <button type="button" className="st-btn st-btn--primary" onClick={openInStudio}>

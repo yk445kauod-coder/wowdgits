@@ -61,8 +61,8 @@ export function MotionStudio() {
           </a>
           <h1>Motion studio</h1>
           <p>
-            Build a GSAP timeline with real easing, stagger and loop settings, then take the code. The
-            preview runs the exact snippet you export.
+            Set the easing, stagger and loop, then take the code. The preview runs the same snippet
+            you export.
           </p>
         </div>
         <div className="st-head-actions">

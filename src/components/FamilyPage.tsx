@@ -16,7 +16,7 @@ export function FamilyPage({ id }: { id: string }) {
         </div>
         <h1 className="fam-hero-title">No such family</h1>
         <p className="lede">
-          <code>{id}</code> is not one of the ten families. <a href="#/">Back to the library</a>.
+          There is no family called <code>{id}</code>. <a href="#/">Back to the library</a>.
         </p>
       </div>
     );
@@ -43,15 +43,15 @@ export function FamilyPage({ id }: { id: string }) {
         </p>
         <h1 className="fam-hero-title">{fam.name}</h1>
         <p className="lede">
-          Every {fam.name} widget in one place — live preview, copyable source and an embed URL.
-          Hover a card to copy the iframe, open one to tune its properties.
+          All {countOf(fam.id)} {fam.name} widgets, previewed live. Hover a card to copy its embed,
+          or open one to change the colours and take the source.
         </p>
         <div className="fam-hero-actions">
           <a className="btn btn-ghost" href="#/">
             Browse all {WIDGETS.length} <span aria-hidden="true">→</span>
           </a>
           <a className="btn btn-ghost" href="#/ai">
-            Ask the AI for a {fam.name.toLowerCase()} widget
+            Describe a {fam.name.toLowerCase()} widget to the AI
           </a>
         </div>
       </header>

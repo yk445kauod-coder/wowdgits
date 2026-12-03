@@ -85,9 +85,8 @@ export function Brands() {
         </p>
         <h1 className="fam-hero-title">Brand kits</h1>
         <p className="lede">
-          Twelve ready-made design systems modelled on the visual language of well-known products —
-          colour, radius, type and shadow, as CSS variables you can drop into any page. Unofficial and
-          unaffiliated: no logos, no brand assets, just the shape of the interface.
+          Twelve token sets in the spirit of products you already know: colour, radius, type and
+          shadow as CSS variables. No logos, no assets — just the look, ready to paste.
         </p>
       </header>
 
@@ -149,8 +148,8 @@ export function BrandDetail({ id }: { id: string }) {
         </p>
         <h1 className="fam-hero-title">{kit.name}</h1>
         <p className="lede">
-          A complete token set in the spirit of {kit.name}. Copy the variables, paste them at the top
-          of your stylesheet, and every component below inherits the look.
+          Every colour, radius and shadow in this kit, as CSS variables. Paste them at the top of
+          your stylesheet and the components below pick them up.
         </p>
         <div className="fam-hero-actions">
           <CopyButton text={brandCss(kit)} label="Copy CSS variables" className="btn btn-lime" />
@@ -202,8 +201,8 @@ export function BrandDetail({ id }: { id: string }) {
           </dl>
 
           <p className="brand-note">
-            Unofficial. Not affiliated with or endorsed by {kit.name}; colours are approximations of
-            the public visual identity, provided for learning and prototyping.
+            Unofficial and unaffiliated with {kit.name}. The colours approximate a public identity
+            and are meant for learning and prototyping.
           </p>
         </div>
       </div>

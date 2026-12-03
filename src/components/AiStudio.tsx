@@ -438,8 +438,8 @@ export function AiStudio() {
               <span className="ai-empty-glyph" aria-hidden="true">
                 ✳
               </span>
-              <p>Nothing generated yet.</p>
-              <span>Pick a mode, write a brief, hit Generate. The result lands here, live.</span>
+              <p>Nothing here yet.</p>
+              <span>Choose a mode, describe what you want, press Generate. The result appears here as it is written.</span>
               <div className="ai-empty-ideas">
                 {IDEAS.map((idea) => (
                   <button

@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { copyText } from '../lib/clipboard';
 import { embedUrl, iframeSnippet } from '../lib/doc';
 import { familyOf } from '../lib/registry';
-import { copies, rating, addedDaysAgo, type Hit } from '../lib/search';
+import { type Hit } from '../lib/search';
 import { Stage } from './WidgetFrame';
 
 function Highlight({ text, q }: { text: string; q: string }) {
@@ -24,8 +24,8 @@ export function ResultRow({ hit, i, live, query }: { hit: Hit; i: number; live: 
   const fam = familyOf(widget);
   const copy = async () => {
     const snippet = iframeSnippet(embedUrl(widget, {}, window.location.origin), widget);
-    if (await copyText(snippet)) toast.success(`Embed copied — ${widget.name}`);
-    else toast.error('Clipboard blocked by the browser');
+    if (await copyText(snippet)) toast.success('Embed code copied');
+    else toast.error('Your browser blocked the clipboard. Select the code instead.');
   };
 
   return (
@@ -36,8 +36,7 @@ export function ResultRow({ hit, i, live, query }: { hit: Hit; i: number; live: 
 
       <div className="result-body">
         <p className="result-crumb">
-          wowdges.dev <span>›</span> {fam.name.toLowerCase()} <span>›</span>{' '}
-          {widget.id.replace(/-/g, '-')}
+          wowdges.pages.dev <span>›</span> {fam.name.toLowerCase()} <span>›</span> {widget.id}
         </p>
 
         <a className="result-title" href={`#/w/${widget.id}`}>
@@ -49,19 +48,23 @@ export function ResultRow({ hit, i, live, query }: { hit: Hit; i: number; live: 
         </p>
 
         <div className="result-meta">
-          <span className="result-stars">★ {rating(widget)}</span>
-          <span>{copies(widget).toLocaleString('en-US')} copies</span>
-          <span>{addedDaysAgo(widget)}d ago</span>
+          <span>{fam.name}</span>
           {widget.deps?.length ? (
             <span>{widget.deps[0].name.split(' ')[0]}</span>
           ) : (
-            <span className="result-zero">0 deps</span>
+            <span className="result-zero">no dependencies</span>
           )}
+          <span>{widget.height ?? 320}px tall</span>
+          <span>
+            {widget.controls?.length
+              ? `${widget.controls.length} control${widget.controls.length > 1 ? 's' : ''}`
+              : 'no controls'}
+          </span>
           <span className="result-tags">{widget.tags.slice(0, 3).join(' · ')}</span>
         </div>
 
         {why.length > 0 && query.trim() && (
-          <p className="result-why">Ranked: {why.join(' · ')}</p>
+          <p className="result-why">Matched on: {why.join(' · ')}</p>
         )}
       </div>
 
@@ -69,8 +72,8 @@ export function ResultRow({ hit, i, live, query }: { hit: Hit; i: number; live: 
         <a className="result-open" href={`#/w/${widget.id}`}>
           Open <span aria-hidden="true">→</span>
         </a>
-        <button type="button" onClick={copy}>
-          ⧉ Embed
+        <button type="button" onClick={copy} title="Copy the iframe snippet">
+          ⧉ Copy embed
         </button>
       </div>
     </li>
@@ -93,8 +96,8 @@ export function ResultsFeed({
   if (!hits.length) {
     return (
       <p className="serp-empty">
-        No widget matches “{query}”. Try a broader word — <em>card</em>, <em>nav</em>,{' '}
-        <em>chart</em>, <em>toggle</em> — or ask the <a href="#/ai">AI agent</a> to build it.
+        Nothing matches “{query}”. Try a shorter word — <em>card</em>, <em>nav</em>,{' '}
+        <em>chart</em>, <em>toggle</em> — or describe it to the <a href="#/ai">AI builder</a>.
       </p>
     );
   }

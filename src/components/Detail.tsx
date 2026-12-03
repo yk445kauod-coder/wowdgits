@@ -236,7 +236,7 @@ export function Detail({ widget }: { widget: Widget }) {
                   className={tab === t ? 'is-on' : ''}
                   onClick={() => setTab(t)}
                 >
-                  {t === 'tweak' ? 'Tweak' : t === 'code' ? 'Code' : 'Embed'}
+                  {t === 'tweak' ? 'Customise' : t === 'code' ? 'Source' : 'Embed'}
                 </button>
               ))}
             </div>
@@ -280,7 +280,7 @@ export function Detail({ widget }: { widget: Widget }) {
                     <CopyButton text={snippet} label="Copy embed" className="btn-mini" />
                   </div>
                   <p className="panel-note">
-                    Changes update the code and the embed URL instantly. Nothing is saved.
+                    Edits update the source and the embed link as you go. Nothing is saved.
                   </p>
                 </>
               )}

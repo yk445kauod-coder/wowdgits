@@ -132,16 +132,14 @@ export function Gallery() {
             wowdges<span className="brand-dot">✳</span>
           </a>
           <nav className="topnav" aria-label="Sections">
-            <a href="#library">Widgets</a>
+            <a href="#library">Library</a>
             <a href="#families">Families</a>
+            <a href="#/brands">Brand kits</a>
+            <a href="#studios">Studios</a>
             <a href="#/ai" className="topnav-ai">
-              AI agent
+              AI builder
             </a>
-            <a href="#/studio">Studio</a>
-            <a href="#/motion">Motion</a>
-            <a href="#/system">System</a>
-            <a href="#/brands">Brands</a>
-            <a href="#/how">Embed</a>
+            <a href="#/how">Embed guide</a>
           </nav>
           <div className="topbar-right">
             <button
@@ -190,14 +188,14 @@ export function Gallery() {
             <p className="serp-stat">
               {query.trim() ? (
                 <>
-                  <strong>{hits.length}</strong> results for “<span>{query.trim()}</span>”
+                  <strong>{hits.length}</strong> result{hits.length === 1 ? '' : 's'} for “
+                  <span>{query.trim()}</span>”
                 </>
               ) : (
                 <>
-                  <strong>{WIDGETS.length}</strong> widgets, ranked by what people copy
+                  <strong>{WIDGETS.length}</strong> widgets, every one ready to copy
                 </>
               )}
-              <em> ({(0.004 + hits.length * 0.0006).toFixed(3)}s)</em>
             </p>
             <div className="serp-sort" role="tablist" aria-label="Sort results">
               {SORTS.map((s) => (
@@ -247,8 +245,8 @@ export function Gallery() {
 
         <section className="families shell" id="families">
           <div className="section-head">
-            <h2>Ten families</h2>
-            <span className="section-note">every widget belongs to one</span>
+            <h2>Browse by family</h2>
+            <span className="section-note">ten styles, one code contract</span>
           </div>
           <div className="fam-grid">
             {FAMILIES.map((f) => (
@@ -274,9 +272,9 @@ export function Gallery() {
 
         <section className="brands-home shell" id="brands">
           <div className="section-head">
-            <h2>Brand kits</h2>
+            <h2>Start from a familiar look</h2>
             <a className="section-note" href="#/brands">
-              all {BRANDS.length} kits →
+              All {BRANDS.length} brand kits →
             </a>
           </div>
           <div className="brand-strip">
@@ -294,8 +292,8 @@ export function Gallery() {
 
         <section className="studios shell" id="studios">
           <div className="section-head">
-            <h2>Three studios</h2>
-            <span className="section-note">no code required</span>
+            <h2>Build without code</h2>
+            <span className="section-note">three editors: compose, animate, theme</span>
           </div>
           <div className="studio-grid">
             <a className="studio-card" href="#/studio" style={{ '--sc': '#8fd8ff' } as CSSProperties}>
@@ -330,17 +328,17 @@ export function Gallery() {
 
         <section className="how shell" id="how">
           <div className="section-head">
-            <h2>Three ways to take it</h2>
-            <span className="section-note">no build step, no npm install</span>
+            <h2>Take the code with you</h2>
+            <span className="section-note">copy it, embed it, or tune it first</span>
           </div>
           <div className="how-grid">
             <article className="how-card">
               <span className="how-num">01</span>
               <h3>Copy the source</h3>
               <p>
-                Every widget ships as one self-contained block of HTML, CSS and JavaScript. Hand-built
-                ones have zero dependencies; library-powered ones carry pinned CDN script tags. Paste
-                it anywhere — WordPress, a Rails view, a static page.
+                One block of HTML, CSS and JavaScript. Hand-built widgets have no dependencies;
+                the rest carry pinned CDN tags. It pastes into WordPress, a Rails view or a static
+                page without changes.
               </p>
               <CodeBlock
                 label="standalone.html"
@@ -352,8 +350,8 @@ export function Gallery() {
               <span className="how-num">02</span>
               <h3>Paste an embed</h3>
               <p>
-                Prefer isolation? Point an iframe at the widget's own page. It inherits nothing,
-                clashes with nothing, and updates when the library does.
+                Want isolation? Point an iframe at the widget's own page. It inherits nothing from
+                your styles and keeps working when the library updates.
               </p>
               <CodeBlock
                 label="embed.html"
@@ -366,10 +364,10 @@ export function Gallery() {
             </article>
             <article className="how-card">
               <span className="how-num">03</span>
-              <h3>Tune it, then ship</h3>
+              <h3>Tune it first</h3>
               <p>
-                Open any widget in the studio. Change the colour, the copy, the speed — the code and
-                the embed URL update with you, live.
+                Change the colour, the copy or the speed on a widget page. The source and the embed
+                link update as you type, so you can copy the version you actually want.
               </p>
               <CodeBlock
                 label="embed.html?accent=…"
@@ -388,10 +386,11 @@ export function Gallery() {
               wowdges<span>✳</span>
             </p>
             <p>
-              A library of web widgets. Hand-built ones ship zero dependencies; the rest load pinned
-              open-source builds from jsDelivr. No tracking, no accounts.
+              {WIDGETS.length} web widgets you can copy or embed. Hand-built ones have no
+              dependencies; the rest load pinned open-source builds from jsDelivr. No tracking, no
+              accounts, no email.
             </p>
-            <p className="foot-made">Made to be copied, embedded and taken apart.</p>
+            <p className="foot-made">Take what you need.</p>
           </div>
           <div className="foot-cols">
             <div>

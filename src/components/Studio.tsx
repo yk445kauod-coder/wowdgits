@@ -127,8 +127,8 @@ export function Studio() {
           </a>
           <h1>Studio</h1>
           <p>
-            Compose a component from micro-parts — no code, no build. Every knob writes real HTML and
-            CSS you can copy, download or embed.
+            Build a card, a form or a banner from parts. Every control writes the HTML and CSS you
+            copy out.
           </p>
         </div>
         <div className="st-head-actions">
