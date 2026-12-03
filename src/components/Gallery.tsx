@@ -10,7 +10,7 @@ import { Stage } from './WidgetFrame';
 
 const HERO_IDS = ['glass-pricing', 'kin-marquee', 'classic-clock', 'tri-switch', 'gen-modal'];
 
-function Card({ widget, i, live }: { widget: Widget; i: number; live: boolean }) {
+export function Card({ widget, i, live }: { widget: Widget; i: number; live: boolean }) {
   const fam = familyOf(widget);
   const copyEmbed = async (e: React.MouseEvent) => {
     e.preventDefault();
@@ -158,6 +158,16 @@ export function Gallery() {
               <a className="btn btn-ghost" href="#how">
                 How to embed
               </a>
+              <button
+                className="btn btn-ghost"
+                type="button"
+                onClick={() => {
+                  const pick = WIDGETS[Math.floor(Math.random() * WIDGETS.length)];
+                  window.location.hash = `#/w/${pick.id}`;
+                }}
+              >
+                Surprise me <span aria-hidden="true">✳</span>
+              </button>
             </div>
             <dl className="hero-stats">
               <div>
@@ -247,15 +257,11 @@ export function Gallery() {
           </div>
           <div className="fam-grid">
             {FAMILIES.map((f) => (
-              <button
+              <a
                 key={f.id}
-                type="button"
                 className={`fam ${family === f.id ? 'is-on' : ''}`}
                 style={{ '--fa': f.accent } as CSSProperties}
-                onClick={() => {
-                  setFamily(f.id);
-                  document.getElementById('library')?.scrollIntoView({ behavior: 'smooth' });
-                }}
+                href={`#/family/${f.id}`}
               >
                 <span className="fam-top">
                   <span className="fam-num">{f.numeral}</span>
@@ -266,7 +272,7 @@ export function Gallery() {
                 <span className="fam-go" aria-hidden="true">
                   →
                 </span>
-              </button>
+              </a>
             ))}
           </div>
         </section>

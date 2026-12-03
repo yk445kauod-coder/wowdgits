@@ -3,12 +3,14 @@ import { Toaster } from 'sonner';
 import { AiStudio } from './components/AiStudio';
 import { Credits } from './components/Credits';
 import { Detail } from './components/Detail';
+import { FamilyPage } from './components/FamilyPage';
 import { Gallery } from './components/Gallery';
 import { MotionStudio } from './components/MotionStudio';
 import { SavedDesign } from './components/SavedDesign';
 import { Studio } from './components/Studio';
 import { System } from './components/System';
 import { WIDGET_MAP } from './lib/registry';
+import { FAMILIES } from './lib/types';
 
 function widgetFrom(hash: string) {
   const m = hash.match(/^#\/w\/([a-z0-9-]+)/i);
@@ -24,6 +26,7 @@ export function App() {
   const isSystem = /^#\/system/.test(hash);
   const isAi = /^#\/ai/.test(hash);
   const savedId = hash.match(/^#\/d\/([a-z0-9]{6,16})/i)?.[1];
+  const familyId = hash.match(/^#\/family\/([a-z0-9-]+)/i)?.[1];
 
   useEffect(() => {
     const onHash = () => setHash(window.location.hash || '#/');
@@ -35,7 +38,9 @@ export function App() {
     window.scrollTo(0, 0);
     document.title = widget
       ? `${widget.name} — wowdges`
-      : isCredits
+      : familyId
+        ? `${FAMILIES.find((f) => f.id === familyId)?.name ?? 'Family'} widgets — wowdges`
+        : isCredits
         ? 'Credits & licences — wowdges'
         : isStudio
           ? 'Studio — wowdges'
@@ -44,7 +49,7 @@ export function App() {
             : isSystem
               ? 'Design system — wowdges'
               : 'wowdges — a library of web widgets';
-  }, [hash, widget, isCredits, isStudio, isMotion, isSystem]);
+  }, [hash, widget, familyId, isCredits, isStudio, isMotion, isSystem]);
 
   useEffect(() => {
     if (!widget) return;
@@ -72,6 +77,8 @@ export function App() {
         <System key="system" />
       ) : isAi ? (
         <AiStudio key="ai" />
+      ) : familyId ? (
+        <FamilyPage key={familyId} id={familyId} />
       ) : savedId ? (
         <SavedDesign key={savedId} id={savedId} />
       ) : isCredits ? (

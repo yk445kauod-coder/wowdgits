@@ -151,6 +151,24 @@ function widgetDoc(spec: WidgetSpec): string {
 *{box-sizing:border-box}${spec.css}</style></head><body>${spec.html}<script>${spec.js}<\/script></body></html>`;
 }
 
+const IDEAS: { label: string; mode: AiMode; brief: string }[] = [
+  {
+    label: 'Pricing card',
+    mode: 'design',
+    brief: 'A frosted pricing card for a design tool called Atlas — three tiers, monthly/yearly toggle, lime accent.',
+  },
+  {
+    label: 'Split headline',
+    mode: 'motion',
+    brief: 'A hero headline that splits into characters and rises in with a stagger, on a deep charcoal page.',
+  },
+  {
+    label: 'Landing page',
+    mode: 'page',
+    brief: 'A one-page site for a specialty coffee subscription in Cairo — hero, three benefits, price, signup.',
+  },
+];
+
 export function AiStudio() {
   const [mode, setMode] = useState<AiMode>('design');
   const [prompt, setPrompt] = useState('');
@@ -422,6 +440,22 @@ export function AiStudio() {
               </span>
               <p>Nothing generated yet.</p>
               <span>Pick a mode, write a brief, hit Generate. The result lands here, live.</span>
+              <div className="ai-empty-ideas">
+                {IDEAS.map((idea) => (
+                  <button
+                    key={idea.label}
+                    type="button"
+                    onClick={() => {
+                      setMode(idea.mode);
+                      setPrompt(idea.brief);
+                      setOut(null);
+                    }}
+                  >
+                    <b>{idea.label}</b>
+                    <em>{idea.brief}</em>
+                  </button>
+                ))}
+              </div>
             </div>
           ) : tab === 'preview' ? (
             <div className={`ai-stage ai-stage--${out.mode}`}>

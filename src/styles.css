@@ -2797,3 +2797,54 @@ body {
     box-shadow: -18px 0 18px -6px rgba(10, 10, 12, 0.92);
   }
 }
+
+/* Family landing pages */
+.fam {
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.fam-page {
+  padding-bottom: 64px;
+}
+
+.fam-hero {
+  position: relative;
+  padding: clamp(20px, 3vw, 34px) 0 clamp(26px, 3.4vw, 44px);
+}
+
+.fam-hero::before {
+  content: '';
+  position: absolute;
+  inset: -70px -6% auto;
+  height: 380px;
+  background: radial-gradient(58% 68% at 26% 46%, color-mix(in srgb, var(--fa) 30%, transparent), transparent 72%);
+  filter: blur(14px);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.fam-hero-title {
+  margin: 0 0 18px;
+  font-family: var(--display);
+  font-weight: 800;
+  font-size: clamp(46px, 7.4vw, 108px);
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  background: linear-gradient(118deg, #fff 18%, color-mix(in srgb, var(--fa) 78%, #fff) 92%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.fam-hero .lede {
+  max-width: 56ch;
+}
+
+.fam-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
