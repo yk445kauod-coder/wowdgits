@@ -1,42 +1,23 @@
 import { KITS } from '../lib/kits.generated';
+import { PROMPTS, RESOURCES, RESOURCE_TEMPLATES, TOOLS as SPEC_TOOLS } from '../lib/mcp-spec';
 import { WIDGETS } from '../lib/registry';
 import { CodeBlock, CopyButton } from './CodeBlock';
 
 const ORIGIN = 'https://wowdgits.pages.dev';
 const ENDPOINT = `${ORIGIN}/mcp`;
 
-const TOOLS = [
-  {
-    name: 'search_widgets',
-    line: 'Finds candidates by text or family. Returns ids.',
-    sample: `{ "query": "pricing card", "family": "all", "limit": 5 }`,
-  },
-  {
-    name: 'get_widget',
-    line: 'Hands back the HTML, CSS and JS, plus the embed URL.',
-    sample: `{ "id": "glass-pricing", "props": { "accent": "#7c5cff" } }`,
-  },
-  {
-    name: 'list_kits',
-    line: `Lists the ${KITS.length} design kits, brands and systems alike.`,
-    sample: `{ "kind": "ds", "query": "material" }`,
-  },
-  {
-    name: 'get_kit',
-    line: 'Returns tokens, CSS variables and the rules that give a system its shape.',
-    sample: `{ "id": "material3" }`,
-  },
-  {
-    name: 'compose_design',
-    line: 'Builds one component from blocks when no widget fits.',
-    sample: `{ "kit": "primer", "blocks": [{ "kind": "heading" }, { "kind": "text" }, { "kind": "actions" }] }`,
-  },
-  {
-    name: 'create_widget',
-    line: 'Designs a new widget and returns it as a self-contained file.',
-    sample: `{ "kit": "stripe", "name": "Usage card", "blocks": [{ "kind": "stats" }] }`,
-  },
-];
+const SAMPLES: Record<string, string> = {
+  list_families: '{}',
+  search_widgets: '{ "query": "pricing card", "limit": 5 }',
+  get_widget: '{ "id": "glass-pricing", "format": "snippet" }',
+  list_kits: '{ "kind": "ds", "query": "material" }',
+  get_kit: '{ "id": "shadcn" }',
+  list_blocks: '{}',
+  compose_design: '{ "kit": "primer", "blocks": [{ "kind": "heading" }, { "kind": "actions" }] }',
+  compose_page: '{ "kit": "daisyui", "title": "Pricing", "sections": [...] }',
+  create_widget: '{ "kit": "stripe", "name": "Usage card", "blocks": [{ "kind": "stats" }] }',
+  get_skill: '{}',
+};
 
 const CONNECT = {
   claude: `claude mcp add --transport http wowdgits ${ENDPOINT}`,
@@ -119,18 +100,18 @@ export function Mcp() {
           <span className="how-num">03</span>
           <h2>What it can call</h2>
           <p>
-            Eight tools, each one a plain JSON-RPC call. Search first, fetch the widget, and use the
-            kit tokens for anything new.
+            {SPEC_TOOLS.length} tools, {RESOURCES.length} resources and {PROMPTS.length} prompts, each a plain
+            JSON-RPC call. Search first, fetch the widget, and use the kit tokens for anything new.
           </p>
         </div>
         <div className="mcp-tools">
-          {TOOLS.map((t) => (
+          {SPEC_TOOLS.map((t) => (
             <article key={t.name} className="mcp-tool">
               <h3>
                 <code>{t.name}</code>
               </h3>
-              <p>{t.line}</p>
-              <pre>{t.sample}</pre>
+              <p>{t.title} — {t.description.split('. ')[0]}.</p>
+              <pre>{SAMPLES[t.name] ?? '{}'}</pre>
             </article>
           ))}
         </div>
@@ -155,6 +136,16 @@ export function Mcp() {
           </div>
         </div>
         <CodeBlock code={CONNECT.curl} label="One request" maxHeight={200} />
+      </section>
+
+      <section className="mcp-note">
+        <h2>Beyond tools</h2>
+        <p>
+          The server also exposes {RESOURCES.length + RESOURCE_TEMPLATES.length} resources —{' '}
+          {[...RESOURCES.map((r) => r.uri), ...RESOURCE_TEMPLATES.map((t) => t.uriTemplate)].join(' · ')} — so an
+          agent can read the index, a widget or a kit without a tool call. {PROMPTS.length} prompts
+          ({PROMPTS.map((p) => p.name).join(', ')}) hand it a worked plan.
+        </p>
       </section>
 
       <section className="mcp-note">
