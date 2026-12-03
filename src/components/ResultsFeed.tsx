@@ -1,4 +1,4 @@
-import { type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { toast } from 'sonner';
 import { copyText } from '../lib/clipboard';
 import { embedUrl, iframeSnippet } from '../lib/doc';
@@ -19,9 +19,22 @@ function Highlight({ text, q }: { text: string; q: string }) {
   );
 }
 
+function useThumbHeight(): number {
+  const [h, setH] = useState(() =>
+    typeof window === 'undefined' ? 170 : window.innerWidth <= 900 ? 210 : 170,
+  );
+  useEffect(() => {
+    const onResize = () => setH(window.innerWidth <= 900 ? 210 : 170);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+  return h;
+}
+
 export function ResultRow({ hit, i, live, query }: { hit: Hit; i: number; live: boolean; query: string }) {
   const { widget, why } = hit;
   const fam = familyOf(widget);
+  const thumbHeight = useThumbHeight();
   const copy = async () => {
     const snippet = iframeSnippet(embedUrl(widget, {}, window.location.origin), widget);
     if (await copyText(snippet)) toast.success('Embed code copied');
@@ -30,8 +43,13 @@ export function ResultRow({ hit, i, live, query }: { hit: Hit; i: number; live: 
 
   return (
     <li className="result" style={{ '--fa': fam.accent, '--i': i } as CSSProperties}>
-      <a className="result-thumb" href={`#/w/${widget.id}`} aria-hidden="true" tabIndex={-1}>
-        <Stage widget={widget} height={150} live={live} />
+      <a
+        className="result-thumb"
+        href={`#/w/${widget.id}`}
+        tabIndex={-1}
+        aria-label={`Preview of ${widget.name}`}
+      >
+        <Stage widget={widget} height={thumbHeight} live={live} />
       </a>
 
       <div className="result-body">

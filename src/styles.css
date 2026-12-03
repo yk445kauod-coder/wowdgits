@@ -3406,8 +3406,8 @@ body {
 
 .result {
   display: grid;
-  grid-template-columns: 216px minmax(0, 1fr) auto;
-  gap: 20px;
+  grid-template-columns: 268px minmax(0, 1fr) auto;
+  gap: 22px;
   padding: 18px 0;
   border-bottom: 1px solid var(--line-soft);
   align-items: start;
@@ -3591,14 +3591,23 @@ body {
   color: var(--lime);
 }
 
+@media (max-width: 1180px) {
+  .result {
+    grid-template-columns: 216px minmax(0, 1fr) auto;
+    gap: 16px;
+  }
+}
+
 @media (max-width: 900px) {
   .result {
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
   }
 
+  /* The preview is the point of the result — keep it, full width, above the copy. */
   .result-thumb {
-    display: none;
+    order: -1;
+    margin-bottom: 2px;
   }
 
   .result-actions {
