@@ -5154,3 +5154,37 @@ summary:focus-visible,
   .kp-bar b { font-size: 9px; }
   .kp-links { display: none; }
 }
+
+.system-preview {
+  position: relative;
+}
+
+.system-mode {
+  position: absolute;
+  right: 0;
+  top: -46px;
+  z-index: 2;
+}
+
+.system-real {
+  width: 100%;
+  height: 340px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+}
+
+.system-note {
+  margin: 10px 0 26px;
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+
+@media (max-width: 900px) {
+  .system-mode { position: static; margin-bottom: 10px; }
+}
+
+.system-stage > .system-real {
+  max-width: none;
+  margin: 0;
+}

@@ -4,6 +4,7 @@ import { brandCss } from '../lib/brands';
 import { copyText } from '../lib/clipboard';
 import { kitRules } from '../lib/kit-css';
 import { isDark, styleOf } from '../lib/kit-style';
+import { realDoc, realSource } from '../lib/real-css';
 import { KITS } from '../lib/kits.generated';
 import type { Kit } from '../lib/kits';
 import { CopyButton } from './CodeBlock';
@@ -148,6 +149,8 @@ export function SystemDetail({ id }: { id: string }) {
   }
 
   const s = styleOf(kit);
+  const real = realSource(kit);
+  const [mode, setMode] = useState<'tokens' | 'real'>('tokens');
   const swatches: [string, string][] = [
     ['background', kit.bg],
     ['surface', kit.surface],
@@ -207,8 +210,45 @@ ${brandCss(kit)}
         </div>
       </header>
 
-      <div className="system-stage" style={{ background: isDark(kit.bg) ? kit.bg : kit.surface }}>
-        <KitPreview kit={kit} size="lg" />
+      <div className="system-preview">
+        {real && (
+          <div className="seg system-mode" role="group" aria-label="Preview source">
+            <button
+              type="button"
+              className={mode === 'tokens' ? 'is-on' : ''}
+              aria-pressed={mode === 'tokens'}
+              onClick={() => setMode('tokens')}
+            >
+              Our tokens
+            </button>
+            <button
+              type="button"
+              className={mode === 'real' ? 'is-on' : ''}
+              aria-pressed={mode === 'real'}
+              onClick={() => setMode('real')}
+            >
+              Real CSS
+            </button>
+          </div>
+        )}
+        <div className="system-stage" style={{ background: isDark(kit.bg) ? kit.bg : kit.surface }}>
+          {real && mode === 'real' ? (
+            <iframe
+              className="system-real"
+              title={`${kit.name} rendered with its own stylesheet`}
+              srcDoc={realDoc(real)}
+              loading="lazy"
+            />
+          ) : (
+            <KitPreview kit={kit} size="lg" />
+          )}
+        </div>
+        {real && mode === 'real' && (
+          <p className="system-note">
+            Loaded from jsDelivr — {real.label} stylesheet, plain markup. This is the system, not our
+            reading of it.
+          </p>
+        )}
       </div>
 
       <div className="system-cols">
