@@ -66,11 +66,18 @@ export function llmsTxt(): string {
 
 ## MCP
 - Endpoint: ${ORIGIN}/mcp (POST, JSON-RPC 2.0, no auth)
-- Tools: list_families, search_widgets, get_widget, list_kits, get_kit, compose_design, compose_page, create_widget, get_skill
+- Tools: list_families, search_widgets, get_widget, list_kits, get_kit, compose_design, compose_page,
+  create_widget, list_templates, get_template, list_sites, get_site, list_pages, get_page, list_blocks, get_skill
 - Skill: ${ORIGIN}/skill.md
 
 ## Families
 ${families}
+
+## Templates (open source, MIT)
+${TEMPLATES.map((t) => `- [${t.name}](${ORIGIN}/#/templates/${t.id}): ${t.blurb} (${t.category}, ${t.kb} kB)`).join('\n')}
+
+## Sites
+${SITES.map((s) => `- ${s.id} — ${s.name}: ${s.blurb} (pages: ${s.pages.map((p) => p.id).join(', ')})`).join('\n')}
 
 ## Pages
 ${PAGES.map((p) => `- ${p.id} — ${p.name}, ${p.sections.reduce((n, s) => n + s.widgets.length, 0)} widgets on kit ${p.kit}`).join('\n')}
