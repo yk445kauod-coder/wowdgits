@@ -35,7 +35,7 @@ export const FAQ: QA[] = [
   },
   {
     q: 'Does wowdgits have an MCP server for AI agents?',
-    a: 'Yes. https://wowdgits.pages.dev/mcp is a public MCP endpoint (JSON-RPC 2.0 over HTTP, no auth) with 16 tools: search_widgets, get_widget, list_templates, get_template, list_sites, get_site, compose_page and more. It works in Claude, Cursor, VS Code and any MCP client.',
+    a: 'Yes. https://wowdgits.pages.dev/mcp is a public MCP endpoint (JSON-RPC 2.0 over HTTP, no auth) with 18 tools: search_widgets, get_widget, list_templates, get_template, list_sites, get_site, compose_page, list_design_skills and more. It works in Claude, Cursor, VS Code and any MCP client.',
   },
   {
     q: 'How do AI agents read the library without a browser?',

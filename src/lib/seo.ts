@@ -534,7 +534,7 @@ export function metaFor(path: string): PageMeta | null {
       path: '/agents',
       title: 'MCP server — give your agent the widget library',
       description:
-        'wowdgits runs a public MCP server (JSON-RPC over HTTP, no auth) with 16 tools: search widgets, fetch source, compose pages, list templates and sites.',
+        'wowdgits runs a public MCP server (JSON-RPC over HTTP, no auth) with 18 tools: search widgets, fetch source, compose pages, list templates and sites, load design skills.',
       canonical: abs('/agents'),
       image: abs(OG.mcp),
       type: 'article',
