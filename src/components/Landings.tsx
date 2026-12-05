@@ -11,6 +11,45 @@ function kitName(id: string) {
   return KITS.find((k) => k.id === id)?.name ?? id;
 }
 
+/** A page thumbnail with no iframe: header, hero and two cards in the kit's own colours. */
+function PageSketch({ page }: { page: LandingPage }) {
+  const kit = KITS.find((k) => k.id === page.kit) ?? KITS[0];
+  return (
+    <div className="lp-sketch" style={{ background: kit.bg, color: kit.ink }} aria-hidden="true">
+      <span className="lp-sk-bar" style={{ background: kit.surface }}>
+        <i style={{ background: kit.primary }} />
+        <i style={{ background: kit.muted, opacity: 0.35 }} />
+      </span>
+      <span className="lp-sk-hero" style={{ background: kit.surface }}>
+        <b style={{ background: kit.ink }} />
+        <b style={{ background: kit.ink, width: '58%' }} />
+        <em style={{ background: kit.muted, opacity: 0.45 }} />
+        <u style={{ background: kit.primary }} />
+      </span>
+      <span className="lp-sk-row">
+        <i style={{ background: kit.surface }} />
+        <i style={{ background: kit.surface }} />
+      </span>
+    </div>
+  );
+}
+
+function LandingThumb({ page }: { page: LandingPage }) {
+  const [hot, setHot] = useState(false);
+  const first = page.sections.flatMap((sec) => sec.widgets)[0];
+  return (
+    <div
+      className="lp-thumbs"
+      onMouseEnter={() => setHot(true)}
+      onFocus={() => setHot(true)}
+      onTouchStart={() => setHot(true)}
+    >
+      <PageSketch page={page} />
+      {hot && first && <Frame id={first} />}
+    </div>
+  );
+}
+
 function Frame({ id }: { id: string }) {
   const w = WIDGET_MAP.get(id);
   if (!w) return null;
@@ -39,6 +78,18 @@ export function Landings() {
         <span className="d-count">{PAGES.length} pages</span>
       </div>
 
+      <div className="chips tpl-pages">
+        <a className="chip is-on" href="#/templates">
+          Open-source templates
+        </a>
+        <a className="chip" href="#/pages">
+          Widget pages
+        </a>
+        <a className="chip" href="#/sites">
+          Complete sites
+        </a>
+      </div>
+
       <header className="page-head">
         <h1>Pages</h1>
         <p className="page-sub">
@@ -50,11 +101,7 @@ export function Landings() {
       <div className="lp-grid">
         {PAGES.map((page) => (
           <a className="lp-card" key={page.id} href={`#/pages/${page.id}`}>
-            <div className="lp-thumbs" aria-hidden="true">
-              {page.sections.flatMap((sec) => sec.widgets).slice(0, 2).map((id) => (
-                <Frame key={id} id={id} />
-              ))}
-            </div>
+            <LandingThumb page={page} />
             <span className="lp-meta">
               <strong>{page.name}</strong>
               <em>

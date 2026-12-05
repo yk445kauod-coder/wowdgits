@@ -12,6 +12,8 @@ import { defaults, embedUrl, iframeSnippet, resolveProps, sourceOf } from '../..
 import { kitCss, kitRules } from '../../src/lib/kit-css';
 import { BLOCK_CATALOGUE, BLOCK_KINDS, ORIGIN, PROMPTS, RESOURCES } from '../../src/lib/mcp-spec';
 import { PAGES, landingDoc, pageWidgetCount } from '../../src/lib/landing';
+import { SITES, siteById, siteDoc } from '../../src/lib/sites';
+import { TEMPLATES, templateById } from '../../src/lib/templates.generated';
 import { WIDGETS, WIDGET_MAP, familyOf } from '../../src/lib/registry';
 import { llmsTxt, skillMarkdown } from '../../src/lib/agent-docs';
 import { themeById } from '../../src/lib/tokens';
@@ -105,7 +107,22 @@ const SYNONYMS: Record<string, string[]> = {
   checkout: ['payment', 'cart', 'billing'],
 };
 
-const words = (s: string) => s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+/** Filler words carry no information about which widget is wanted. */
+const STOP = new Set(
+  `a an the for of to in on at by and or with without my your our their me we i you it is are
+   be been do does did have has had need want wants like make makes build create add some any this
+   that these those there here what which who how when where why page pages site website section
+   widget widgets block blocks component components please can could would should will just also
+   more most very new best good great nice simple clean modern using use used onto into from about`
+    .split(/\s+/)
+    .filter(Boolean),
+);
+
+const words = (s: string) =>
+  s
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length > 1 && !STOP.has(t));
 
 function scoreWidget(w: Widget, term: string, weight: number): number {
   const name = w.name.toLowerCase();
@@ -127,22 +144,29 @@ function scoreWidget(w: Widget, term: string, weight: number): number {
   return best * weight;
 }
 
-function rank(query: string, family: string): { widget: Widget; score: number }[] {
+function rank(query: string, family: string): { widget: Widget; score: number; why: string[] }[] {
   const terms = [...new Set(words(query))];
-  const scored: { widget: Widget; score: number }[] = [];
+  const scored: { widget: Widget; score: number; why: string[] }[] = [];
   for (const w of WIDGETS) {
     if (family && family !== 'all' && w.family !== family) continue;
     if (terms.length === 0) {
-      scored.push({ widget: w, score: 1 });
+      scored.push({ widget: w, score: 1, why: [] });
       continue;
     }
     let score = 0;
+    let best = 0;
+    const why: string[] = [];
     for (const term of terms) {
       const own = scoreWidget(w, term, 1);
       const viaSynonym = (SYNONYMS[term] ?? []).reduce((acc, s) => Math.max(acc, scoreWidget(w, s, 0.55)), 0);
-      score += Math.max(own, viaSynonym);
+      const hit = Math.max(own, viaSynonym);
+      if (hit >= 2 && why.length < 3) why.push(own >= 2 ? term : `${term}~`);
+      best = Math.max(best, hit);
+      score += hit;
     }
-    if (score > 0) scored.push({ widget: w, score: Math.round(score * 100) / 100 });
+    // A blurb or family word alone is not a match — that is what made every query return the library.
+    if (best < 2) continue;
+    scored.push({ widget: w, score: Math.round(score * 100) / 100, why });
   }
   scored.sort((a, b) => b.score - a.score || a.widget.name.localeCompare(b.widget.name));
   return scored;
@@ -473,11 +497,29 @@ function searchWidgets(args: Record<string, unknown>, origin: string): ToolResul
 
   const page = ranked.slice(offset, offset + limit);
   const next = offset + limit < ranked.length ? encodeCursor(offset + limit) : null;
-  const widgets = page.map((p) => widgetCard(p.widget, origin, query ? p.score : undefined));
+  const widgets = page.map((p) => ({
+    ...widgetCard(p.widget, origin, query ? p.score : undefined),
+    ...(p.why.length ? { match: p.why } : {}),
+  }));
 
   const header = query
     ? `${ranked.length} match${ranked.length === 1 ? '' : 'es'} for “${query}”${family !== 'all' ? ` in ${family}` : ''}`
     : `${ranked.length} widget${ranked.length === 1 ? '' : 's'}${family !== 'all' ? ` in ${family}` : ''}`;
+
+  if (query && ranked.length === 0) {
+    const near = rank('', family).slice(0, 5).map((p) => p.widget);
+    return {
+      content: [
+        text(
+          `# Nothing matches “${query}”${family !== 'all' ? ` in ${family}` : ''}\n\n` +
+            `The library has no widget for that exact idea. Either search a different word (list_families shows the ten families), ` +
+            `or use a ready-made template: call list_templates with q="${query}".\n\n` +
+            `**Popular starting points:** ${near.map((w) => `\`${w.id}\``).join(', ')}`,
+        ),
+      ],
+      structuredContent: { total: 0, count: 0, nextCursor: null, widgets: [], suggestions: near.map((w) => w.id) },
+    };
+  }
   const body = widgets
     .map((w) => `- **${w.name}** \`${w.id}\` — ${w.blurb} _(${w.familyName}, ${w.height}px)_`)
     .join('\n');
@@ -802,7 +844,161 @@ function getSkill(origin: string): ToolResult {
   };
 }
 
-export const TOOL_HANDLERS: Record<string, (args: Record<string, unknown>, origin: string) => ToolResult> = {
+
+/* ------------------------------------------------------ templates & sites */
+
+function listTemplates(args: Record<string, unknown>, origin: string): ToolResult {
+  const q = strArg(args.q).toLowerCase();
+  const category = strArg(args.category).toLowerCase();
+  const limit = int(args.limit, 20, 1, 50);
+
+  const rows = TEMPLATES.filter((t) => {
+    if (category && t.category.toLowerCase() !== category) return false;
+    if (!q) return true;
+    return `${t.name} ${t.blurb} ${t.category} ${t.tags.join(' ')}`.toLowerCase().includes(q);
+  });
+
+  const page = rows.slice(0, limit).map((t) => ({
+    id: t.id,
+    name: t.name,
+    category: t.category,
+    blurb: t.blurb,
+    tags: t.tags,
+    license: t.license,
+    source: t.source,
+    previewUrl: `${origin}/#/templates/${t.id}`,
+    fileUrl: `${origin}/${t.file}`,
+    kb: t.kb,
+  }));
+
+  const body = page
+    .map((t) => `- **${t.name}** \`${t.id}\` — ${t.blurb} _(${t.category}, ${t.kb} kB, ${t.license})_`)
+    .join('\n');
+
+  return {
+    content: [
+      text(
+        `# ${rows.length} template${rows.length === 1 ? '' : 's'}${q ? ` for “${args.q}”` : ''}${category ? ` in ${category}` : ''}\n\n` +
+          `${body || '_Nothing matched._'}\n\nCall get_template with an id to get the whole HTML file.`,
+      ),
+      ...page.slice(0, 5).map((t) => link(t.previewUrl, t.name, t.blurb)),
+    ],
+    structuredContent: { total: rows.length, templates: page },
+  };
+}
+
+async function getTemplate(args: Record<string, unknown>, origin: string): Promise<ToolResult> {
+  const id = strArg(args.id);
+  const t = templateById(id);
+  if (!t) {
+    const near = TEMPLATES.filter((x) => x.id.includes(id.slice(0, 4))).slice(0, 3).map((x) => `\`${x.id}\``);
+    return {
+      content: [text(`No template "${id}".${near.length ? ` Closest: ${near.join(', ')}.` : ''} Call list_templates.`)],
+      isError: true,
+    };
+  }
+  const format = strArg(args.format) || 'html';
+  const previewUrl = `${origin}/#/templates/${t.id}`;
+  const fileUrl = `${origin}/${t.file}`;
+  const meta = {
+    id: t.id,
+    name: t.name,
+    category: t.category,
+    license: t.license,
+    source: t.source,
+    previewUrl,
+    fileUrl,
+  };
+
+  if (format === 'url' || format === 'info') {
+    return {
+      content: [
+        text(
+          `# ${t.name}\n\n${t.blurb}\n\n**File** ${fileUrl}\n**Preview** ${previewUrl}\n**Licence** ${t.license} — ${t.source}`,
+        ),
+        link(previewUrl, t.name, 'Preview'),
+      ],
+      structuredContent: meta,
+    };
+  }
+
+  const res = await fetch(fileUrl);
+  if (!res.ok) {
+    return {
+      content: [text(`Could not read ${fileUrl} (HTTP ${res.status}). Use the URL directly.`)],
+      structuredContent: meta,
+      isError: true,
+    };
+  }
+  const html = await res.text();
+  const cap = 60000;
+  const cut = html.length > cap;
+  const body = cut ? `${html.slice(0, cap)}\n<!-- truncated; full file at ${fileUrl} -->` : html;
+
+  return {
+    content: [
+      text(`# ${t.name}\n\n${t.blurb}\n\n**Licence** ${t.license} · ${t.source}${cut ? `\n\n_The file is ${Math.round(html.length / 1024)} kB — truncated below. Full copy: ${fileUrl}_` : ''}\n\n\`\`\`html\n${body}\n\`\`\``),
+      link(fileUrl, `${t.id}.html`, 'The file'),
+    ],
+    structuredContent: { ...meta, html: body, truncated: cut },
+  };
+}
+
+function listSites(_args: Record<string, unknown>, origin: string): ToolResult {
+  const sites = SITES.map((s) => ({
+    id: s.id,
+    name: s.name,
+    kind: s.kind,
+    kit: s.kit,
+    blurb: s.blurb,
+    pages: s.pages.map((p) => p.id),
+    previewUrl: `${origin}/#/sites/${s.id}`,
+  }));
+  return {
+    content: [
+      text(
+        `# ${sites.length} complete sites\n\n${sites.map((s) => `- **${s.name}** \`${s.id}\` — ${s.blurb} _(${s.kind}, pages: ${s.pages.join(', ')})_`).join('\n')}`,
+      ),
+    ],
+    structuredContent: { sites },
+  };
+}
+
+function getSite(args: Record<string, unknown>, origin: string): ToolResult {
+  const id = strArg(args.id);
+  const site = siteById(id);
+  if (!site) {
+    return {
+      content: [text(`No site "${id}". Sites: ${SITES.map((s) => s.id).join(', ')}.`)],
+      isError: true,
+    };
+  }
+  const wanted = strArg(args.page) || site.pages[0].id;
+  const page = site.pages.find((p) => p.id === wanted);
+  if (!page) {
+    return {
+      content: [text(`"${site.name}" has no page "${wanted}". Pages: ${site.pages.map((p) => p.id).join(', ')}.`)],
+      isError: true,
+    };
+  }
+  const html = siteDoc(site, page.id, origin);
+  return {
+    content: [
+      text(`# ${site.name} — ${page.name}\n\n${page.description}\n\n**Kit** ${site.kit} · **pages** ${site.pages.map((p) => p.id).join(', ')}\n\n\`\`\`html\n${html}\n\`\`\``),
+      link(`${origin}/#/sites/${site.id}/${page.id}`, `${site.name} / ${page.name}`, 'Preview'),
+    ],
+    structuredContent: {
+      id: site.id,
+      name: site.name,
+      page: page.id,
+      kit: site.kit,
+      pages: site.pages.map((p) => p.id),
+      html,
+    },
+  };
+}
+
+export const TOOL_HANDLERS: Record<string, (args: Record<string, unknown>, origin: string) => ToolResult | Promise<ToolResult>> = {
   list_families: listFamilies,
   search_widgets: searchWidgets,
   get_widget: getWidget,
@@ -814,14 +1010,18 @@ export const TOOL_HANDLERS: Record<string, (args: Record<string, unknown>, origi
   create_widget: createWidget,
   list_pages: listPages,
   get_page: getPage,
+  list_templates: listTemplates,
+  get_template: getTemplate,
+  list_sites: listSites,
+  get_site: getSite,
   get_skill: getSkill,
 };
 
-export function callTool(name: string, args: unknown, origin = ORIGIN): ToolResult {
+export async function callTool(name: string, args: unknown, origin = ORIGIN): Promise<ToolResult> {
   const handler = TOOL_HANDLERS[name];
   if (!handler) throw new InvalidParams(`Unknown tool: ${name}`);
   const a = args && typeof args === 'object' ? (args as Record<string, unknown>) : {};
-  return handler(a, origin);
+  return await handler(a, origin);
 }
 
 /* ------------------------------------------------------------ resources */

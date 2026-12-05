@@ -17,7 +17,7 @@ function useThumbHeight() {
   return h;
 }
 
-export function ResultCard({ hit, i, live }: { hit: Hit; i: number; live: boolean }) {
+export function ResultCard({ hit, live }: { hit: Hit; live: boolean }) {
   const { widget } = hit;
   const fam = familyOf(widget);
   const thumb = useThumbHeight();
@@ -30,7 +30,7 @@ export function ResultCard({ hit, i, live }: { hit: Hit; i: number; live: boolea
   return (
     <li className="wcard" style={{ '--fa': fam.accent } as CSSProperties}>
       <a className="wcard-frame" href={`#/w/${widget.id}`} aria-label={widget.name}>
-        <Stage widget={widget} height={thumb} live={live} eager={i < 6} />
+        <Stage widget={widget} height={thumb} live={live} />
       </a>
       <div className="wcard-meta">
         <a href={`#/w/${widget.id}`}>
@@ -71,8 +71,8 @@ export function ResultsFeed({
   return (
     <>
       <ul className="wgrid">
-        {hits.slice(0, shown).map((hit, i) => (
-          <ResultCard key={hit.widget.id} hit={hit} i={i} live={live} />
+        {hits.slice(0, shown).map((hit) => (
+          <ResultCard key={hit.widget.id} hit={hit} live={live} />
         ))}
       </ul>
       {rest > 0 && (

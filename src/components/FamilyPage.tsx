@@ -57,8 +57,8 @@ export function FamilyPage({ id }: { id: string }) {
       </header>
 
       <div className="grid">
-        {items.map((w, i) => (
-          <Card key={w.id} widget={w} i={i} live />
+        {items.map((w) => (
+          <Card key={w.id} widget={w} live={false} />
         ))}
       </div>
     </div>

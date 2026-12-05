@@ -219,7 +219,7 @@ export const onRequest = async (context: { request: Request }): Promise<Response
           return fail(id, -32602, 'arguments must be an object.', undefined, { sse });
         }
         try {
-          const result = callTool(name, params.arguments, origin);
+          const result = await callTool(name, params.arguments, origin);
           return ok(id, result, { sse });
         } catch (err) {
           if (err instanceof InvalidParams) {

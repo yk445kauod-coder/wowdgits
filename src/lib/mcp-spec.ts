@@ -1,5 +1,7 @@
 import { PALETTE, type BlockKind } from './compose';
 import { PAGES } from './landing';
+import { TEMPLATES } from './templates.generated';
+import { SITES } from './sites';
 import { KITS } from './kits.generated';
 import { WIDGETS } from './registry';
 import { FAMILIES } from './types';
@@ -420,6 +422,133 @@ export const TOOLS: ToolSpec[] = [
       required: ['name', 'html', 'css', 'previewUrl'],
     },
     annotations: { title: 'Design a new widget', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'list_templates',
+    title: 'List open-source templates',
+    description:
+      `The ${TEMPLATES.length} complete landing pages vendored from open-source repositories (MIT), each frozen into one HTML file. Call this when the user wants a finished page rather than a set of blocks: "make me a landing page for a coffee shop", "I need a SaaS pricing page", "show me a portfolio template". Filter with q or category.`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        q: str('Free text — "restaurant", "dark saas", "portfolio".'),
+        category: str('One of: SaaS, App, Restaurant, Portfolio, Product, Real estate, Law/Professional, Non-profit, Local business.'),
+        limit: int('Max results (default 20, max 50).'),
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        total: int('Templates after filtering.'),
+        templates: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: str('Template id for get_template.'),
+              name: str('Template name.'),
+              category: str('Category.'),
+              blurb: str('What the page contains.'),
+              tags: { type: 'array', items: { type: 'string' } },
+              license: str('Licence — credit the author.'),
+              source: str('Upstream repository folder.'),
+              previewUrl: str('Live preview URL.'),
+              fileUrl: str('The single HTML file.'),
+              kb: int('File size.'),
+            },
+            required: ['id', 'name', 'previewUrl', 'fileUrl'],
+          },
+        },
+      },
+      required: ['templates'],
+    },
+    annotations: { title: 'List open-source templates', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'get_template',
+    title: 'Get an open-source template',
+    description:
+      'Return one template as a single self-contained HTML document (CSS inlined, images absolute). Use format "info" to get the URL and licence without the body when the file is large.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: str('Template id from list_templates.'),
+        format: str('"html" (default), "info" or "url".', { enum: ['html', 'info', 'url'] }),
+      },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        id: str('Template id.'),
+        name: str('Template name.'),
+        license: str('Licence.'),
+        source: str('Upstream repository.'),
+        previewUrl: str('Live preview.'),
+        html: str('The full document when format is html.'),
+        truncated: { type: 'boolean' },
+      },
+      required: ['id', 'name', 'previewUrl'],
+    },
+    annotations: { title: 'Get an open-source template', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+  },
+  {
+    name: 'list_sites',
+    title: 'List complete sites',
+    description:
+      `The ${SITES.length} multi-page sites built from the library — each has a home, plus work, pricing, menu or contact pages on one kit. Use it when the user wants a whole small website, not a single landing page.`,
+    inputSchema: { type: 'object', properties: {}, additionalProperties: false },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        sites: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: str('Site id.'),
+              name: str('Site name.'),
+              kind: str('What kind of business.'),
+              kit: str('Kit id.'),
+              pages: { type: 'array', items: { type: 'string' } },
+            },
+            required: ['id', 'name', 'pages'],
+          },
+        },
+      },
+      required: ['sites'],
+    },
+    annotations: { title: 'List complete sites', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'get_site',
+    title: 'Get a site page',
+    description:
+      'Return one page of a complete site as a single HTML document: shared nav and footer, the page blocks, and live widget iframes. Call list_sites first to see the page ids.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        id: str('Site id from list_sites.'),
+        page: str('Page id — home, work, pricing, menu, visit… Defaults to the first page.'),
+      },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        id: str('Site id.'),
+        name: str('Site name.'),
+        page: str('Page id.'),
+        kit: str('Kit id.'),
+        pages: { type: 'array', items: { type: 'string' } },
+        html: str('The full document.'),
+      },
+      required: ['id', 'page', 'html'],
+    },
+    annotations: { title: 'Get a site page', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
   {
     name: 'list_pages',

@@ -1,4 +1,6 @@
 import { PAGES } from './landing';
+import { SITES } from './sites';
+import { TEMPLATES } from './templates.generated';
 import { KITS } from './kits.generated';
 import { WIDGETS, familyOf } from './registry';
 import { FAMILIES } from './types';
@@ -30,6 +32,8 @@ Endpoint: ${ORIGIN}/mcp — streamable HTTP, JSON-RPC 2.0, no auth.
 4. \`compose_design {kit, blocks}\` — one component when no widget fits.
 5. \`compose_page {kit, title, sections}\` — a full page.
 6. \`create_widget {kit, name, blocks}\` — a brand-new widget.
+7. \`list_templates {q, category}\` / \`get_template {id}\` — ${TEMPLATES.length} finished landing pages vendored from MIT repos.
+8. \`list_sites\` / \`get_site {id, page}\` — ${SITES.length} complete multi-page sites.
 
 ## Rules
 - Prefer a library widget over a composed one; prefer a composed one over hand-written markup.
@@ -40,7 +44,9 @@ Endpoint: ${ORIGIN}/mcp — streamable HTTP, JSON-RPC 2.0, no auth.
 ## Browse
 ${ORIGIN}/#/ — search ${WIDGETS.length} widgets
 ${ORIGIN}/#/systems — ${KITS.length} design systems
-${ORIGIN}/#/pages — ${PAGES.length} ready landing pages
+${ORIGIN}/#/templates — ${TEMPLATES.length} open-source landing pages (MIT)
+${ORIGIN}/#/sites — ${SITES.length} complete multi-page sites
+${ORIGIN}/#/pages — ${PAGES.length} landing pages composed from widgets
 ${ORIGIN}/llms.txt — compact index for agents
 `;
 }

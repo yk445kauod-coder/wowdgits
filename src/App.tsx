@@ -21,6 +21,10 @@ import { WIDGET_MAP } from './lib/registry';
 import { Systems, SystemDetail } from './components/Systems';
 const MotionStudio = lazy(() => import('./components/MotionStudio').then((m) => ({ default: m.MotionStudio })));
 const Landings = lazy(() => import('./components/Landings').then((m) => ({ default: m.Landings })));
+const Templates = lazy(() => import('./components/Templates').then((m) => ({ default: m.Templates })));
+const TemplateDetail = lazy(() => import('./components/Templates').then((m) => ({ default: m.TemplateDetail })));
+const Sites = lazy(() => import('./components/Sites').then((m) => ({ default: m.Sites })));
+const SiteDetail = lazy(() => import('./components/Sites').then((m) => ({ default: m.SiteDetail })));
 const LandingDetail = lazy(() => import('./components/Landings').then((m) => ({ default: m.LandingDetail })));
 const Mcp = lazy(() => import('./components/Mcp').then((m) => ({ default: m.Mcp })));
 const Studio = lazy(() => import('./components/Studio').then((m) => ({ default: m.Studio })));
@@ -42,6 +46,10 @@ export function App() {
   const isSystem = /^#\/system\/?$/.test(hash);
   const isMcp = /^#\/mcp/.test(hash);
   const pageId = (hash.match(/^#\/pages\/([\w-]+)/) || [])[1];
+  const templateId = hash.match(/^#\/templates\/([a-z0-9-]+)/i)?.[1];
+  const sitePage = hash.match(/^#\/sites\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?/i);
+  const isTemplates = /^#\/templates\/?$/.test(hash);
+  const isSites = /^#\/sites\/?$/.test(hash);
   const isPages = /^#\/pages/.test(hash);
   const isHow = /^#\/how/.test(hash);
   const isSystems = /^#\/(systems|brands)\/?$/.test(hash);
@@ -62,6 +70,10 @@ export function App() {
     isSystem ||
     isMcp ||
     isPages ||
+    isTemplates ||
+    isSites ||
+    !!templateId ||
+    !!sitePage ||
     !!savedId;
 
   useEffect(() => {
@@ -92,7 +104,15 @@ export function App() {
               ? 'Design system — wowdgits'
               : isMcp
                 ? 'MCP server — wowdgits'
-                : pageId
+                : templateId
+                  ? 'Template — wowdgits'
+                  : isTemplates
+                    ? 'Templates — wowdgits'
+                    : sitePage
+                      ? 'Site — wowdgits'
+                      : isSites
+                        ? 'Sites — wowdgits'
+                        : pageId
                   ? `${pageById(pageId)?.name ?? 'Page'} — wowdgits`
                   : isPages
                     ? 'Ready pages — wowdgits'
@@ -136,6 +156,14 @@ export function App() {
         <System key="system" />
       ) : isMcp ? (
         <Mcp key="mcp" />
+      ) : templateId ? (
+        <TemplateDetail key={templateId} id={templateId} />
+      ) : isTemplates ? (
+        <Templates key="templates" />
+      ) : sitePage ? (
+        <SiteDetail key={`${sitePage[1]}/${sitePage[2] ?? 'home'}`} id={sitePage[1]} pageId={sitePage[2]} />
+      ) : isSites ? (
+        <Sites key="sites" />
       ) : pageId ? (
         <LandingDetail key={pageId} id={pageId} />
       ) : isPages ? (

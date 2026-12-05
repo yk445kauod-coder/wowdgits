@@ -4,7 +4,7 @@ import { WIDGETS } from '../lib/registry';
 const SECTIONS = [
   { id: 'widgets', label: 'Widgets', href: '#/', icon: 'grid' },
   { id: 'systems', label: 'Systems', href: '#/systems', icon: 'swatch' },
-  { id: 'pages', label: 'Pages', href: '#/pages', icon: 'page' },
+  { id: 'templates', label: 'Templates', href: '#/templates', icon: 'page' },
   { id: 'studio', label: 'Studio', href: '#/studio', icon: 'sliders' },
   { id: 'agents', label: 'Agents', href: '#/mcp', icon: 'terminal' },
 ] as const;
@@ -62,7 +62,7 @@ export function useSection(): string {
     return () => window.removeEventListener('hashchange', on);
   }, []);
   if (/^#\/(systems|brands)/.test(hash)) return 'systems';
-  if (/^#\/pages/.test(hash)) return 'pages';
+  if (/^#\/(templates|pages|sites)/.test(hash)) return 'templates';
   if (/^#\/(studio|system|motion)/.test(hash)) return 'studio';
   if (/^#\/mcp/.test(hash)) return 'agents';
   return 'widgets';

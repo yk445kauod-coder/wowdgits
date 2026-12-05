@@ -6,12 +6,12 @@ import { KITS } from '../lib/kits.generated';
 import { ResultCard, ResultsFeed } from './ResultsFeed';
 import { SearchHero } from './SearchHero';
 
-const PAGE = 24;
+const PAGE = 36;
 
 /** Kept for the family pages: one widget as a grid card. */
-export function Card({ widget, i, live }: { widget: Widget; i: number; live: boolean }) {
+export function Card({ widget, live }: { widget: Widget; live: boolean }) {
   const hit: Hit = { widget, score: 0, why: [] };
-  return <ResultCard hit={hit} i={i} live={live} />;
+  return <ResultCard hit={hit} live={live} />;
 }
 
 const readQuery = () => {
@@ -28,11 +28,13 @@ const readRecent = (): string[] => {
 };
 
 export function Gallery() {
+  // Off by default: previews are posters until you point at one, so the first paint
+  // costs no iframes and no webfonts.
   const [live, setLive] = useState(() => {
     try {
-      return localStorage.getItem('wowdgits.live') !== '0';
+      return localStorage.getItem('wowdgits.live') === '1';
     } catch {
-      return true;
+      return false;
     }
   });
   const toggleLive = () =>
@@ -130,10 +132,14 @@ export function Gallery() {
                 className={`live-toggle ${live ? 'is-on' : ''}`}
                 onClick={toggleLive}
                 aria-pressed={live}
-                title="Mount real iframes for the previews"
+                title={
+                  live
+                    ? 'Every preview runs live — heavier'
+                    : 'Previews are still images until you hover one'
+                }
               >
                 <span className="live-dot" aria-hidden="true" />
-                Live
+                {live ? 'Live on' : 'Live off'}
               </button>
             </div>
           </div>

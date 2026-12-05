@@ -165,13 +165,47 @@ let schemas = {};
 {
   const { body } = await rpc('tools/list');
   const tools = body.result?.tools ?? [];
-  ok('12 tools are listed', tools.length === 12, String(tools.length));
+  ok('16 tools are listed', tools.length === 16, String(tools.length));
   ok('every tool has a description', tools.every((t) => (t.description ?? '').length > 40));
   ok('every tool has an inputSchema', tools.every((t) => t.inputSchema?.type === 'object'));
   ok('every tool has an outputSchema', tools.every((t) => t.outputSchema?.type === 'object'));
   ok('every tool has annotations', tools.every((t) => typeof t.annotations?.readOnlyHint === 'boolean'));
   ok('tool names are unique', new Set(tools.map((t) => t.name)).size === tools.length);
   schemas = Object.fromEntries(tools.map((t) => [t.name, t.outputSchema]));
+}
+
+group('list_templates');
+{
+  const all = await tool('list_templates', {});
+  ok('lists every vendored template', all.structuredContent.total === 21, String(all.structuredContent.total));
+  checkSchema('list_templates', all.structuredContent, schemas.list_templates);
+
+  const q = await tool('list_templates', { q: 'restaurant' });
+  ok('filters by a plain word', q.structuredContent.total >= 2 && q.structuredContent.total < 21, String(q.structuredContent.total));
+  ok('every result has a preview url', q.structuredContent.templates.every((t) => /^https?:\/\/.+#\/templates\//.test(t.previewUrl)));
+
+  const one = await tool('get_template', { id: 'saas-saasydark' });
+  ok('get_template returns the html', /<!doctype html>/i.test(one.structuredContent?.html ?? ''));
+  ok('get_template carries the licence', one.structuredContent?.license === 'MIT');
+  checkSchema('get_template', one.structuredContent, schemas.get_template);
+
+  const info = await tool('get_template', { id: 'saas-saasydark', format: 'info' });
+  ok('format=info skips the body', !info.structuredContent?.html && !!info.structuredContent?.fileUrl);
+}
+
+group('list_sites');
+{
+  const all = await tool('list_sites');
+  ok('lists every site', all.structuredContent.sites.length === 6, String(all.structuredContent.sites.length));
+  checkSchema('list_sites', all.structuredContent, schemas.list_sites);
+
+  const one = await tool('get_site', { id: 'cafe-luna', page: 'menu' });
+  ok('get_site returns a full document', /<!doctype html>/i.test(one.structuredContent?.html ?? ''));
+  ok('the document carries the page copy', (one.structuredContent?.html ?? '').includes('Menu'));
+  checkSchema('get_site', one.structuredContent, schemas.get_site);
+
+  const bad = await tool('get_site', { id: 'cafe-luna', page: 'nope' });
+  ok('unknown page is an error', bad.isError === true);
 }
 
 group('list_families');

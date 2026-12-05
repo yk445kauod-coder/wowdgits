@@ -125,6 +125,10 @@ group('Routes');
 const routes = [
   ['#/', 'gallery'],
   ['#/pages', 'ready pages'],
+  ['#/templates', 'open-source templates'],
+  ['#/templates/restaurant-bistro', 'template detail'],
+  ['#/sites', 'complete sites'],
+  ['#/sites/cafe-luna/menu', 'site page'],
   ['#/brands', 'design kits'],
   ['#/mcp', 'mcp'],
   ['#/how', 'embed guide'],

@@ -135,6 +135,8 @@ export function Stage({
   const ref = useRef<HTMLDivElement>(null);
   const [hot, setHot] = useState(eager);
 
+  // `live` off means poster until the pointer or keyboard arrives — a page of 36
+  // previews then costs no iframes and no font requests at all.
   useEffect(() => {
     const el = ref.current;
     if (!el || !live || eager) return;
@@ -149,7 +151,7 @@ export function Stage({
         io.disconnect();
         cancel = scheduleMount(() => setHot(true));
       },
-      { rootMargin: '240px 0px' },
+      { rootMargin: '120px 0px' },
     );
     io.observe(el);
     return () => {
