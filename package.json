@@ -15,7 +15,9 @@
     "test:mcp": "node scripts/mcp-check.mjs",
     "test:smoke": "node scripts/smoke.mjs",
     "test:all": "bash scripts/ci.sh",
-    "smoke:live": "node scripts/smoke.mjs https://wowdgits.pages.dev --sample"
+    "smoke:live": "node scripts/smoke.mjs https://wowdgits.pages.dev --sample",
+    "shots:templates": "node --experimental-strip-types scripts/shoot-templates.mjs",
+    "shots:sites": "esbuild scripts/shoot-sites.mjs --bundle --platform=node --format=esm --external:puppeteer-core --outfile=scripts/.shoot.mjs --log-level=error && node scripts/.shoot.mjs && rm -f scripts/.shoot.mjs"
   },
   "dependencies": {
     "motion": "^14.14.0",

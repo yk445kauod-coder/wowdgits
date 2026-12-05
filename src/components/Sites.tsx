@@ -17,11 +17,7 @@ function SiteThumb({ site }: { site: Site }) {
       onFocus={() => setHot(true)}
       onTouchStart={() => setHot(true)}
     >
-      <span className="tpl-thumb-skeleton" aria-hidden="true">
-        <i />
-        <i />
-        <i />
-      </span>
+      <img className="tpl-shot" src={`/sites/shots/${site.id}.jpg`} alt="" loading="lazy" decoding="async" />
       {hot && (
         <iframe
           srcDoc={doc}
