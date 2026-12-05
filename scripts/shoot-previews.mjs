@@ -52,21 +52,29 @@ const browser = await puppeteer.launch({
 const tab = await browser.newPage();
 
 for (const w of widgets) {
-  const height = Math.min(760, Math.max(420, (w.height ?? 320) + 160));
-  await tab.setViewport({ width: 1200, height, deviceScaleFactor: 1 });
+  await tab.setViewport({ width: 1200, height: 900, deviceScaleFactor: 1 });
   await tab.goto(`${ORIGIN}/embed?id=${w.id}`, { waitUntil: 'networkidle2', timeout: 60000 });
   await new Promise((r) => setTimeout(r, 450));
-  // Crop to the widget plus a little stage, so small blocks do not float in space.
+  // Crop to the widget, expanded to the card's 1.55 ratio, so `object-fit: cover` never
+  // slices a wide navbar or a tall block.
   const box = await (await tab.$('body > *'))?.boundingBox();
-  const pad = 22;
-  const clip = box
-    ? {
-        x: Math.max(0, Math.floor(box.x - pad)),
-        y: Math.max(0, Math.floor(box.y - pad)),
-        width: Math.min(1200, Math.ceil(box.width + pad * 2)),
-        height: Math.min(height, Math.ceil(box.height + pad * 2)),
-      }
-    : undefined;
+  let clip;
+  if (box) {
+    const pad = 22;
+    let cw = box.width + pad * 2;
+    let ch = box.height + pad * 2;
+    const ratio = 1.55;
+    if (cw / ch > ratio) ch = cw / ratio;
+    else cw = ch * ratio;
+    cw = Math.min(1200, Math.ceil(cw));
+    ch = Math.min(900, Math.ceil(ch));
+    clip = {
+      x: Math.round(Math.min(Math.max(0, box.x + box.width / 2 - cw / 2), 1200 - cw)),
+      y: Math.round(Math.min(Math.max(0, box.y + box.height / 2 - ch / 2), 900 - ch)),
+      width: cw,
+      height: ch,
+    };
+  }
   await tab.screenshot({ path: join('public/widgets/shots', `${w.id}.jpg`), type: 'jpeg', quality: 76, clip });
   console.log(`  ✓ widget ${w.id}`);
 }
