@@ -2,6 +2,7 @@ import { KITS } from '../src/lib/kits.generated';
 import { PAGES } from '../src/lib/landing';
 import { WIDGETS } from '../src/lib/registry';
 import { SITES } from '../src/lib/sites';
+import { SKILLS } from '../src/lib/skills';
 import { TEMPLATES } from '../src/lib/templates.generated';
 import { FAMILIES } from '../src/lib/types';
 
@@ -21,6 +22,7 @@ export const onRequest = async (): Promise<Response> => {
   const urls: Entry[] = [
     { loc: `${ORIGIN}/`, priority: '1.0', changefreq: 'weekly' },
     { loc: `${ORIGIN}/templates`, priority: '0.9', changefreq: 'weekly' },
+    { loc: `${ORIGIN}/skills`, priority: '0.9', changefreq: 'weekly' },
     { loc: `${ORIGIN}/sites`, priority: '0.9', changefreq: 'weekly' },
     { loc: `${ORIGIN}/pages`, priority: '0.8', changefreq: 'weekly' },
     { loc: `${ORIGIN}/systems`, priority: '0.8', changefreq: 'monthly' },
@@ -30,6 +32,7 @@ export const onRequest = async (): Promise<Response> => {
     { loc: `${ORIGIN}/credits`, priority: '0.3', changefreq: 'yearly' },
     ...FAMILIES.map((f) => ({ loc: `${ORIGIN}/family/${f.id}`, priority: '0.7', changefreq: 'monthly' })),
     ...TEMPLATES.map((t) => ({ loc: `${ORIGIN}/templates/${t.id}`, priority: '0.8', changefreq: 'monthly' })),
+    ...SKILLS.map((k) => ({ loc: `${ORIGIN}/skills/${k.id}`, priority: '0.6', changefreq: 'monthly' })),
     ...SITES.flatMap((s) =>
       s.pages.map((p) => ({
         loc: `${ORIGIN}/sites/${s.id}/${p.id}`,

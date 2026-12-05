@@ -9,6 +9,7 @@ import { KITS } from './kits.generated';
 import { WIDGETS, WIDGET_MAP } from './registry';
 import { SITES, siteById } from './sites';
 import { TEMPLATES, templateById } from './templates.generated';
+import { SKILLS, SKILL_CATEGORIES, skillById } from './skills';
 import { FAMILIES } from './types';
 
 export const ORIGIN = 'https://wowdgits.pages.dev';
@@ -78,6 +79,7 @@ const OG: Record<string, string> = {
   sites: '/og/sites.jpg',
   systems: '/og/systems.jpg',
   mcp: '/og/mcp.jpg',
+  skills: '/og/skills.jpg',
   faq: '/og/faq.jpg',
   how: '/og/how.jpg',
 };
@@ -258,6 +260,84 @@ export function metaFor(path: string): PageMeta | null {
         crumbs([
           { name: 'Templates', path: '/templates' },
           { name: t.name, path: `/templates/${t.id}` },
+        ]),
+      ],
+    };
+  }
+
+  if (clean === '/skills') {
+    return {
+      path: '/skills',
+      title: `${SKILLS.length} frontend, UI/UX and motion skills for AI agents — wowdgits`,
+      description: `${SKILLS.length} agent-ready design skills across ${SKILL_CATEGORIES.length} categories: layout, CSS, accessibility, forms, hierarchy, states, motion timing and choreography. Each states when to use it, the rules and what to avoid.`,
+      canonical: abs('/skills'),
+      image: abs(OG.skills ?? OG.home),
+      type: 'website',
+      keywords: [
+        'ai agent skills',
+        'frontend skills',
+        'ui ux guidelines',
+        'motion design rules',
+        'design system rules for llm',
+        'claude skills',
+      ],
+      markdown: '/skills.md',
+      jsonLd: [
+        {
+          '@type': 'CollectionPage',
+          '@id': `${ORIGIN}/skills#collection`,
+          name: 'Agent skills library',
+          description: 'Frontend, UI/UX and motion skills written for AI agents.',
+          url: abs('/skills'),
+          isPartOf: { '@id': `${ORIGIN}/#website` },
+          mainEntity: {
+            '@type': 'ItemList',
+            numberOfItems: SKILLS.length,
+            itemListElement: SKILLS.map((s, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              url: abs(`/skills/${s.id}`),
+              name: s.name,
+            })),
+          },
+        },
+        crumbs([{ name: 'Skills', path: '/skills' }]),
+      ],
+    };
+  }
+
+  const skill = clean.match(/^\/skills\/([a-z0-9-]+)$/i)?.[1];
+  if (skill) {
+    const k = skillById(skill);
+    if (!k) return null;
+    const track = k.track === 'uiux' ? 'UI/UX' : k.track === 'motion' ? 'motion' : 'frontend';
+    return {
+      path: `/skills/${k.id}`,
+      title: `${k.name} — ${track} skill for AI agents`,
+      description: clip(`${k.when} Rules: ${k.rules.join(' ')}`, 158),
+      canonical: abs(`/skills/${k.id}`),
+      image: abs(OG.skills ?? OG.home),
+      type: 'article',
+      keywords: [k.name, ...k.tags, k.category.toLowerCase(), `${track} skill`, 'ai agent', 'design guidelines'],
+      markdown: `/skills/${k.id}.md`,
+      jsonLd: [
+        {
+          '@type': 'TechArticle',
+          '@id': `${abs(`/skills/${k.id}`)}#skill`,
+          headline: k.name,
+          description: k.when,
+          url: abs(`/skills/${k.id}`),
+          articleSection: k.category,
+          keywords: k.tags.join(', '),
+          proficiencyLevel: 'Expert',
+          isAccessibleForFree: true,
+          isPartOf: { '@id': `${ORIGIN}/skills#collection` },
+          author: { '@id': `${ORIGIN}/#org` },
+          publisher: { '@id': `${ORIGIN}/#org` },
+        },
+        crumbs([
+          { name: 'Skills', path: '/skills' },
+          { name: k.name, path: `/skills/${k.id}` },
         ]),
       ],
     };

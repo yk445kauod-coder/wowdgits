@@ -36,6 +36,13 @@ const cards = [
     chips: ['SaaS', 'restaurant', 'portfolio', 'law firm', 'real estate'],
   },
   {
+    id: 'skills',
+    kicker: 'for agents',
+    title: `${SKILLS.length} design skills an agent can follow`,
+    sub: 'Frontend, UI/UX and motion — when to use each, the rules, what to avoid.',
+    chips: ['layout', 'accessibility', 'forms', 'easing', 'choreography'],
+  },
+  {
     id: 'sites',
     kicker: 'sites',
     title: `${SITES.length} complete multi-page sites`,
@@ -53,7 +60,7 @@ const cards = [
     id: 'mcp',
     kicker: 'for agents',
     title: 'An MCP server with the whole library',
-    sub: '16 tools: search widgets, fetch source, compose pages, list templates.',
+    sub: '18 tools: search widgets, fetch source, compose pages, load design skills.',
     chips: ['JSON-RPC', 'no auth', 'Cursor · Claude · VS Code'],
   },
   {

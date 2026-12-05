@@ -27,6 +27,8 @@ const Sites = lazy(() => import('./components/Sites').then((m) => ({ default: m.
 const SiteDetail = lazy(() => import('./components/Sites').then((m) => ({ default: m.SiteDetail })));
 const LandingDetail = lazy(() => import('./components/Landings').then((m) => ({ default: m.LandingDetail })));
 const Mcp = lazy(() => import('./components/Mcp').then((m) => ({ default: m.Mcp })));
+const Skills = lazy(() => import('./components/Skills').then((m) => ({ default: m.Skills })));
+const SkillDetail = lazy(() => import('./components/Skills').then((m) => ({ default: m.SkillDetail })));
 const Studio = lazy(() => import('./components/Studio').then((m) => ({ default: m.Studio })));
 const System = lazy(() => import('./components/System').then((m) => ({ default: m.System })));
 import { FAMILIES } from './lib/types';
@@ -57,6 +59,8 @@ export function App() {
   const isPages = /^\/pages/.test(hash);
   const isHow = /^\/how/.test(hash);
   const isFaq = /^\/faq/.test(hash);
+  const isSkills = /^\/skills\/?$/.test(hash);
+  const skillId = hash.match(/^\/skills\/([a-z0-9-]+)\/?$/i)?.[1];
   const isSystems = /^\/(systems|brands)\/?$/.test(hash);
   const systemId = hash.match(/^\/(?:systems|brands)\/([a-z0-9-]+)/i)?.[1];
   const savedId = hash.match(/^\/d\/([a-z0-9]{6,16})/i)?.[1];
@@ -77,6 +81,8 @@ export function App() {
     isMcp ||
     isPages ||
     isTemplates ||
+    isSkills ||
+    !!skillId ||
     isSites ||
     !!templateId ||
     !!sitePage ||
@@ -136,6 +142,10 @@ export function App() {
         <System key="system" />
       ) : isMcp ? (
         <Mcp key="mcp" />
+      ) : skillId ? (
+        <SkillDetail key={skillId} id={skillId} />
+      ) : isSkills ? (
+        <Skills key="skills" />
       ) : templateId ? (
         <TemplateDetail key={templateId} id={templateId} />
       ) : isTemplates ? (

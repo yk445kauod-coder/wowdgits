@@ -1,5 +1,6 @@
 import { PALETTE, type BlockKind } from './compose';
 import { PAGES } from './landing';
+import { SKILLS } from './skills';
 import { TEMPLATES } from './templates.generated';
 import { SITES } from './sites';
 import { KITS } from './kits.generated';
@@ -620,6 +621,71 @@ export const TOOLS: ToolSpec[] = [
       required: ['markdown', 'url'],
     },
     annotations: { title: 'Get the wowdgits skill', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'list_design_skills',
+    title: 'List frontend, UI/UX and motion skills',
+    description:
+      `The ${SKILLS.length} design skills written for agents: layout, CSS, accessibility, forms, hierarchy, states, motion timing and choreography. Each states when to use it, the rules to follow and what to avoid. Call this before writing UI code so the result follows a house standard, or when the user asks "what are the rules for X".`,
+    inputSchema: {
+      type: 'object',
+      properties: {
+        q: str('Free text — "focus", "easing", "empty state", "rtl", "grid".'),
+        track: str('"frontend", "uiux" or "motion".', { enum: ['frontend', 'uiux', 'motion', 'all'] }),
+        limit: int('Max results (default 20, max 120).'),
+      },
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        total: int('Matches after filtering.'),
+        skills: {
+          type: 'array',
+          items: {
+            type: 'object',
+            properties: {
+              id: str('Skill id for get_design_skill.'),
+              name: str('Skill name.'),
+              track: str('frontend, uiux or motion.'),
+              category: str('Category.'),
+              when: str('When to apply it.'),
+              tags: { type: 'array', items: { type: 'string' } },
+              url: str('Page URL.'),
+            },
+            required: ['id', 'name', 'track', 'when'],
+          },
+        },
+      },
+      required: ['skills'],
+    },
+    annotations: { title: 'List design skills', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+  },
+  {
+    name: 'get_design_skill',
+    title: 'Get one design skill',
+    description:
+      'The full text of one skill: when to use it, the rules, what to avoid and an example. Use it as a checklist while building, or paste it into a system prompt.',
+    inputSchema: {
+      type: 'object',
+      properties: { id: str('Skill id from list_design_skills.') },
+      required: ['id'],
+      additionalProperties: false,
+    },
+    outputSchema: {
+      type: 'object',
+      properties: {
+        id: str('Skill id.'),
+        name: str('Skill name.'),
+        when: str('When to apply it.'),
+        rules: { type: 'array', items: { type: 'string' } },
+        avoid: { type: 'array', items: { type: 'string' } },
+        markdown: str('The skill as a prompt.'),
+        url: str('Page URL.'),
+      },
+      required: ['id', 'markdown', 'url'],
+    },
+    annotations: { title: 'Get one design skill', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
   },
 ];
 

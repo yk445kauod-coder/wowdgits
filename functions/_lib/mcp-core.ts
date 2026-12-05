@@ -13,6 +13,7 @@ import { kitCss, kitRules } from '../../src/lib/kit-css';
 import { BLOCK_CATALOGUE, BLOCK_KINDS, ORIGIN, PROMPTS, RESOURCES } from '../../src/lib/mcp-spec';
 import { PAGES, landingDoc, pageWidgetCount } from '../../src/lib/landing';
 import { SITES, siteById, siteDoc } from '../../src/lib/sites';
+import { SKILLS, skillById, skillPrompt } from '../../src/lib/skills';
 import { TEMPLATES, templateById } from '../../src/lib/templates.generated';
 import { WIDGETS, WIDGET_MAP, familyOf } from '../../src/lib/registry';
 import { llmsTxt, skillMarkdown } from '../../src/lib/agent-docs';
@@ -185,7 +186,7 @@ function widgetCard(w: Widget, origin: string, score?: number) {
     tags: w.tags,
     height: w.height ?? 320,
     deps: (w.deps ?? []).map((d) => d.name),
-    url: `${origin}/#/w/${w.id}`,
+    url: `${origin}/w/${w.id}`,
     embed: embedUrl(w, defaults(w), origin),
     ...(score !== undefined ? { score } : {}),
   };
@@ -217,7 +218,7 @@ function widgetPayload(w: Widget, props: Props, origin: string) {
     css: src.css,
     js: src.js ?? '',
     embedUrl: url,
-    pageUrl: `${origin}/#/w/${w.id}`,
+    pageUrl: `${origin}/w/${w.id}`,
     snippet: iframeSnippet(url, w),
   };
 }
@@ -634,7 +635,7 @@ function listKits(args: Record<string, unknown>, origin: string): ToolResult {
       text(
         `# ${hits.length} kit${hits.length === 1 ? '' : 's'}${kind ? ` (${kind})` : ''}${q ? ` matching “${q}”` : ''}\n\n${body || '_Nothing matched._'}${next ? `\n\n_More: cursor "${next}"._'` : ''}`,
       ),
-      ...kits.slice(0, 5).map((k) => link(`${origin}/#/brands/${k.id}`, k.name, k.note)),
+      ...kits.slice(0, 5).map((k) => link(`${origin}/systems/${k.id}`, k.name, k.note)),
     ],
     structuredContent: { total: hits.length, count: kits.length, nextCursor: next, kits },
   };
@@ -678,7 +679,7 @@ ${kitCss(k)}
 \`\`\``;
 
   return {
-    content: [text(md), link(`${origin}/#/brands/${k.id}`, k.name, k.note)],
+    content: [text(md), link(`${origin}/systems/${k.id}`, k.name, k.note)],
     structuredContent: p,
   };
 }
@@ -710,7 +711,7 @@ function composeDesign(args: Record<string, unknown>, origin: string): ToolResul
         `# ${d.name}\n\n**Kit** ${d.theme} · **${d.blocks.length} blocks** · ${d.layout}, ${d.direction}, ${d.width}×${d.height}\n**Preview** ${url}\n\n## HTML\n\`\`\`html\n${src.html}\n\`\`\`\n\n## CSS\n\`\`\`css\n${src.css}\n\`\`\``,
       ),
       link(url, `${d.name} (preview)`, 'Renders this composition'),
-      link(`${origin}/#/studio`, 'Open in the studio', 'Edit it by hand'),
+      link(`${origin}/studio`, 'Open in the studio', 'Edit it by hand'),
     ],
     structuredContent: {
       name: d.name,
@@ -718,7 +719,7 @@ function composeDesign(args: Record<string, unknown>, origin: string): ToolResul
       html: src.html,
       css: src.css,
       previewUrl: url,
-      studioUrl: `${origin}/#/studio`,
+      studioUrl: `${origin}/studio`,
       blockCount: d.blocks.length,
     },
   };
@@ -799,7 +800,7 @@ function listPages(origin: string): ToolResult {
   return {
     content: [
       text(`# ${pages.length} ready pages\n\n${body}\n\nCall get_page for the full document.`),
-      ...pages.slice(0, 4).map((p) => link(`${origin}/#/pages/${p.id}`, p.name, p.blurb)),
+      ...pages.slice(0, 4).map((p) => link(`${origin}/pages/${p.id}`, p.name, p.blurb)),
     ],
     structuredContent: { pages },
   };
@@ -820,7 +821,7 @@ function getPage(args: Record<string, unknown>, origin: string): ToolResult {
   return {
     content: [
       text(`# ${page.name}\n\n${page.blurb}\n\n**Kit** ${page.kit} · **${pageWidgetCount(page)} widgets**\n\n\`\`\`html\n${html}\n\`\`\``),
-      link(`${origin}/#/pages/${page.id}`, page.name, 'Live page'),
+      link(`${origin}/pages/${page.id}`, page.name, 'Live page'),
     ],
     structuredContent: {
       id: page.id,
@@ -828,7 +829,7 @@ function getPage(args: Record<string, unknown>, origin: string): ToolResult {
       kit: page.kit,
       widgets: pageWidgetCount(page),
       html,
-      previewUrl: `${origin}/#/pages/${page.id}`,
+      previewUrl: `${origin}/pages/${page.id}`,
     },
   };
 }
@@ -872,8 +873,8 @@ function listTemplates(args: Record<string, unknown>, origin: string): ToolResul
     tags: t.tags,
     license: t.license,
     source: t.source,
-    previewUrl: `${origin}/#/templates/${t.id}`,
-    fileUrl: `${origin}/${t.file.replace(/\.html$/, '')}`,
+    previewUrl: `${origin}/templates/${t.id}`,
+    fileUrl: `${origin}/t/${t.id}`,
     kb: t.kb,
   }));
 
@@ -904,8 +905,8 @@ async function getTemplate(args: Record<string, unknown>, origin: string): Promi
     };
   }
   const format = strArg(args.format) || 'html';
-  const previewUrl = `${origin}/#/templates/${t.id}`;
-  const fileUrl = `${origin}/${t.file.replace(/\.html$/, '')}`;
+  const previewUrl = `${origin}/templates/${t.id}`;
+  const fileUrl = `${origin}/t/${t.id}`;
   const meta = {
     id: t.id,
     name: t.name,
@@ -958,7 +959,7 @@ function listSites(_args: Record<string, unknown>, origin: string): ToolResult {
     kit: s.kit,
     blurb: s.blurb,
     pages: s.pages.map((p) => p.id),
-    previewUrl: `${origin}/#/sites/${s.id}`,
+    previewUrl: `${origin}/sites/${s.id}`,
   }));
   return {
     content: [
@@ -991,7 +992,7 @@ function getSite(args: Record<string, unknown>, origin: string): ToolResult {
   return {
     content: [
       text(`# ${site.name} — ${page.name}\n\n${page.description}\n\n**Kit** ${site.kit} · **pages** ${site.pages.map((p) => p.id).join(', ')}\n\n\`\`\`html\n${html}\n\`\`\``),
-      link(`${origin}/#/sites/${site.id}/${page.id}`, `${site.name} / ${page.name}`, 'Preview'),
+      link(`${origin}/sites/${site.id}/${page.id}`, `${site.name} / ${page.name}`, 'Preview'),
     ],
     structuredContent: {
       id: site.id,
@@ -1001,6 +1002,68 @@ function getSite(args: Record<string, unknown>, origin: string): ToolResult {
       pages: site.pages.map((p) => p.id),
       html,
     },
+  };
+}
+
+/* ---------------------------------------------------------- design skills */
+
+function listDesignSkills(args: Record<string, unknown>, origin: string): ToolResult {
+  const q = strArg(args.q).toLowerCase();
+  const track = strArg(args.track).toLowerCase();
+  const limit = int(args.limit, 20, 1, 120);
+
+  const terms = q.split(/[^a-z0-9]+/).filter((w) => w.length > 1);
+  const pool = SKILLS.filter((k) => !track || track === 'all' || k.track === track);
+  const ranked = pool
+    .map((k) => {
+      const name = `${k.name} ${k.id} ${k.category}`.toLowerCase();
+      const tags = k.tags.join(' ').toLowerCase();
+      const body = `${k.when} ${k.rules.join(' ')}`.toLowerCase();
+      const score = terms.reduce((n, t) => n + (name.includes(t) ? 6 : 0) + (tags.includes(t) ? 3 : 0) + (body.includes(t) ? 1 : 0), 0);
+      return { k, score };
+    })
+    .filter((x) => (terms.length ? x.score > 0 : true))
+    .sort((a, b) => b.score - a.score);
+
+  const picked = ranked.slice(0, limit).map((x) => x.k);
+  const body = picked
+    .map((k) => `- **${k.name}** \`${k.id}\` — ${k.category}: ${k.when}`)
+    .join('\n');
+
+  return {
+    content: [
+      text(
+        `# ${picked.length} of ${pool.length} design skills${q ? ` matching "${q}"` : ''}\n\n${body || '_Nothing matched. Try "motion", "form", "contrast", "grid" or list all._'}\n\nRead one with get_design_skill, or fetch everything at ${origin}/skills-full.md`,
+      ),
+    ],
+    structuredContent: {
+      total: ranked.length,
+      skills: picked.map((k) => ({
+        id: k.id,
+        name: k.name,
+        track: k.track,
+        category: k.category,
+        when: k.when,
+        tags: k.tags,
+        url: `${origin}/skills/${k.id}`,
+      })),
+    },
+  };
+}
+
+function getDesignSkill(args: Record<string, unknown>, origin: string): ToolResult {
+  const id = strArg(args.id);
+  const k = skillById(id);
+  if (!k) {
+    const near = SKILLS.filter((x) => x.id.includes(id) || x.name.toLowerCase().includes(id.toLowerCase())).slice(0, 3).map((x) => x.id);
+    return {
+      content: [text(`No skill "${id}".${near.length ? ` Closest: ${near.join(', ')}.` : ''} Call list_design_skills first.`)],
+      isError: true,
+    };
+  }
+  return {
+    content: [text(skillPrompt(k)), link(`${origin}/skills/${k.id}`, k.name, 'Open in the library')],
+    structuredContent: { ...k, markdown: skillPrompt(k), url: `${origin}/skills/${k.id}` },
   };
 }
 
@@ -1021,6 +1084,8 @@ export const TOOL_HANDLERS: Record<string, (args: Record<string, unknown>, origi
   list_sites: listSites,
   get_site: getSite,
   get_skill: getSkill,
+  list_design_skills: listDesignSkills,
+  get_design_skill: getDesignSkill,
 };
 
 export async function callTool(name: string, args: unknown, origin = ORIGIN): Promise<ToolResult> {

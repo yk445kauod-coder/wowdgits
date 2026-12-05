@@ -1,6 +1,7 @@
 import { ROUTE_EVENT, currentRoute } from '../lib/route';
 import { useEffect, useState } from 'react';
 import { WIDGETS } from '../lib/registry';
+import { SKILLS } from '../lib/skills';
 
 const SECTIONS = [
   { id: 'widgets', label: 'Widgets', href: '/', icon: 'grid' },
@@ -70,6 +71,7 @@ export function useSection(): string {
   if (/^\/(templates|pages|sites)/.test(route)) return 'templates';
   if (/^\/(studio|system|motion)/.test(route)) return 'studio';
   if (/^\/mcp/.test(route)) return 'agents';
+  if (/^\/skills/.test(route)) return 'agents';
   return 'widgets';
 }
 
@@ -102,6 +104,9 @@ export function TopBar() {
             <span className="topsearch-label">Search</span>
             <kbd>⌘K</kbd>
           </button>
+          <a className="skills-pill" href="/skills">
+            {SKILLS.length} skills
+          </a>
           <span className="count-chip">{WIDGETS.length}</span>
         </div>
       </div>

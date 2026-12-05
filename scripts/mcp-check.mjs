@@ -165,7 +165,7 @@ let schemas = {};
 {
   const { body } = await rpc('tools/list');
   const tools = body.result?.tools ?? [];
-  ok('16 tools are listed', tools.length === 16, String(tools.length));
+  ok('18 tools are listed', tools.length === 18, String(tools.length));
   ok('every tool has a description', tools.every((t) => (t.description ?? '').length > 40));
   ok('every tool has an inputSchema', tools.every((t) => t.inputSchema?.type === 'object'));
   ok('every tool has an outputSchema', tools.every((t) => t.outputSchema?.type === 'object'));
@@ -177,12 +177,12 @@ let schemas = {};
 group('list_templates');
 {
   const all = await tool('list_templates', {});
-  ok('lists every vendored template', all.structuredContent.total === 21, String(all.structuredContent.total));
+  ok('lists every vendored template', all.structuredContent.total === 63, String(all.structuredContent.total));
   checkSchema('list_templates', all.structuredContent, schemas.list_templates);
 
   const q = await tool('list_templates', { q: 'restaurant' });
   ok('filters by a plain word', q.structuredContent.total >= 2 && q.structuredContent.total < 21, String(q.structuredContent.total));
-  ok('every result has a preview url', q.structuredContent.templates.every((t) => /^https?:\/\/.+#\/templates\//.test(t.previewUrl)));
+  ok('every result has a preview url', q.structuredContent.templates.every((t) => /^https?:\/\/[^#]+\/templates\/[a-z0-9-]+$/.test(t.previewUrl)));
 
   const one = await tool('get_template', { id: 'saas-saasydark' });
   ok('get_template returns the html', /<!doctype html>/i.test(one.structuredContent?.html ?? ''));
@@ -254,7 +254,7 @@ group('get_widget');
   ok('returns an embed URL', /\/embed\??/.test(r.structuredContent.embedUrl) && r.structuredContent.embedUrl.startsWith(BASE));
   ok('returns the iframe snippet', r.structuredContent.snippet.includes('<iframe'));
   ok('markdown carries the code', r.content[0].text.includes('```html') && r.content[0].text.includes('```css'));
-  ok('result links the live page', r.content.some((c) => c.type === 'resource_link' && c.uri.includes('/#/w/')));
+  ok('result links the live page', r.content.some((c) => c.type === 'resource_link' && c.uri.includes('/w/')));
   checkSchema('get_widget', r.structuredContent, schemas.get_widget);
 
   const css = await tool('get_widget', { id, format: 'css' });
@@ -408,6 +408,27 @@ group('get_skill');
   ok('skill markdown has frontmatter', r.structuredContent.markdown.startsWith('---'));
   ok('skill names the MCP endpoint', r.structuredContent.markdown.includes('/mcp'));
   ok('install path is given', r.structuredContent.installPath.endsWith('SKILL.md'));
+}
+
+group('design skills');
+{
+  const all = await tool('list_design_skills', { limit: 120 });
+  ok('lists every skill', all.structuredContent.total === 108, String(all.structuredContent.total));
+  checkSchema('list_design_skills', all.structuredContent, schemas.list_design_skills);
+
+  const focus = await tool('list_design_skills', { q: 'focus' });
+  ok('searches by word', focus.structuredContent.total > 0 && focus.structuredContent.total < 108, String(focus.structuredContent.total));
+
+  const motion = await tool('list_design_skills', { track: 'motion' });
+  ok('filters by track', motion.structuredContent.skills.every((s) => s.track === 'motion'));
+
+  const one = await tool('get_design_skill', { id: 'focus-visible' });
+  ok('one skill has rules', one.structuredContent.rules.length >= 2);
+  ok('one skill has pitfalls', one.structuredContent.avoid.length >= 1);
+  checkSchema('get_design_skill', one.structuredContent, schemas.get_design_skill);
+
+  const missing = await tool('get_design_skill', { id: 'nope' });
+  ok('unknown skill is an error', missing.isError === true);
 }
 
 group('Resources');

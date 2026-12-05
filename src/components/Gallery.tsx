@@ -4,6 +4,7 @@ import { LIBRARY_COUNT, WIDGETS, countOf } from '../lib/registry';
 import { SORTS, rank, type Hit, type Sort } from '../lib/search';
 import { FAMILIES, type FamilyId, type Widget } from '../lib/types';
 import { KITS } from '../lib/kits.generated';
+import { SKILLS } from '../lib/skills';
 import { ResultCard, ResultsFeed } from './ResultsFeed';
 import { SearchHero } from './SearchHero';
 
@@ -185,6 +186,10 @@ export function Gallery() {
             <strong>Agents</strong>
             <span>One MCP endpoint, no key</span>
           </a>
+          <a href="/skills" style={{ '--lc': '#ff9ecd' } as CSSProperties}>
+            <strong>{SKILLS.length} agent skills</strong>
+            <span>Frontend, UI/UX and motion rules</span>
+          </a>
         </section>
       </main>
 
@@ -219,6 +224,9 @@ export function Gallery() {
                 </li>
                 <li>
                   <a href="/credits">Credits</a>
+                </li>
+                <li>
+                  <a href="/skills">Skills library</a>
                 </li>
                 <li>
                   <a href="/llms.txt">llms.txt</a>

@@ -1,5 +1,6 @@
 import { PAGES } from './landing';
 import { SITES } from './sites';
+import { SKILLS, TRACKS } from './skills';
 import { TEMPLATES } from './templates.generated';
 import { KITS } from './kits.generated';
 import { WIDGETS, familyOf } from './registry';
@@ -10,7 +11,7 @@ export const ORIGIN = 'https://wowdgits.pages.dev';
 export function skillMarkdown(): string {
   return `---
 name: wowdgits
-description: Build interfaces with the wowdgits widget library — ${WIDGETS.length} live widgets and ${KITS.length} design kits (Tailwind, shadcn, daisyUI, Material 3, Fluent, Primer, Carbon, Polaris, Apple, Stripe…). Use when a task needs a ready-made UI block, a design system's tokens, or a composed page.
+description: Build interfaces with the wowdgits widget library — ${WIDGETS.length} live widgets, ${KITS.length} design kits (Tailwind, shadcn, daisyUI, Material 3, Fluent, Primer, Carbon, Polaris, Apple, Stripe…), ${TEMPLATES.length} open-source landing pages and ${SKILLS.length} agent skills for frontend, UI/UX and motion. Use when a task needs a ready-made UI block, a design system's tokens, a finished page, or the rules for building one well.
 ---
 
 # wowdgits
@@ -34,19 +35,23 @@ Endpoint: ${ORIGIN}/mcp — streamable HTTP, JSON-RPC 2.0, no auth.
 6. \`create_widget {kit, name, blocks}\` — a brand-new widget.
 7. \`list_templates {q, category}\` / \`get_template {id}\` — ${TEMPLATES.length} finished landing pages vendored from MIT repos.
 8. \`list_sites\` / \`get_site {id, page}\` — ${SITES.length} complete multi-page sites.
+9. \`list_design_skills {q, track}\` / \`get_design_skill {id}\` — ${SKILLS.length} frontend, UI/UX and motion skills with rules and pitfalls. Load the relevant ones before writing UI code.
 
 ## Rules
+- Before writing interface code, load the matching design skills (\`list_design_skills\`): focus states, touch targets, motion timing, empty and error states.
 - Prefer a library widget over a composed one; prefer a composed one over hand-written markup.
 - Style with the kit's tokens (\`--wk-*\` variables) instead of new colours.
 - Keep the class names; change copy and props only.
 - Tell the user which kit and which widget you used, with the page URL.
 
 ## Browse
-${ORIGIN}/#/ — search ${WIDGETS.length} widgets
-${ORIGIN}/#/systems — ${KITS.length} design systems
-${ORIGIN}/#/templates — ${TEMPLATES.length} open-source landing pages (MIT)
-${ORIGIN}/#/sites — ${SITES.length} complete multi-page sites
-${ORIGIN}/#/pages — ${PAGES.length} landing pages composed from widgets
+${ORIGIN}/ — search ${WIDGETS.length} widgets
+${ORIGIN}/systems — ${KITS.length} design systems
+${ORIGIN}/templates — ${TEMPLATES.length} open-source landing pages (MIT)
+${ORIGIN}/skills — ${SKILLS.length} agent skills (frontend, UI/UX, motion)
+${ORIGIN}/skills-full.md — the whole skills library as one prompt
+${ORIGIN}/sites — ${SITES.length} complete multi-page sites
+${ORIGIN}/pages — ${PAGES.length} landing pages composed from widgets
 ${ORIGIN}/llms.txt — compact index for agents
 `;
 }
@@ -54,7 +59,7 @@ ${ORIGIN}/llms.txt — compact index for agents
 export function llmsTxt(): string {
   const families = FAMILIES.map((f) => `- ${f.name} (${f.id}): ${f.tagline}`).join('\n');
   const widgets = WIDGETS.map(
-    (w) => `- [${w.name}](${ORIGIN}/#/w/${w.id}): ${w.blurb} (${familyOf(w).name})`,
+    (w) => `- [${w.name}](${ORIGIN}/w/${w.id}): ${w.blurb} (${familyOf(w).name})`,
   ).join('\n');
   const kits = KITS.map((k) => `- [${k.name}](${k.source}): ${k.note} — ${k.license}`).join('\n');
 
@@ -67,14 +72,19 @@ export function llmsTxt(): string {
 ## MCP
 - Endpoint: ${ORIGIN}/mcp (POST, JSON-RPC 2.0, no auth)
 - Tools: list_families, search_widgets, get_widget, list_kits, get_kit, compose_design, compose_page,
-  create_widget, list_templates, get_template, list_sites, get_site, list_pages, get_page, list_blocks, get_skill
+  create_widget, list_templates, get_template, list_sites, get_site, list_pages, get_page, list_blocks,
+  list_design_skills, get_design_skill, get_skill
 - Skill: ${ORIGIN}/skill.md
 
 ## Families
 ${families}
 
 ## Templates (open source, MIT)
-${TEMPLATES.map((t) => `- [${t.name}](${ORIGIN}/#/templates/${t.id}): ${t.blurb} (${t.category}, ${t.kb} kB)`).join('\n')}
+${TEMPLATES.map((t) => `- [${t.name}](${ORIGIN}/templates/${t.id}): ${t.blurb} (${t.category}, ${t.kb} kB)`).join('\n')}
+
+## Skills (${SKILLS.length})
+${TRACKS.map((t) => `${t.name}: ${SKILLS.filter((k) => k.track === t.id).map((k) => k.id).join(', ')}`).join('\n')}
+- Read one: ${ORIGIN}/skills/<id>.md · all: ${ORIGIN}/skills-full.md
 
 ## Sites
 ${SITES.map((s) => `- ${s.id} — ${s.name}: ${s.blurb} (pages: ${s.pages.map((p) => p.id).join(', ')})`).join('\n')}

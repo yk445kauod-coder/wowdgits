@@ -130,6 +130,8 @@ const routes = [
   ['#/sites', 'complete sites'],
   ['#/sites/cafe-luna/menu', 'site page'],
   ['#/brands', 'design kits'],
+  ['#/skills', 'agent skills'],
+  ['#/skills/focus-visible', 'skill detail'],
   ['#/mcp', 'mcp'],
   ['#/how', 'embed guide'],
   ['#/credits', 'credits'],
