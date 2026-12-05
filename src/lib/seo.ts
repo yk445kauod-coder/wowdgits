@@ -268,7 +268,7 @@ export function metaFor(path: string): PageMeta | null {
   if (clean === '/skills') {
     return {
       path: '/skills',
-      title: `${SKILLS.length} frontend, UI/UX and motion skills for AI agents — wowdgits`,
+      title: `${SKILLS.length} design skills for AI agents — wowdgits`,
       description: `${SKILLS.length} agent-ready design skills across ${SKILL_CATEGORIES.length} categories: layout, CSS, accessibility, forms, hierarchy, states, motion timing and choreography. Each states when to use it, the rules and what to avoid.`,
       canonical: abs('/skills'),
       image: abs(OG.skills ?? OG.home),
@@ -287,7 +287,7 @@ export function metaFor(path: string): PageMeta | null {
           '@type': 'CollectionPage',
           '@id': `${ORIGIN}/skills#collection`,
           name: 'Agent skills library',
-          description: 'Frontend, UI/UX and motion skills written for AI agents.',
+          description: 'Design skills vendored verbatim from an open-source repository, ready to hand to an AI agent.',
           url: abs('/skills'),
           isPartOf: { '@id': `${ORIGIN}/#website` },
           mainEntity: {
@@ -310,25 +310,24 @@ export function metaFor(path: string): PageMeta | null {
   if (skill) {
     const k = skillById(skill);
     if (!k) return null;
-    const track = k.track === 'uiux' ? 'UI/UX' : k.track === 'motion' ? 'motion' : 'frontend';
     return {
       path: `/skills/${k.id}`,
-      title: `${k.name} — ${track} skill for AI agents`,
-      description: clip(`${k.when} Rules: ${k.rules.join(' ')}`, 158),
+      title: `${k.title} — ${k.category} skill for AI agents`,
+      description: clip(k.description || k.body.slice(0, 158), 158),
       canonical: abs(`/skills/${k.id}`),
       image: abs(OG.skills ?? OG.home),
       type: 'article',
-      keywords: [k.name, ...k.tags, k.category.toLowerCase(), `${track} skill`, 'ai agent', 'design guidelines'],
+      keywords: [k.name, k.title, k.category.toLowerCase(), 'design skill', 'ai agent', 'design guidelines'],
       markdown: `/skills/${k.id}.md`,
       jsonLd: [
         {
           '@type': 'TechArticle',
           '@id': `${abs(`/skills/${k.id}`)}#skill`,
-          headline: k.name,
-          description: k.when,
+          headline: k.title,
+          description: k.description,
           url: abs(`/skills/${k.id}`),
           articleSection: k.category,
-          keywords: k.tags.join(', '),
+          keywords: [k.name, k.title, k.category].join(', '),
           proficiencyLevel: 'Expert',
           isAccessibleForFree: true,
           isPartOf: { '@id': `${ORIGIN}/skills#collection` },
@@ -337,7 +336,7 @@ export function metaFor(path: string): PageMeta | null {
         },
         crumbs([
           { name: 'Skills', path: '/skills' },
-          { name: k.name, path: `/skills/${k.id}` },
+          { name: k.title, path: `/skills/${k.id}` },
         ]),
       ],
     };

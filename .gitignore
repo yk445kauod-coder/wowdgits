@@ -7,5 +7,6 @@ wowdges-dist.zip
 .dev.vars
 
 scripts/.shoot.mjs
+scripts/.shoot-previews.mjs
 
 .wrangler

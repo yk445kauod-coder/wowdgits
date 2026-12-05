@@ -9,7 +9,7 @@ import { WIDGETS, WIDGET_MAP } from './registry';
 import { ORIGIN } from './seo';
 import { SITES, siteById } from './sites';
 import { TEMPLATES, templateById } from './templates.generated';
-import { SKILLS, TRACKS, skillById, skillPrompt } from './skills';
+import { SKILLS, SKILL_CATEGORIES, SKILL_SOURCES, skillById, skillPrompt } from './skills';
 import { FAMILIES } from './types';
 
 const familyName = (id: string) => FAMILIES.find((f) => f.id === id)?.name ?? id;
@@ -169,29 +169,33 @@ export function kitMarkdown(id: string): string | null {
 export function skillMarkdown(id: string): string | null {
   const k = skillById(id);
   if (!k) return null;
-  const track = TRACKS.find((t) => t.id === k.track)?.name ?? k.track;
   return [
-    header(`${k.name} — ${track} skill`, k.when),
+    header(`${k.title} — ${k.category} skill`, k.description),
     `- Page: ${ORIGIN}/skills/${k.id}`,
-    `- Track: ${track}`,
     `- Category: ${k.category}`,
-    `- Tags: ${k.tags.join(', ')}`,
+    `- Source: ${k.source.repo}/${k.source.path} (${k.source.license}, ${k.source.commit})`,
     '',
-    skillPrompt(k),
+    k.body,
+    '',
+    `Source: ${k.source.url}`,
     '',
   ].join('\n');
 }
 
 export function skillsMarkdown(): string {
+  const source = SKILL_SOURCES[0];
   return [
-    header(`${SKILLS.length} agent skills`, 'Frontend, UI/UX and motion rules written to be loaded by an AI agent before it writes interface code.'),
-    'Each skill states when to use it, the rules to follow and what to avoid. Read one as text at /skills/<id>.md, or fetch the whole library at /skills-full.md.',
+    header(
+      `${SKILLS.length} agent skills`,
+      `Design skills vendored verbatim from ${source.repo} (${source.license}, pinned at ${source.commit}).`,
+    ),
+    'Each file is the upstream SKILL.md, unedited. Read one as text at /skills/<id>.md, or fetch the whole library at /skills-full.md.',
     '',
-    ...TRACKS.flatMap((t) => [
-      `## ${t.name}`,
+    ...SKILL_CATEGORIES.flatMap((c) => [
+      `## ${c.name}`,
       '',
-      ...SKILLS.filter((k) => k.track === t.id).map(
-        (k) => `- [${k.name}](${ORIGIN}/skills/${k.id}.md) — ${k.category}: ${k.when}`,
+      ...SKILLS.filter((k) => k.category === c.id).map(
+        (k) => `- [${k.title}](${ORIGIN}/skills/${k.id}.md) — ${k.description.split('. ')[0]}`,
       ),
       '',
     ]),
@@ -199,8 +203,12 @@ export function skillsMarkdown(): string {
 }
 
 export function skillsFullMarkdown(): string {
+  const source = SKILL_SOURCES[0];
   return [
-    header(`${SKILLS.length} agent skills`, 'The complete library in one file: every frontend, UI/UX and motion skill.'),
+    header(
+      `${SKILLS.length} agent skills`,
+      `The complete library in one file, vendored from ${source.repo} (${source.license}, ${source.commit}).`,
+    ),
     ...SKILLS.map((k) => `---\n\n${skillPrompt(k)}`),
     '',
   ].join('\n');

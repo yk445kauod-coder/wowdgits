@@ -1,6 +1,6 @@
 import { PAGES } from './landing';
 import { SITES } from './sites';
-import { SKILLS, TRACKS } from './skills';
+import { SKILLS, SKILL_CATEGORIES, SKILL_SOURCES } from './skills';
 import { TEMPLATES } from './templates.generated';
 import { KITS } from './kits.generated';
 import { WIDGETS, familyOf } from './registry';
@@ -11,7 +11,7 @@ export const ORIGIN = 'https://wowdgits.pages.dev';
 export function skillMarkdown(): string {
   return `---
 name: wowdgits
-description: Build interfaces with the wowdgits widget library — ${WIDGETS.length} live widgets, ${KITS.length} design kits (Tailwind, shadcn, daisyUI, Material 3, Fluent, Primer, Carbon, Polaris, Apple, Stripe…), ${TEMPLATES.length} open-source landing pages and ${SKILLS.length} agent skills for frontend, UI/UX and motion. Use when a task needs a ready-made UI block, a design system's tokens, a finished page, or the rules for building one well.
+description: Build interfaces with the wowdgits widget library — ${WIDGETS.length} live widgets, ${KITS.length} design kits (Tailwind, shadcn, daisyUI, Material 3, Fluent, Primer, Carbon, Polaris, Apple, Stripe…), ${TEMPLATES.length} open-source landing pages and ${SKILLS.length} design skills vendored from an open-source repository. Use when a task needs a ready-made UI block, a design system's tokens, a finished page, or the rules for building one well.
 ---
 
 # wowdgits
@@ -35,7 +35,7 @@ Endpoint: ${ORIGIN}/mcp — streamable HTTP, JSON-RPC 2.0, no auth.
 6. \`create_widget {kit, name, blocks}\` — a brand-new widget.
 7. \`list_templates {q, category}\` / \`get_template {id}\` — ${TEMPLATES.length} finished landing pages vendored from MIT repos.
 8. \`list_sites\` / \`get_site {id, page}\` — ${SITES.length} complete multi-page sites.
-9. \`list_design_skills {q, track}\` / \`get_design_skill {id}\` — ${SKILLS.length} frontend, UI/UX and motion skills with rules and pitfalls. Load the relevant ones before writing UI code.
+9. \`list_design_skills {q, category}\` / \`get_design_skill {id}\` — ${SKILLS.length} design skills (UI, interaction, research, systems, ops) with sources. Load the relevant ones before writing UI code.
 
 ## Rules
 - Before writing interface code, load the matching design skills (\`list_design_skills\`): focus states, touch targets, motion timing, empty and error states.
@@ -48,7 +48,7 @@ Endpoint: ${ORIGIN}/mcp — streamable HTTP, JSON-RPC 2.0, no auth.
 ${ORIGIN}/ — search ${WIDGETS.length} widgets
 ${ORIGIN}/systems — ${KITS.length} design systems
 ${ORIGIN}/templates — ${TEMPLATES.length} open-source landing pages (MIT)
-${ORIGIN}/skills — ${SKILLS.length} agent skills (frontend, UI/UX, motion)
+${ORIGIN}/skills — ${SKILLS.length} agent skills (design craft, research, systems)
 ${ORIGIN}/skills-full.md — the whole skills library as one prompt
 ${ORIGIN}/sites — ${SITES.length} complete multi-page sites
 ${ORIGIN}/pages — ${PAGES.length} landing pages composed from widgets
@@ -83,7 +83,8 @@ ${families}
 ${TEMPLATES.map((t) => `- [${t.name}](${ORIGIN}/templates/${t.id}): ${t.blurb} (${t.category}, ${t.kb} kB)`).join('\n')}
 
 ## Skills (${SKILLS.length})
-${TRACKS.map((t) => `${t.name}: ${SKILLS.filter((k) => k.track === t.id).map((k) => k.id).join(', ')}`).join('\n')}
+Vendored verbatim from ${SKILL_SOURCES[0].repo} (${SKILL_SOURCES[0].license}, ${SKILL_SOURCES[0].commit}).
+${SKILL_CATEGORIES.map((c) => `${c.name}: ${SKILLS.filter((k) => k.category === c.id).map((k) => k.id).join(', ')}`).join('\n')}
 - Read one: ${ORIGIN}/skills/<id>.md · all: ${ORIGIN}/skills-full.md
 
 ## Sites

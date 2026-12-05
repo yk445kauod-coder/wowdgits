@@ -177,7 +177,7 @@ let schemas = {};
 group('list_templates');
 {
   const all = await tool('list_templates', {});
-  ok('lists every vendored template', all.structuredContent.total === 63, String(all.structuredContent.total));
+  ok('lists every vendored template', all.structuredContent.total === 50, String(all.structuredContent.total));
   checkSchema('list_templates', all.structuredContent, schemas.list_templates);
 
   const q = await tool('list_templates', { q: 'restaurant' });
@@ -413,18 +413,18 @@ group('get_skill');
 group('design skills');
 {
   const all = await tool('list_design_skills', { limit: 120 });
-  ok('lists every skill', all.structuredContent.total === 108, String(all.structuredContent.total));
+  ok('lists every skill', all.structuredContent.total === 111, String(all.structuredContent.total));
   checkSchema('list_design_skills', all.structuredContent, schemas.list_design_skills);
 
-  const focus = await tool('list_design_skills', { q: 'focus' });
-  ok('searches by word', focus.structuredContent.total > 0 && focus.structuredContent.total < 108, String(focus.structuredContent.total));
+  const craft = await tool('list_design_skills', { q: 'contrast' });
+  ok('searches by word', craft.structuredContent.total > 0 && craft.structuredContent.total < 111, String(craft.structuredContent.total));
 
-  const motion = await tool('list_design_skills', { track: 'motion' });
-  ok('filters by track', motion.structuredContent.skills.every((s) => s.track === 'motion'));
+  const systems = await tool('list_design_skills', { category: 'Design systems' });
+  ok('filters by category', systems.structuredContent.skills.every((s) => s.category === 'Design systems'));
 
-  const one = await tool('get_design_skill', { id: 'focus-visible' });
-  ok('one skill has rules', one.structuredContent.rules.length >= 2);
-  ok('one skill has pitfalls', one.structuredContent.avoid.length >= 1);
+  const one = await tool('get_design_skill', { id: 'color-system' });
+  ok('one skill carries its upstream markdown', one.structuredContent.body.length > 200);
+  ok('one skill names its source', /^https:\/\/github\.com\//.test(one.structuredContent.source.url));
   checkSchema('get_design_skill', one.structuredContent, schemas.get_design_skill);
 
   const missing = await tool('get_design_skill', { id: 'nope' });

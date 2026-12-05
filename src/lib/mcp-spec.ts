@@ -624,14 +624,14 @@ export const TOOLS: ToolSpec[] = [
   },
   {
     name: 'list_design_skills',
-    title: 'List frontend, UI/UX and motion skills',
+    title: 'List design skills',
     description:
-      `The ${SKILLS.length} design skills written for agents: layout, CSS, accessibility, forms, hierarchy, states, motion timing and choreography. Each states when to use it, the rules to follow and what to avoid. Call this before writing UI code so the result follows a house standard, or when the user asks "what are the rules for X".`,
+      `The ${SKILLS.length} design skills in the library, vendored verbatim from an open-source repository: UI craft, interaction design, research, systems, ops and critique. Each file states what it does and when to reach for it. Call this before writing UI code, or when the user asks "what are the rules for X".`,
     inputSchema: {
       type: 'object',
       properties: {
-        q: str('Free text — "focus", "easing", "empty state", "rtl", "grid".'),
-        track: str('"frontend", "uiux" or "motion".', { enum: ['frontend', 'uiux', 'motion', 'all'] }),
+        q: str('Free text — "critique", "tokens", "research", "handoff", "contrast".'),
+        category: str('Filter by category, e.g. "UI design" or "Design systems".'),
         limit: int('Max results (default 20, max 120).'),
       },
       additionalProperties: false,
@@ -646,14 +646,13 @@ export const TOOLS: ToolSpec[] = [
             type: 'object',
             properties: {
               id: str('Skill id for get_design_skill.'),
-              name: str('Skill name.'),
-              track: str('frontend, uiux or motion.'),
+              name: str('Skill title.'),
               category: str('Category.'),
-              when: str('When to apply it.'),
-              tags: { type: 'array', items: { type: 'string' } },
+              description: str('What it does and when to use it.'),
+              source: str('Upstream repository.'),
               url: str('Page URL.'),
             },
-            required: ['id', 'name', 'track', 'when'],
+            required: ['id', 'name', 'category', 'description'],
           },
         },
       },
@@ -665,7 +664,7 @@ export const TOOLS: ToolSpec[] = [
     name: 'get_design_skill',
     title: 'Get one design skill',
     description:
-      'The full text of one skill: when to use it, the rules, what to avoid and an example. Use it as a checklist while building, or paste it into a system prompt.',
+      'The full upstream SKILL.md for one skill, unedited, plus the repository, licence and commit it came from. Use it as a checklist while building, or paste it into a system prompt.',
     inputSchema: {
       type: 'object',
       properties: { id: str('Skill id from list_design_skills.') },
@@ -677,10 +676,11 @@ export const TOOLS: ToolSpec[] = [
       properties: {
         id: str('Skill id.'),
         name: str('Skill name.'),
-        when: str('When to apply it.'),
-        rules: { type: 'array', items: { type: 'string' } },
-        avoid: { type: 'array', items: { type: 'string' } },
-        markdown: str('The skill as a prompt.'),
+        title: str('Human title.'),
+        description: str('What it does and when to use it.'),
+        category: str('Category.'),
+        body: str('The upstream markdown, verbatim.'),
+        markdown: str('The skill as a prompt, with its source footer.'),
         url: str('Page URL.'),
       },
       required: ['id', 'markdown', 'url'],

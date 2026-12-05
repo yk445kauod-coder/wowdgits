@@ -42,7 +42,6 @@ const SOURCES = [
   { repo: 'PaulleDemon/awesome-landing-pages', dir: 'src/saas/SaaS-AI', id: 'saas-saas-ai', name: 'SaaS AI', category: 'SaaS', license: 'MIT', blurb: 'An AI product page: prompt demo, integrations row, FAQ.', tags: ['saas', 'ai', 'faq'], keywords: ['saas', 'ai', 'startup', 'software', 'automation', 'faq'] },
   { repo: 'PaulleDemon/awesome-landing-pages', dir: 'src/saas/SaaSyDark', id: 'saas-saasydark', name: 'SaaSy Dark', category: 'SaaS', license: 'MIT', blurb: 'A dark SaaS template: dashboard mock, brand logos, testimonial.', tags: ['saas', 'dark', 'dashboard'], keywords: ['saas', 'dark', 'startup', 'software', 'dashboard', 'analytics'] },
   { repo: 'PaulleDemon/awesome-landing-pages', dir: 'src/saas/finance', id: 'saas-finance', name: 'Finance', category: 'SaaS', license: 'MIT', blurb: 'A fintech page: numbers strip, security section, plan comparison.', tags: ['saas', 'finance', 'trust'], keywords: ['saas', 'fintech', 'finance', 'banking', 'money', 'security', 'payments'] },
-  { repo: 'PaulleDemon/awesome-landing-pages', dir: 'src/saas/pixaai', id: 'saas-pixaai', name: 'Pixa AI', category: 'SaaS', license: 'MIT', blurb: 'An image-AI page: gallery of outputs, credits pricing, CTA.', tags: ['saas', 'ai', 'gallery'], keywords: ['saas', 'ai', 'images', 'generator', 'design', 'creative'] },
 
   // Start Bootstrap — MIT, compiled pages in dist/.
   { repo: 'StartBootstrap/startbootstrap-agency', dir: 'dist', id: 'sb-agency', name: 'Agency', category: 'Agency', license: 'MIT', blurb: 'The classic one-page agency site: services grid, portfolio modals, team and contact.', tags: ['agency', 'bootstrap', 'one-page', 'portfolio'], keywords: ['agency', 'studio', 'services', 'team', 'portfolio', 'bootstrap'] },
@@ -75,22 +74,9 @@ const SOURCES = [
   { repo: 'codewithsadee/julia-portfolio', dir: '', id: 'sadee-julia', name: 'Julia', category: 'Portfolio', license: 'MIT', blurb: 'A photographer portfolio: full-bleed imagery, services and a booking block.', tags: ['portfolio', 'photo', 'elegant'], keywords: ['portfolio', 'photographer', 'photo', 'personal', 'gallery'] },
   { repo: 'codewithsadee/drew-hays-personal-portfolio', dir: '', id: 'sadee-drew', name: 'Drew Hays', category: 'Portfolio', license: 'MIT', blurb: 'A personal site for a designer: split hero, about, work list, contact.', tags: ['portfolio', 'designer', 'split'], keywords: ['portfolio', 'designer', 'personal', 'work', 'freelance'] },
   { repo: 'codewithsadee/crafti', dir: '', id: 'sadee-crafti', name: 'Crafti', category: 'E-commerce', license: 'MIT', blurb: 'A handmade-goods shop: warm palette, product grid, story section.', tags: ['shop', 'handmade', 'warm'], keywords: ['shop', 'handmade', 'crafts', 'store', 'products', 'artisan'] },
-  { repo: 'codewithsadee/cozynest', dir: '', id: 'sadee-cozynest', name: 'Cozynest', category: 'E-commerce', license: 'Apache-2.0', blurb: 'A furniture store: room photography, collection cards and a lookbook.', tags: ['shop', 'furniture', 'photo'], keywords: ['furniture', 'home', 'interior', 'shop', 'decor', 'store'] },
   { repo: 'codewithsadee/music-player', dir: '', id: 'sadee-music-player', name: 'Music Player', category: 'App', license: 'MIT', blurb: 'A music app landing with a working player card, playlist and artist row.', tags: ['app', 'audio', 'player'], keywords: ['music', 'player', 'audio', 'app', 'streaming', 'playlist'] },
   { repo: 'codewithsadee/annie', dir: '', id: 'sadee-annie', name: 'Annie', category: 'Portfolio', license: 'MIT', blurb: 'A soft, editorial personal page: portrait hero, services, testimonials.', tags: ['portfolio', 'editorial', 'soft'], keywords: ['portfolio', 'personal', 'editorial', 'services', 'testimonials'] },
 
-  // bedimcode — MIT, small focused pages.
-  { repo: 'bedimcode/animated-login-form', dir: '', id: 'bedim-login', name: 'Animated Login', category: 'Auth', license: 'MIT', blurb: 'A login card with animated gradient borders and floating labels.', tags: ['login', 'form', 'dark'], keywords: ['login', 'signin', 'form', 'auth', 'password', 'animated'] },
-  { repo: 'bedimcode/beautiful-glass-login-form', dir: '', id: 'bedim-glass-login', name: 'Glass Login', category: 'Auth', license: 'MIT', blurb: 'A frosted-glass sign-in panel over a photographic background.', tags: ['login', 'glass', 'photo'], keywords: ['login', 'glass', 'frosted', 'form', 'auth', 'signin'] },
-  { repo: 'bedimcode/responsive-404-page', dir: '', id: 'bedim-404', name: '404 Page', category: 'Utility', license: 'MIT', blurb: 'A friendly not-found page with an illustration and a route back home.', tags: ['404', 'error', 'illustration'], keywords: ['404', 'error', 'not found', 'page', 'illustration'] },
-  { repo: 'bedimcode/responsive-navigation-bar', dir: '', id: 'bedim-navbar', name: 'Navigation Bar', category: 'Utility', license: 'MIT', blurb: 'A responsive navbar with a mobile drawer and scroll-aware styling.', tags: ['nav', 'responsive', 'menu'], keywords: ['navigation', 'navbar', 'menu', 'header', 'responsive'] },
-  { repo: 'bedimcode/responsive-dropdown-menu-2', dir: '', id: 'bedim-dropdown', name: 'Dropdown Menu', category: 'Utility', license: 'MIT', blurb: 'A multi-level dropdown menu that works with touch and keyboard.', tags: ['nav', 'dropdown', 'menu'], keywords: ['dropdown', 'menu', 'navigation', 'submenu', 'responsive'] },
-  { repo: 'bedimcode/modern-sidebar-menu', dir: '', id: 'bedim-sidebar', name: 'Sidebar Menu', category: 'Utility', license: 'MIT', blurb: 'A collapsible sidebar with icon rail and tooltips on hover.', tags: ['sidebar', 'app', 'nav'], keywords: ['sidebar', 'menu', 'dashboard', 'navigation', 'app'] },
-  { repo: 'bedimcode/responsive-sidebar-with-tabbar', dir: '', id: 'bedim-tabbar', name: 'Sidebar + Tabbar', category: 'Utility', license: 'MIT', blurb: 'A dashboard shell: sidebar on desktop, bottom tab bar on phones.', tags: ['sidebar', 'mobile', 'app'], keywords: ['sidebar', 'tabbar', 'mobile', 'dashboard', 'navigation'] },
-  { repo: 'bedimcode/profile-card-ui-design', dir: '', id: 'bedim-profile-card', name: 'Profile Card', category: 'Utility', license: 'MIT', blurb: 'A profile card with a photo, follow button and social row.', tags: ['card', 'profile', 'social'], keywords: ['profile', 'card', 'social', 'avatar', 'follow'] },
-  { repo: 'bedimcode/retro-clock', dir: '', id: 'bedim-retro-clock', name: 'Retro Clock', category: 'Utility', license: 'MIT', blurb: 'A neon retro clock page with a working JS clock and glow.', tags: ['clock', 'neon', 'retro'], keywords: ['clock', 'time', 'retro', 'neon', 'digital'] },
-  { repo: 'bedimcode/battery-level-indicator', dir: '', id: 'bedim-battery', name: 'Battery Indicator', category: 'Utility', license: 'MIT', blurb: 'A battery meter that reads the real Battery Status API and animates.', tags: ['battery', 'api', 'meter'], keywords: ['battery', 'indicator', 'device', 'api', 'meter'] },
-  { repo: 'bedimcode/responsive-image-gallery-slider', dir: '', id: 'bedim-gallery-slider', name: 'Gallery Slider', category: 'Utility', license: 'MIT', blurb: 'An image gallery with a draggable slider and a lightbox.', tags: ['gallery', 'slider', 'photo'], keywords: ['gallery', 'slider', 'carousel', 'images', 'lightbox'] },
 ];
 
 /** Branch is resolved per repo: main, or master on the older Start Bootstrap repositories. */
@@ -117,6 +103,8 @@ function rewriteAssets(html, repo, repoDir) {
     );
 }
 
+const missingCss = new Set();
+
 function inlineCss(html, dir, repo, repoDir) {
   // Attribute order is not fixed: <link href="…" rel="stylesheet"> is as common as the reverse.
   return html.replace(/<link\b[^>]*>/gi, (tag) => {
@@ -124,7 +112,12 @@ function inlineCss(html, dir, repo, repoDir) {
     const href = tag.match(/href=["']([^"']+)["']/i)?.[1];
     if (!href || !isLocal(href)) return tag;
     const file = join(dir, href.replace(/^\.?\//, ''));
-    if (!existsSync(file)) return tag;
+    if (!existsSync(file)) {
+      // A build artefact (./dist/style.css) never lands in the repo, so the page cannot be styled.
+      console.warn(`  ! ${repo}: missing ${href} — skipping, the page would render unstyled`);
+      missingCss.add(repo);
+      return tag;
+    }
     const css = readFileSync(file, 'utf8').replace(/url\((['"]?)([^)'"]+?)\1\)/gi, (mm, _q, p) => {
       if (!isLocal(p) || p.startsWith('data:')) return mm;
       const abs = join(dirname(file), p.split('?')[0]);
@@ -212,7 +205,12 @@ const run = async () => {
     const repoDir = relative(root, pageDir).replace(/\\/g, '/');
 
     let html = readFileSync(index, 'utf8');
+    missingCss.delete(s.repo);
     html = inlineCss(html, pageDir, s.repo, repoDir);
+    if (missingCss.has(s.repo)) {
+      skipped += 1;
+      continue;
+    }
     html = inlineJs(html, pageDir);
     html = rewriteAssets(html, s.repo, repoDir);
     html = neutraliseDeadLinks(html);

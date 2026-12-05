@@ -75,8 +75,28 @@ function luminance(hex: string): number {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 }
 
-/** Cheap stand-in for a live iframe: a printed specimen, no scripts. */
+/**
+ * The still shot taken by scripts/shoot-previews.mjs. Every widget has one; the
+ * typographic specimen below stays as the fallback while a shot is missing.
+ */
 export function Poster({ widget }: { widget: Widget }) {
+  const [missing, setMissing] = useState(false);
+  if (!missing) {
+    return (
+      <img
+        className="poster-shot"
+        src={`/widgets/shots/${widget.id}.jpg`}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        onError={() => setMissing(true)}
+      />
+    );
+  }
+  return <Specimen widget={widget} />;
+}
+
+function Specimen({ widget }: { widget: Widget }) {
   const fam = FAMILIES.find((f) => f.id === widget.family);
   const accent = fam?.accent ?? '#d8ff4a';
   let h = 2166136261;

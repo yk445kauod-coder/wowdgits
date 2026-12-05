@@ -188,7 +188,7 @@ export function Gallery() {
           </a>
           <a href="/skills" style={{ '--lc': '#ff9ecd' } as CSSProperties}>
             <strong>{SKILLS.length} agent skills</strong>
-            <span>Frontend, UI/UX and motion rules</span>
+            <span>Design skills, vendored from GitHub</span>
           </a>
         </section>
       </main>

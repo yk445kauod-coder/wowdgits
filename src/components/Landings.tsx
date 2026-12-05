@@ -36,6 +36,7 @@ function PageSketch({ page }: { page: LandingPage }) {
 
 function LandingThumb({ page }: { page: LandingPage }) {
   const [hot, setHot] = useState(false);
+  const [missing, setMissing] = useState(false);
   const first = page.sections.flatMap((sec) => sec.widgets)[0];
   return (
     <div
@@ -44,7 +45,18 @@ function LandingThumb({ page }: { page: LandingPage }) {
       onFocus={() => setHot(true)}
       onTouchStart={() => setHot(true)}
     >
-      <PageSketch page={page} />
+      {missing ? (
+        <PageSketch page={page} />
+      ) : (
+        <img
+          className="lp-shot"
+          src={`/pages/shots/${page.id}.jpg`}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          onError={() => setMissing(true)}
+        />
+      )}
       {hot && first && <Frame id={first} />}
     </div>
   );

@@ -1009,42 +1009,40 @@ function getSite(args: Record<string, unknown>, origin: string): ToolResult {
 
 function listDesignSkills(args: Record<string, unknown>, origin: string): ToolResult {
   const q = strArg(args.q).toLowerCase();
-  const track = strArg(args.track).toLowerCase();
+  const category = strArg(args.category);
   const limit = int(args.limit, 20, 1, 120);
 
   const terms = q.split(/[^a-z0-9]+/).filter((w) => w.length > 1);
-  const pool = SKILLS.filter((k) => !track || track === 'all' || k.track === track);
+  const pool = SKILLS.filter((k) => !category || category === 'all' || k.category.toLowerCase() === category.toLowerCase());
   const ranked = pool
     .map((k) => {
-      const name = `${k.name} ${k.id} ${k.category}`.toLowerCase();
-      const tags = k.tags.join(' ').toLowerCase();
-      const body = `${k.when} ${k.rules.join(' ')}`.toLowerCase();
-      const score = terms.reduce((n, t) => n + (name.includes(t) ? 6 : 0) + (tags.includes(t) ? 3 : 0) + (body.includes(t) ? 1 : 0), 0);
+      const head = `${k.name} ${k.title} ${k.category}`.toLowerCase();
+      const desc = k.description.toLowerCase();
+      const body = k.body.toLowerCase();
+      const score = terms.reduce((n, t) => n + (head.includes(t) ? 6 : 0) + (desc.includes(t) ? 3 : 0) + (body.includes(t) ? 1 : 0), 0);
       return { k, score };
     })
     .filter((x) => (terms.length ? x.score > 0 : true))
-    .sort((a, b) => b.score - a.score);
+    .sort((a, b) => b.score - a.score || a.k.title.localeCompare(b.k.title));
 
   const picked = ranked.slice(0, limit).map((x) => x.k);
-  const body = picked
-    .map((k) => `- **${k.name}** \`${k.id}\` — ${k.category}: ${k.when}`)
-    .join('\n');
+  const body = picked.map((k) => `- **${k.title}** \`${k.id}\` — ${k.category}: ${k.description.split('. ')[0]}`).join('\n');
+  const cats = Array.from(new Set(SKILLS.map((k) => k.category))).join(', ');
 
   return {
     content: [
       text(
-        `# ${picked.length} of ${pool.length} design skills${q ? ` matching "${q}"` : ''}\n\n${body || '_Nothing matched. Try "motion", "form", "contrast", "grid" or list all._'}\n\nRead one with get_design_skill, or fetch everything at ${origin}/skills-full.md`,
+        `# ${picked.length} of ${pool.length} design skills${q ? ` matching "${q}"` : ''}\n\n${body || `_Nothing matched. Try "critique", "tokens", "research", "handoff" or list all._`}\n\nCategories: ${cats}.\n\nRead one with get_design_skill, or fetch everything at ${origin}/skills-full.md`,
       ),
     ],
     structuredContent: {
       total: ranked.length,
       skills: picked.map((k) => ({
         id: k.id,
-        name: k.name,
-        track: k.track,
+        name: k.title,
         category: k.category,
-        when: k.when,
-        tags: k.tags,
+        description: k.description,
+        source: k.source.repo,
         url: `${origin}/skills/${k.id}`,
       })),
     },
@@ -1055,14 +1053,16 @@ function getDesignSkill(args: Record<string, unknown>, origin: string): ToolResu
   const id = strArg(args.id);
   const k = skillById(id);
   if (!k) {
-    const near = SKILLS.filter((x) => x.id.includes(id) || x.name.toLowerCase().includes(id.toLowerCase())).slice(0, 3).map((x) => x.id);
+    const near = SKILLS.filter((x) => x.id.includes(id) || x.title.toLowerCase().includes(id.toLowerCase()))
+      .slice(0, 3)
+      .map((x) => `\`${x.id}\``);
     return {
       content: [text(`No skill "${id}".${near.length ? ` Closest: ${near.join(', ')}.` : ''} Call list_design_skills first.`)],
       isError: true,
     };
   }
   return {
-    content: [text(skillPrompt(k)), link(`${origin}/skills/${k.id}`, k.name, 'Open in the library')],
+    content: [text(skillPrompt(k)), link(k.source.url, k.title, `Upstream (${k.source.license})`), link(`${origin}/skills/${k.id}`, k.title, 'Open in the library')],
     structuredContent: { ...k, markdown: skillPrompt(k), url: `${origin}/skills/${k.id}` },
   };
 }

@@ -42,7 +42,17 @@ await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
 
 for (const t of list) {
   await page.goto(`http://127.0.0.1:${PORT}/${t.file}`, { waitUntil: 'networkidle2', timeout: 60000 });
-  await new Promise((r) => setTimeout(r, 900));
+  // Vendored pages pull photography from jsDelivr, mostly with loading="lazy", so force
+  // eager loading and walk the page once before shooting.
+  await page.evaluate(async () => {
+    document.querySelectorAll('img[loading="lazy"]').forEach((i) => i.setAttribute('loading', 'eager'));
+    for (let y = 0; y < document.body.scrollHeight; y += 600) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    window.scrollTo(0, 0);
+  });
+  await new Promise((r) => setTimeout(r, 1500));
   await page.screenshot({ path: join(OUT, `${t.id}.jpg`), type: 'jpeg', quality: 72 });
   console.log(`  ✓ ${t.id}`);
 }

@@ -4,6 +4,10 @@ import { CodeBlock, CopyButton } from './CodeBlock';
 
 const CATS = ['All', ...Array.from(new Set(TEMPLATES.map((t) => t.category)))];
 
+/** Newest collections first: the hand-built codewithsadee pages, then StartBootstrap. */
+const rank = (t: Template) => (t.source.includes('codewithsadee') ? 0 : t.source.includes('StartBootstrap') ? 1 : 2);
+const ORDERED = [...TEMPLATES].sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name));
+
 /** Raw one-file page, served by the worker: /t/<id> never redirects, so iframes stay put. */
 const url = (t: Template) => `/t/${t.id}`;
 
@@ -37,7 +41,7 @@ export function Templates() {
 
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase();
-    return TEMPLATES.filter((t) => {
+    return ORDERED.filter((t) => {
       if (cat !== 'All' && t.category !== cat) return false;
       if (!needle) return true;
       const hay = `${t.name} ${t.blurb} ${t.tags.join(' ')} ${t.category} ${t.keywords.join(' ')}`.toLowerCase();

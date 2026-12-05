@@ -1,70 +1,43 @@
 import { useMemo, useState } from 'react';
-import { SKILLS, SKILL_CATEGORIES, TRACKS, searchSkills, skillById, skillPrompt, skillsByTrack } from '../lib/skills';
-import type { Skill, Track } from '../lib/skills';
-import { CodeBlock, CopyButton } from './CodeBlock';
+import { SKILLS, SKILL_CATEGORIES, SKILL_SOURCES, searchSkills, skillById, skillPrompt, skillsByCategory } from '../lib/skills';
+import type { Skill } from '../lib/skills';
+import { renderMarkdown } from '../lib/md';
+import { CopyButton } from './CodeBlock';
 
-const PAGE = 30;
-
-const trackName = (t: Track) => TRACKS.find((x) => x.id === t)?.name ?? t;
+const PAGE = 24;
 
 function SkillCard({ s }: { s: Skill }) {
   return (
-    <a className={`skill-card is-${s.track}`} href={`/skills/${s.id}`}>
+    <a className="skill-card" href={`/skills/${s.id}`}>
       <div className="skill-card-top">
-        <span className="skill-track">{trackName(s.track)}</span>
         <span className="skill-cat">{s.category}</span>
+        <span className="skill-repo">{s.source.repo.split('/')[0]}</span>
       </div>
-      <strong>{s.name}</strong>
-      <p>{s.when}</p>
-      <div className="skill-tags">
-        {s.tags.slice(0, 3).map((t) => (
-          <span key={t}>#{t}</span>
-        ))}
-      </div>
+      <strong>{s.title}</strong>
+      <p>{s.description.replace(/`/g, '').split('. ')[0]}.</p>
     </a>
   );
 }
 
 export function Skills() {
   const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '');
-  const [track, setTrack] = useState<Track | 'all'>('all');
   const [cat, setCat] = useState('all');
   const [shown, setShown] = useState(PAGE);
 
-  const hits = useMemo(() => {
-    const found = searchSkills(q, track);
-    return cat === 'all' ? found : found.filter((s) => s.category === cat);
-  }, [q, track, cat]);
-
-  const counts = useMemo(
-    () => ({
-      all: SKILLS.length,
-      frontend: skillsByTrack('frontend').length,
-      uiux: skillsByTrack('uiux').length,
-      motion: skillsByTrack('motion').length,
-    }),
-    [],
-  );
-
-  const cats = useMemo(
-    () => SKILL_CATEGORIES.filter((c) => (track === 'all' ? true : skillsByTrack(track).some((s) => s.category === c))),
-    [track],
-  );
-
-  const pick = (next: Track | 'all') => {
-    setTrack(next);
-    setCat('all');
-    setShown(PAGE);
-  };
+  const hits = useMemo(() => searchSkills(q, cat), [q, cat]);
+  const source = SKILL_SOURCES[0];
 
   return (
     <div className="detail shell skills-page">
       <header className="page-head">
         <h1>Agent skills</h1>
         <p className="page-sub">
-          {counts.all} frontend, UI/UX and motion skills written to be handed to an agent — each one states when to use
-          it, the rules, and what to avoid. Copy any skill as a prompt, or read the whole library at{' '}
-          <a href="/skills.md">/skills.md</a>.
+          {SKILLS.length} design skills, vendored verbatim from{' '}
+          <a href={`https://github.com/${source.repo}`} rel="noreferrer noopener">
+            {source.repo}
+          </a>{' '}
+          ({source.license}, pinned at <code>{source.commit}</code>) — not written here. Each file says what it does and
+          when to reach for it; hand one to your agent, or read the whole set at <a href="/skills.md">/skills.md</a>.
         </p>
       </header>
 
@@ -80,7 +53,7 @@ export function Skills() {
               setQ(e.target.value);
               setShown(PAGE);
             }}
-            placeholder="Search — focus, easing, empty state, rtl…"
+            placeholder="Search — critique, tokens, research, handoff…"
             aria-label="Search skills"
           />
           {q && (
@@ -89,35 +62,15 @@ export function Skills() {
             </button>
           )}
         </label>
-        <div className="seg" role="group" aria-label="Track">
-          {(
-            [
-              ['all', 'All', counts.all],
-              ['frontend', 'Frontend', counts.frontend],
-              ['uiux', 'UI / UX', counts.uiux],
-              ['motion', 'Motion', counts.motion],
-            ] as [Track | 'all', string, number][]
-          ).map(([id, label, n]) => (
-            <button
-              key={id}
-              type="button"
-              className={track === id ? 'is-on' : ''}
-              aria-pressed={track === id}
-              onClick={() => pick(id)}
-            >
-              {label} <b>{n}</b>
-            </button>
-          ))}
-        </div>
       </div>
 
       <div className="chips skill-cats">
         <button type="button" className={`chip ${cat === 'all' ? 'is-on' : ''}`} onClick={() => setCat('all')}>
           All categories
         </button>
-        {cats.map((c) => (
-          <button key={c} type="button" className={`chip ${cat === c ? 'is-on' : ''}`} onClick={() => setCat(c)}>
-            {c}
+        {SKILL_CATEGORIES.map((c) => (
+          <button key={c.id} type="button" className={`chip ${cat === c.id ? 'is-on' : ''}`} onClick={() => setCat(c.id)}>
+            {c.name} <b>{c.count}</b>
           </button>
         ))}
       </div>
@@ -160,7 +113,9 @@ export function SkillDetail({ id }: { id: string }) {
     );
   }
 
-  const siblings = SKILLS.filter((x) => x.category === s.category && x.id !== s.id).slice(0, 4);
+  const siblings = skillsByCategory(s.category)
+    .filter((x) => x.id !== s.id)
+    .slice(0, 4);
   const prompt = skillPrompt(s);
 
   return (
@@ -170,52 +125,22 @@ export function SkillDetail({ id }: { id: string }) {
           <span aria-hidden="true">←</span> Skills
         </a>
         <span className="crumb">
-          <i>/</i> {s.name}
+          <i>/</i> {s.title}
         </span>
-        <span className="d-count">{trackName(s.track)}</span>
+        <span className="d-count">{s.category}</span>
       </div>
 
       <header className="skill-hero">
         <div className="skill-hero-meta">
-          <span className={`skill-track is-${s.track}`}>{trackName(s.track)}</span>
           <span className="skill-cat">{s.category}</span>
+          <span className="skill-repo">{s.source.repo}</span>
         </div>
-        <h1>{s.name}</h1>
-        <p className="lede">{s.when}</p>
-        <div className="skill-tags">
-          {s.tags.map((t) => (
-            <a key={t} href={`/skills?q=${encodeURIComponent(t)}`}>
-              #{t}
-            </a>
-          ))}
-        </div>
+        <h1>{s.title}</h1>
+        <p className="lede">{s.description.replace(/`/g, '')}</p>
       </header>
 
       <div className="skill-body">
-        <section>
-          <h2>Rules</h2>
-          <ul className="skill-rules">
-            {s.rules.map((r) => (
-              <li key={r}>{r}</li>
-            ))}
-          </ul>
-        </section>
-
-        <section>
-          <h2>Avoid</h2>
-          <ul className="skill-avoid">
-            {s.avoid.map((a) => (
-              <li key={a}>{a}</li>
-            ))}
-          </ul>
-        </section>
-
-        {s.snippet && (
-          <section>
-            <h2>Example</h2>
-            <CodeBlock code={s.snippet} label="CSS" />
-          </section>
-        )}
+        <article className="skill-md" dangerouslySetInnerHTML={{ __html: renderMarkdown(s.body) }} />
 
         <section>
           <div className="skill-prompt-head">
@@ -225,6 +150,17 @@ export function SkillDetail({ id }: { id: string }) {
           <pre className="skill-prompt">{prompt}</pre>
           <p className="skill-files">
             Machine-readable twin: <a href={`/skills/${s.id}.md`}>/skills/{s.id}.md</a>
+          </p>
+        </section>
+
+        <section className="skill-source">
+          <h2>Where it comes from</h2>
+          <p>
+            <a href={s.source.url} rel="noreferrer noopener">
+              {s.source.repo}/{s.source.path}
+            </a>{' '}
+            — {s.source.license}, pinned at <code>{s.source.commit}</code>. Vendored unedited; the upstream file is the
+            authority.
           </p>
         </section>
       </div>

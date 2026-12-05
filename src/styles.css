@@ -5810,3 +5810,138 @@ summary:focus-visible,
     display: none;
   }
 }
+
+/* ---------------------------------------------------------- vendored skills */
+.skill-repo {
+  color: var(--muted);
+  opacity: 0.6;
+}
+
+.skill-md {
+  max-width: 74ch;
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: rgba(236, 233, 221, 0.86);
+}
+
+.skill-md > :first-child {
+  margin-top: 0;
+}
+
+.skill-md h2,
+.skill-md h3,
+.skill-md h4 {
+  margin: 26px 0 8px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: 21px;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  color: var(--ink);
+}
+
+.skill-md h3 {
+  font-size: 17px;
+}
+
+.skill-md h4 {
+  font-size: 15px;
+  font-family: var(--sans);
+  font-weight: 600;
+}
+
+.skill-md p {
+  margin: 0 0 12px;
+}
+
+.skill-md ul,
+.skill-md ol {
+  margin: 0 0 14px;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}
+
+.skill-md li::marker {
+  color: var(--lime);
+}
+
+.skill-md code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  font-family: var(--mono);
+  font-size: 0.87em;
+}
+
+.skill-md a {
+  color: var(--lime);
+}
+
+.skill-md blockquote {
+  margin: 0 0 14px;
+  padding: 6px 0 6px 14px;
+  border-left: 2px solid var(--lime);
+  color: var(--muted);
+}
+
+.skill-md hr {
+  margin: 24px 0;
+  border: 0;
+  border-top: 1px solid var(--line-soft);
+}
+
+.skill-md table {
+  width: 100%;
+  margin: 0 0 16px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.skill-md th,
+.skill-md td {
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+}
+
+.skill-md th {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.skill-source p {
+  margin: 0;
+  max-width: 74ch;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.skill-source a {
+  color: var(--ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Real stills behind the cards: one cached JPEG instead of a mounted iframe. */
+.poster-shot,
+.lp-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+
+.lp-thumbs .lp-shot {
+  position: relative;
+  inset: auto;
+  grid-column: 1 / -1;
+  object-position: top center;
+}
