@@ -5,6 +5,7 @@
  */
 import { markdownFor } from '../../src/lib/markdown';
 import { metaFor, renderHead } from '../../src/lib/seo';
+import { templateById } from '../../src/lib/templates.generated';
 
 interface Env {
   ASSETS: { fetch: (request: Request) => Promise<Response> };
@@ -36,6 +37,23 @@ export const handlePage = async (context: {
     const md = markdownFor(path);
     if (md) return new Response(request.method === 'HEAD' ? null : md, { headers: mdHeaders });
     return next();
+  }
+
+  // Raw template documents. /t/<id> keeps the iframe and the download on one stable URL,
+  // while /templates/<id> stays the page that explains the template.
+  const raw = path.match(/^\/t\/([a-z0-9-]+)$/i)?.[1];
+  if (raw && templateById(raw)) {
+    const asset = await env.ASSETS.fetch(new Request(new URL(`/templates/${raw}.html`, url).toString()));
+    if (asset.status === 200) {
+      return new Response(request.method === 'HEAD' ? null : asset.body, {
+        headers: {
+          'content-type': 'text/html; charset=utf-8',
+          'cache-control': 'public, max-age=3600',
+          'content-security-policy': 'frame-ancestors *',
+          'x-robots-tag': 'noindex',
+        },
+      });
+    }
   }
 
   // /embed is a static document served through Cloudflare's clean-URL rewrite; leave it alone.

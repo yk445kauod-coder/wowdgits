@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 
+    - primary meta tags
+  -->
+  <title>Crafti - We Make Top Quality Handmade Products</title>
+  <meta name="title" content="Crafti - We Make Top Quality Handmade Products">
+  <meta name="description" content="This is a Handmade Products html template made by codewithsadee">
+
+  <!-- 
+    - favicon
+  -->
+  <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/favicon.svg" type="image/svg+xml">
+
+  <!-- 
+    - google font link
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&family=Rosario:wght@500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- 
+    - custom css link
+  -->
+  <style>/* ./assets/css/style.css */
+/*-----------------------------------*\
+  #main.css
+\*-----------------------------------*/
+
+/**
+ * copyright 2022 codewithsadee
+ */
+
+
+
+
+
+/*-----------------------------------*\
+  #CUSTOM PROPERTY
+\*-----------------------------------*/
+
+:root {
+
+  /**
+   * colors
+   */
+
+  --cultured: hsla(0, 0%, 97%, 1);
+  --french-bistre: hsla(31, 17%, 44%, 1);
+  --jet: hsla(0, 0%, 20%, 1);
+  --bistre: hsla(35, 100%, 9%, 1);
+  --bistre_a75: hsla(35, 100%, 9%, 0.75);
+  --camel: hsla(30, 30%, 58%, 1);
+  --umber: hsla(31, 17%, 36%, 1);
+  --golden-brown_a60: hsla(35, 70%, 38%, 0.6);
+  --granite-gray: hsla(0, 0%, 38%, 1);   
+  --white: hsla(0, 0%, 100%, 1);
+  --black: hsla(0, 0%, 0%, 1);
+
+  /**
+   * typography
+   */
+
+  --ff-rosario: 'Rosario', sans-serif;
+  --ff-poppins: 'Poppins', sans-serif;
+  
+  --fs-1: 5rem;
+  --fs-2: 4.2rem;
+  --fs-3: 3rem;
+  --fs-4: 2.6rem;
+  --fs-5: 1.8rem;
+  
+  --fw-600: 600;
+  --fw-700: 700;
+
+  /**
+   * spacing
+   */
+
+  --section-padding: 12rem;
+
+  /**
+   * box shadow
+   */
+
+  --shadow-1: 0px 0px 30px 0px hsla(0, 0%, 0%, 0.2);
+
+  /**
+   * border radius
+   */
+
+  --radius-circle: 50%;
+  --radius-20: 20px;
+  --radius-16: 16px;
+  --radius-6: 6px;
+  --radius-4: 4px;
+  --btn-radius: 32px 6px;
+
+  /**
+   * transition
+   */
+
+  --transition-1: 0.25s ease;
+  --transition-2: 0.5s ease;
+  --cubic-in: cubic-bezier(0.51, 0.03, 0.64, 0.28);
+  --cubic-out: cubic-bezier(0.05, 0.83, 0.52, 0.97);
+
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #RESET
+\*-----------------------------------*/
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+li { list-style: none; }
+
+a,
+img,
+span,
+button,
+ion-icon { display: block; }
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img { height: auto; }
+
+button {
+  background: none;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+}
+
+ion-icon { pointer-events: none; }
+
+html {
+  font-family: var(--ff-poppins);
+  font-size: 10px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--white);
+  color: var(--granite-gray);
+  font-size: 1.6rem;
+  line-height: 1.6;
+}
+
+::-webkit-scrollbar { width: 10px; }
+
+::-webkit-scrollbar-track { background-color: hsl(0, 0%, 98%); }
+
+::-webkit-scrollbar-thumb { background-color: hsl(0, 0%, 80%); }
+
+::-webkit-scrollbar-thumb:hover { background-color: hsl(0, 0%, 70%); }
+
+
+
+
+
+/*-----------------------------------*\
+  #REUSED STYLE
+\*-----------------------------------*/
+
+.container { padding-inline: 16px; }
+
+.logo {
+  color: var(--bistre);
+  font-size: var(--fs-3);
+  font-family: var(--ff-rosario);
+}
+
+.section { padding-block: var(--section-padding); }
+
+.h1 { font-size: var(--fs-1); }
+
+.h1,
+.h2,
+.h3,
+.h4 {
+  color: var(--bistre);
+  font-family: var(--ff-rosario);
+  font-weight: var(--fw-600);
+  line-height: 1.3;
+}
+
+.h1 .span { color: var(--french-bistre); }
+
+.h2 { font-size: var(--fs-2); }
+
+.h3 { font-size: var(--fs-3); }
+
+.h4 { font-size: var(--fs-4); }
+
+.btn {
+  background-color: var(--french-bistre);
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  max-width: max-content;
+  gap: 12px;
+  min-height: 58px;
+  padding-inline: 36px;
+  border-radius: var(--btn-radius);
+  transition: var(--transition-1);
+}
+
+.btn:is(:hover, :focus-visible) { background-color: var(--umber); }
+
+.img-holder {
+  aspect-ratio: var(--width) / var(--height);
+  background-color: var(--granite-gray);
+  overflow: hidden;
+}
+
+.img-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: var(--transition-2);
+}
+
+.text-center { text-align: center; }
+
+.grid-list {
+  display: grid;
+  gap: 60px;
+}
+
+.has-after {
+  position: relative;
+  z-index: 1;
+}
+
+.has-after::after {
+  content: "";
+  position: absolute;
+}
+
+.has-bg-image {
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #HEADER
+\*-----------------------------------*/
+
+.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  box-shadow: var(--shadow-1);
+  padding-block: 16px;
+  background-color: var(--white);
+  z-index: 4;
+}
+
+.header.active {
+  position: fixed;
+  animation: slideIn 0.5s ease forwards;
+}
+
+@keyframes slideIn {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(0); }
+}
+
+.header .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-open-btn {
+  font-size: 3.5rem;
+  color: var(--bistre);
+}
+
+.nav-open-btn ion-icon { --ionicon-stroke-width: 26px; }
+
+.navbar {
+  position: absolute;
+  top: 0;
+  left: -350px;
+  max-width: 350px;
+  width: 100%;
+  background-color: var(--cultured);
+  height: 100vh;
+  padding: 16px;
+  z-index: 2;
+  visibility: hidden;
+  transition: 0.25s var(--cubic-in);
+}
+
+.navbar.active {
+  visibility: visible;
+  transform: translateX(350px);
+  transition: 0.5s var(--cubic-out);
+}
+
+.nav-close-btn {
+  margin-inline-start: auto;
+  font-size: 2.4rem;
+  border: 1px solid var(--bistre);
+  color: var(--bistre);
+  padding: 8px;
+  border-radius: var(--radius-4);
+  margin-block-end: 24px;
+}
+
+.navbar-link {
+  padding-block: 10px;
+  color: var(--black);
+  transition: var(--transition-1);
+}
+
+.navbar-link:is(:hover, :focus-visible) { color: var(--french-bistre); }
+
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background-color: var(--black);
+  z-index: 1;
+  visibility: hidden;
+  opacity: 0;
+  transition: var(--transition-1);
+}
+
+.overlay.active {
+  visibility: visible;
+  opacity: 0.4;
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #HERO
+\*-----------------------------------*/
+
+.hero { padding-block-start: 150px; }
+
+.hero .container {
+  display: grid;
+  gap: 40px;
+}
+
+.hero-content { text-align: center; }
+
+.hero .section-text { margin-block: 20px 36px; }
+
+.hero .btn {
+  margin-inline: auto;
+  margin-block-end: 12px;
+}
+
+.hero .wrapper {
+  position: relative;
+  display: grid;
+  row-gap: 40px;
+}
+
+.hero .img-holder {
+  border-radius: var(--radius-20);
+  max-width: max-content;
+  margin-inline: auto;
+}
+
+.hero .hero-banner-1 {
+  border-top-left-radius: 200px;
+  border-top-right-radius: 200px;
+}
+
+.hero .hero-banner-2 {
+  border-top-left-radius: 150px;
+  border-bottom-right-radius: 50px;
+}
+
+.hero .shape {
+  position: absolute;
+  bottom: -10px;
+  right: 0;
+  width: 160px;
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #ABOUT
+\*-----------------------------------*/
+
+.about {
+  background-color: var(--bistre);
+  color: var(--white);
+}
+
+.about .container {
+  display: grid;
+  gap: 30px;
+}
+
+.about-banner {
+  border-radius: var(--radius-16);
+  max-width: max-content;
+}
+
+.about-banner-1 { border-bottom-right-radius: 120px; }
+
+.about .section-title { color: var(--white); }
+
+.about .wrapper .section-title { margin-block-start: 20px; }
+
+.about-banner-2 {
+  border-top-right-radius: 100px;
+  border-bottom-left-radius: 100px;
+}
+
+.about-content .section-title { margin-block-end: 20px; }
+
+.about .btn { margin-block: 30px; }
+
+.about-banner-3 { border-bottom-right-radius: 100px; }
+
+
+
+
+
+/*-----------------------------------*\
+  #COLLECTION
+\*-----------------------------------*/
+
+.collection .section-text { margin-block: 20px 60px; }
+
+.collection-card .card-banner {
+  border-radius: 250px 250px 20px 20px;
+  max-width: max-content;
+  margin-inline: auto;
+}
+
+.collection-card .card-title { margin-block: 20px; }
+
+.collection-card .btn {
+  margin-inline: auto;
+  margin-block-start: 24px;
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #FEATURES
+\*-----------------------------------*/
+
+.feature {
+  background-color: var(--bistre);
+  color: var(--white);
+}
+
+.feature-banner { min-height: 520px; }
+
+.feature-banner::after {
+  inset: 0;
+  background-color: var(--bistre);
+  opacity: 0.4;
+}
+
+.feature .play-btn {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background-color: var(--bistre_a75);
+  padding: 32px;
+  border-radius: var(--radius-circle);
+  animation: pulse 2.5s ease-out infinite;
+  z-index: 1;
+}
+
+@keyframes pulse {
+  0%,
+  75.1% { box-shadow: 0 0 0 0 var(--golden-brown_a60); }
+
+  75% { box-shadow: 0 0 0 20px transparent; }
+}
+
+.feature :is(.h2, .h4) { color: var(--white); }
+
+.feature .section-text { margin-block: 30px; }
+
+.feature-list-card {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin-block-end: 30px;
+}
+
+.feature-list-card .card-icon {
+  background-color: var(--french-bistre);
+  padding: 15px;
+  padding-block-start: 20px;
+  flex-shrink: 0;
+  border-radius: var(--radius-6);
+  border-top-left-radius: 40px;
+}
+
+.feature-list-card .card-title { margin-block-end: 12px; }
+
+
+
+
+
+/*-----------------------------------*\
+  #TESTIMONIALS
+\*-----------------------------------*/
+
+.testi { padding-block-start: 160px; }
+
+.testi-card {
+  position: relative;
+  padding-inline: 36px;
+}
+
+.testi :is(.card-text, .client-name) {
+  color: var(--bistre);
+  font-family: var(--ff-rosario);
+  line-height: 1.3;
+}
+
+.testi-card .card-text {
+  font-size: var(--fs-3);
+  margin-block-end: 40px;
+}
+
+.testi-card .client-name {
+  font-size: var(--fs-5);
+  font-weight: var(--fw-700);
+}
+
+.testi-card .icon {
+  position: absolute;
+  top: -80px;
+  left: 0;
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #GALLERY
+\*-----------------------------------*/
+
+.gallery-card {
+  height: 430px;
+  padding: 20px;
+  padding-block-start: 50px;
+}
+
+.gallery-card::after {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bistre);
+  opacity: 0.5;
+  z-index: -1;
+  transition: var(--transition-1);
+}
+
+.gallery-card:is(:hover, :focus-within)::after { opacity: 0.7; }
+
+.gallery-card .card-content {
+  display: grid;
+  align-content: space-between;
+  height: 100%;
+}
+
+.gallery-card .card-title { color: var(--white); }
+
+.gallery-card .btn-link {
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: var(--transition-1);
+}
+
+.btn-link:is(:hover, :focus-visible) { color: var(--french-bistre); }
+
+
+
+
+
+/*-----------------------------------*\
+  #BLOG
+\*-----------------------------------*/
+
+.blog .section-text { margin-block: 20px 36px; }
+
+.blog .grid-list { gap: 30px; }
+
+.blog-card .card-banner { border-radius: 50px 50px 0 0; }
+
+.blog-card .img-cover { will-change: transform; }
+
+.blog-card:is(:hover, :focus-within) .img-cover {
+  transform: scale(1.05) rotate(2deg);
+  opacity: 0.8;
+}
+
+.blog-card .card-content { padding: 10px; }
+
+.blog-card .card-title { margin-block: 8px 20px; }
+
+.blog-card :is(.card-meta, .card-meta-wrapper) {
+  display: flex;
+  align-items: center;
+}
+
+.blog-card .card-meta {
+  flex-wrap: wrap;
+  column-gap: 40px;
+}
+
+.blog-card .card-meta-wrapper { gap: 8px; }
+
+.blog-card .card-meta-wrapper ion-icon { color: var(--french-bistre); }
+
+.blog .btn {
+  margin-block-start: 80px;
+  margin-inline: auto;
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #FOOTER
+\*-----------------------------------*/
+
+.footer {
+  background-color: var(--bistre);
+  color: var(--white);
+}
+
+.footer-top {
+  display: grid;
+  gap: 30px;
+  padding-block-end: 50px;
+  border-block-end: 1px solid var(--french-bistre);
+}
+
+.footer .logo {
+  color: var(--french-bistre);
+  font-size: 3.2rem;
+}
+
+.footer-brand .footer-text { margin-block: 20px; }
+
+.social-list {
+  display: flex;
+  gap: 20px;
+}
+
+.social-link {
+  color: var(--french-bistre);
+  font-size: 1.8rem;
+}
+
+.footer-list-title {
+  color: var(--french-bistre);
+  font-family: var(--ff-rosario);
+  font-size: 1.8rem;
+  font-weight: var(--fw-700);
+  margin-block-end: 20px;
+}
+
+.footer-link { padding-block: 7px; }
+
+.footer-list .footer-text { margin-block-end: 24px; }
+
+.footer-bottom {
+  padding-block: 40px;
+  text-align: center;
+}
+
+.copyright {
+  color: var(--french-bistre);
+  font-family: var(--ff-rosario);
+  font-size: var(--fs-5);
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #MEDIA QUERIES
+\*-----------------------------------*/
+
+/**
+ * responsive for large than 575px screen
+ */
+
+@media (min-width: 575px) {
+
+  /**
+   * REUSED STYLE
+   */
+
+  .container {
+    max-width: 540px;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+}
+
+
+
+
+
+/**
+ * responsive for large than 768px screen
+ */
+
+@media (min-width: 768px) {
+
+  /**
+   * CUSTOM PROPERTY
+   */
+
+  :root {
+
+    /**
+     * typography
+     */
+
+    --fs-1: 6.5rem;
+
+  }
+
+
+
+  /**
+   * REUSED STYLE
+   */
+
+  .container { max-width: 720px; }
+
+  .grid-list {
+    grid-template-columns: 1fr 1fr;
+    column-gap: 30px;
+  }
+
+
+
+  /**
+   * HERO
+   */
+
+  .hero .wrapper {
+    grid-template-columns: 0.8fr 1fr;
+    align-items: flex-end;
+    column-gap: 20px;
+  }
+
+
+
+  /**
+   * GALLERY
+   */
+
+  .gallery-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+
+
+  /**
+   * FOOTER
+   */
+
+  .footer-top { grid-template-columns: 1fr 1fr; }
+
+}
+
+
+
+
+
+/**
+ * responsive for large than 992px screen
+ */
+
+@media (min-width: 992px) {
+
+  /**
+   * CUSTOM PROPERTY
+   */
+
+  :root {
+
+    /**
+     * typography
+     */
+
+    --fs-2: 4.8rem;
+    --fs-3: 3.5rem;
+
+  }
+
+
+
+  /**
+   * REUSED STYLE
+   */
+
+  .container { max-width: 950px; }
+
+
+
+  /**
+   * HEADER
+   */
+
+  .nav-open-btn,
+  .nav-close-btn,
+  .overlay { display: none; }
+
+  .header { padding-block: 20px; }
+
+  .navbar,
+  .navbar.active {
+    all: unset;
+    display: block;
+  }
+
+  .navbar-list {
+    display: flex;
+    gap: 40px;
+  }
+
+  .navbar-link { color: var(--bistre); }
+
+  
+
+  /**
+   * HERO
+   */
+
+  .hero .container { grid-template-columns: 1fr 1fr; }
+
+  .hero .wrapper {
+    grid-template-columns: 0.6fr 1fr;
+    align-items: flex-end;
+    column-gap: 40px;
+  }
+
+  .hero-content { text-align: left; }
+
+  .h1 .span { display: inline; }
+
+  .hero .btn { margin-inline: 0; }
+
+
+
+  /**
+   * ABOUT
+   */
+
+  .about .container {
+    grid-template-columns: repeat(3, 1fr);
+    align-items: flex-start;
+    gap: 50px;
+  }
+
+  .about .wrapper {
+    align-self: flex-end;
+    margin-inline-end: -140px;
+  }
+
+  .about-banner-1 {
+    border-bottom-right-radius: var(--radius-16);
+    border-top-left-radius: 120px;
+  }
+
+  .about-banner-3 {
+    margin-block-start: 50px;
+    margin-inline-start: -180px;
+  }
+
+
+
+  /**
+   * COLLECTION
+   */
+
+  .collection .grid-list { grid-template-columns: repeat(3, 1fr); }
+
+
+
+  /**
+   * FEATURES
+   */
+
+  .feature {
+    display: flex;
+    align-items: stretch;
+  }
+
+  .feature-banner,
+  .feature-content { width: 50%; }
+
+  .feature-banner { min-height: 100%; }
+
+  .feature-content { padding-inline: 80px; }
+
+
+
+  /**
+   * GALLERY
+   */
+
+  .gallery-list { grid-template-columns: repeat(4, 1fr); }
+
+  .gallery-card {
+    height: 560px;
+    padding: 60px 40px;
+  }
+
+}
+
+
+
+
+
+/**
+ * responsive for large than 1200px screen
+ */
+
+@media (min-width: 1200px) {
+
+  /**
+   * REUSED STYLE
+   */
+
+  .container { max-width: 1250px; }
+
+
+
+  /**
+   * HERO
+   */
+
+  .hero { padding-block-start: 200px; }
+
+  .hero .hero-banner-1 {
+    margin-inline-start: -60px;
+    margin-block-end: 60px;
+  }
+
+
+
+  /**
+   * ABOUT
+   */
+
+  .about .container { gap: 70px; }
+
+  .about .wrapper .section-title { margin-inline-end: -80px; }
+
+  .about-banner-3 { margin-block-start: 60px; }
+
+
+
+  /**
+   * TESTIMONIALS
+   */
+
+  .testi .container { max-width: 680px; }
+
+
+
+  /**
+   * BLOG
+   */
+
+  .blog .grid-list { gap: 60px; }
+
+
+
+  /**
+   * FOOTER
+   */
+
+  .footer-top { grid-template-columns: 1fr 0.5fr 0.5fr 0.6fr; }
+
+  .footer-brand { padding-inline-end: 60px; }
+
+}
+</style>
+
+  <!-- 
+    - preload images
+  -->
+  <link rel="preload" as="image" href="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/hero-banner-1.jpg">
+  <link rel="preload" as="image" href="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/hero-banner-2.jpg">
+
+</head>
+
+<body>
+
+  <!-- 
+    - #HEADER
+  -->
+
+  <header class="header" data-header>
+    <div class="container">
+
+      <a href="#" class="logo">Crafti</a>
+
+      <nav class="navbar" data-navbar>
+
+        <button class="nav-close-btn" aria-label="close menu" data-nav-toggler>
+          <ion-icon name="close-outline" aria-hidden="true"></ion-icon>
+        </button>
+
+        <ul class="navbar-list">
+
+          <li>
+            <a href="#" class="navbar-link">Home</a>
+          </li>
+
+          <li>
+            <a href="#" class="navbar-link">About Us</a>
+          </li>
+
+          <li>
+            <a href="#" class="navbar-link">Blog</a>
+          </li>
+
+          <li>
+            <a href="#" class="navbar-link">Contact Us</a>
+          </li>
+
+        </ul>
+
+      </nav>
+
+      <button class="nav-open-btn" aria-label="open menu" data-nav-toggler>
+        <ion-icon name="menu-outline" aria-hidden="true"></ion-icon>
+      </button>
+
+      <div class="overlay" data-nav-toggler data-overlay></div>
+
+    </div>
+  </header>
+
+
+
+
+
+  <main>
+    <article>
+
+      <!-- 
+        - #HERO
+      -->
+
+      <section class="section hero" aria-label="home">
+        <div class="container">
+
+          <div class="hero-content">
+
+            <h1 class="h1 hero-title">
+              We Make Top Quality
+              <span class="span">Handmade Products</span>
+            </h1>
+
+            <p class="section-text">
+              Lorem ipsum dolor sit amet, consectetur adipiscing elit. Ut elit tellus, luctus nec ullamcorper mattis,
+              pulvinar dapibus leo.
+            </p>
+
+            <a href="#" class="btn">
+              <span class="span">View Collection</span>
+
+              <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+            </a>
+
+          </div>
+
+          <div class="wrapper">
+            <div class="hero-banner-1 img-holder" style="--width: 400; --height: 550;">
+              <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/hero-banner-1.jpg" width="400" height="550"
+                alt="view of assortment of decor for interior shop" class="img-cover">
+            </div>
+
+            <div class="hero-banner-2 img-holder" style="--width: 500; --height: 850;">
+              <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/hero-banner-2.jpg" width="500" height="850" alt="ceramic craft ware"
+                class="img-cover">
+            </div>
+
+            <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/hero-shape.png" width="570" height="676" alt="laves" class="shape">
+          </div>
+
+        </div>
+      </section>
+
+
+
+
+
+      <!-- 
+        - #ABOUT
+      -->
+
+      <section class="section about" aria-label="about">
+        <div class="container">
+
+          <div class="wrapper">
+            <figure class="about-banner about-banner-1 img-holder" style="--width: 600; --height: 480;">
+              <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/about-1.jpg" width="600" height="480" loading="lazy" alt="craftman in workshop"
+                class="img-cover">
+            </figure>
+
+            <h2 class="h2 section-title">Make Handicrafts Since 1992</h2>
+          </div>
+
+          <figure class="about-banner about-banner-2 img-holder" style="--width: 500; --height: 700;">
+            <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/about-2.jpg" width="500" height="700" loading="lazy"
+              alt="interior view of a leather shop selling belts brac" class="img-cover">
+          </figure>
+
+          <div class="about-content">
+
+            <h3 class="h2 section-title">Innovative Design is Our Passion</h3>
+
+            <p class="section-text">
+              Curabitur interdum malesuada lectus ut pharetra. Sed tellus ante, aliquet a sem id, ultricies varius
+              dolor. Nam volutpat hendrerit massa. Crasposuere ornare elementum.
+            </p>
+
+            <a href="#" class="btn">
+              <span class="span">Read More</span>
+
+              <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+            </a>
+
+            <figure class="about-banner about-banner-3 img-holder" style="--width: 850; --height: 420;">
+              <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/about-3.jpg" width="850" height="420" loading="lazy"
+                alt="concentrated artisans in workshop" class="img-cover">
+            </figure>
+
+          </div>
+
+        </div>
+      </section>
+
+
+
+
+
+      <!-- 
+        - #COLLECTION
+      -->
+
+      <section class="section collection text-center" aria-labelledby="collection-label">
+        <div class="container">
+
+          <h2 class="h2 section-title" id="collection-label">
+            Unique Handicrafts Collection
+          </h2>
+
+          <p class="section-text">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin molestie ligula dignissim.
+          </p>
+
+          <ul class="grid-list">
+
+            <li>
+              <div class="collection-card">
+
+                <figure class="card-banner img-holder" style="--width: 500; --height: 550;">
+                  <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/collection-1.jpg" width="500" height="550" loading="lazy"
+                    alt="Pottery & Ceramics" class="img-cover">
+                </figure>
+
+                <div class="card-content">
+
+                  <h3 class="h3 card-title">Pottery & Ceramics</h3>
+
+                  <p class="card-text">
+                    Cras fermentum augue ac purus pharetra man aliquam fringilla ornare quam.
+                  </p>
+
+                  <a href="#" class="btn">
+                    <span class="span">View Gallery</span>
+
+                    <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+                  </a>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li>
+              <div class="collection-card">
+
+                <figure class="card-banner img-holder" style="--width: 500; --height: 550;">
+                  <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/collection-2.jpg" width="500" height="550" loading="lazy"
+                    alt="Leather Craft" class="img-cover">
+                </figure>
+
+                <div class="card-content">
+
+                  <h3 class="h3 card-title">Leather Craft</h3>
+
+                  <p class="card-text">
+                    Cras fermentum augue ac purus pharetra man aliquam fringilla ornare quam.
+                  </p>
+
+                  <a href="#" class="btn">
+                    <span class="span">View Gallery</span>
+
+                    <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+                  </a>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li>
+              <div class="collection-card">
+
+                <figure class="card-banner img-holder" style="--width: 500; --height: 550;">
+                  <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/collection-3.jpg" width="500" height="550" loading="lazy"
+                    alt="Home Decoration" class="img-cover">
+                </figure>
+
+                <div class="card-content">
+
+                  <h3 class="h3 card-title">Home Decoration</h3>
+
+                  <p class="card-text">
+                    Cras fermentum augue ac purus pharetra man aliquam fringilla ornare quam.
+                  </p>
+
+                  <a href="#" class="btn">
+                    <span class="span">View Gallery</span>
+
+                    <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+                  </a>
+
+                </div>
+
+              </div>
+            </li>
+
+          </ul>
+
+        </div>
+      </section>
+
+
+
+
+
+      <!-- 
+        - #FEATURES
+      -->
+
+      <section class="feature" aria-label="features">
+
+        <div class="feature-banner has-bg-image has-after"
+          style="background-image: url(https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/feature-banner.jpg)">
+          <button class="play-btn" aria-label="play video: man making handmade belt">
+            <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/play.svg" width="60" height="60" loading="lazy" alt="play icon">
+          </button>
+        </div>
+
+        <div class="section feature-content">
+          <div class="container">
+
+            <h2 class="h2 section-title">
+              Passionate About Elegance and Beauty Design
+            </h2>
+
+            <p class="section-text">
+              Curabitur porttitor nulla vitae purus eleifend feugiat. Quisque faucibus sapien, ut porttitor lorem.
+            </p>
+
+            <ul class="feature-list">
+
+              <li>
+                <div class="feature-list-card">
+
+                  <div class="card-icon">
+                    <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/feature-icon-1.svg" width="45" height="45" loading="lazy"
+                      alt="review icon">
+                  </div>
+
+                  <div>
+                    <h3 class="h4 card-title">100% Guarantee</h3>
+
+                    <p class="card-text">
+                      Vestibulum in eros at lectus commodo
+                    </p>
+                  </div>
+
+                </div>
+              </li>
+
+              <li>
+                <div class="feature-list-card">
+
+                  <div class="card-icon">
+                    <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/feature-icon-2.svg" width="45" height="45" loading="lazy"
+                      alt="badge icon">
+                  </div>
+
+                  <div>
+                    <h3 class="h4 card-title">Professional Staffs</h3>
+
+                    <p class="card-text">
+                      Vestibulum in eros at lectus commodo
+                    </p>
+                  </div>
+
+                </div>
+              </li>
+
+              <li>
+                <div class="feature-list-card">
+
+                  <div class="card-icon">
+                    <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/feature-icon-3.svg" width="45" height="45" loading="lazy"
+                      alt="money bag icon">
+                  </div>
+
+                  <div>
+                    <h3 class="h4 card-title">Affordable Price</h3>
+
+                    <p class="card-text">
+                      Vestibulum in eros at lectus commodo
+                    </p>
+                  </div>
+
+                </div>
+              </li>
+
+            </ul>
+
+            <p>
+              Nunc cursus ante libero, et convallis eros tristique nec. Fusce consequat lectus dui, nec laoreet purus
+              venenatis id.
+            </p>
+
+          </div>
+        </div>
+
+      </section>
+
+
+
+
+
+      <!-- 
+        - #TESTIMONIALS
+      -->
+
+      <section class="section testi" aria-label="testimonials">
+        <div class="container">
+
+          <div class="testi-card">
+
+            <p class="card-text">
+              Etiam ultricies eros ut malesuada condimentum. Cras in nisl sit amet dui molestie tristique ut vitae
+              libero nec laoreet purus.
+            </p>
+
+            <p class="client-name">Edward Fransisco</p>
+
+            <p class="client-title">Founder Crafti</p>
+
+            <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/quote.svg" width="50" height="50" loading="lazy" class="icon" alt="quote">
+
+          </div>
+
+        </div>
+      </section>
+
+
+
+
+
+      <!-- 
+        - #GALLERY
+      -->
+
+      <section class="gallery">
+
+        <ul class="gallery-list">
+
+          <li>
+            <div class="gallery-card has-bg-image has-after"
+              style="background-image: url(https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/gallery-1.jpg)">
+              <div class="card-content">
+
+                <h3 class="h3 card-title">Vases & Plant Pots</h3>
+
+                <a href="#" class="btn-link">
+                  <span class="span">View Gallery</span>
+
+                  <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+                </a>
+
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <div class="gallery-card has-bg-image has-after"
+              style="background-image: url(https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/gallery-2.jpg)">
+              <div class="card-content">
+
+                <h3 class="h3 card-title">Clay Craft</h3>
+
+                <a href="#" class="btn-link">
+                  <span class="span">View Gallery</span>
+
+                  <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+                </a>
+
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <div class="gallery-card has-bg-image has-after"
+              style="background-image: url(https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/gallery-3.jpg)">
+              <div class="card-content">
+
+                <h3 class="h3 card-title">Sculpturing</h3>
+
+                <a href="#" class="btn-link">
+                  <span class="span">View Gallery</span>
+
+                  <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+                </a>
+
+              </div>
+            </div>
+          </li>
+
+          <li>
+            <div class="gallery-card has-bg-image has-after"
+              style="background-image: url(https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/gallery-4.jpg)">
+              <div class="card-content">
+
+                <h3 class="h3 card-title">Accesories</h3>
+
+                <a href="#" class="btn-link">
+                  <span class="span">View Gallery</span>
+
+                  <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+                </a>
+
+              </div>
+            </div>
+          </li>
+
+        </ul>
+
+      </section>
+
+
+
+
+
+      <!-- 
+        - #BLOG
+      -->
+
+      <section class="section blog" aria-labelledby="blog-label">
+        <div class="container">
+
+          <h2 class="h2 section-title text-center" id="blog-label">Blog & News</h2>
+
+          <p class="section-text text-center">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Proin molestie ligula dignissim.
+          </p>
+
+          <ul class="grid-list">
+
+            <li>
+              <div class="blog-card">
+
+                <figure class="card-banner img-holder" style="--width: 1024; --height: 683;">
+                  <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/blog-1.jpg" width="1024" height="683" loading="lazy"
+                    alt="The Detail Process Of Decorating The Clay Vase At Pottery Studio" class="img-cover">
+                </figure>
+
+                <div class="card-content">
+
+                  <h3 class="h4">
+                    <a href="#" class="card-title">
+                      The Detail Process Of Decorating The Clay Vase At Pottery Studio
+                    </a>
+                  </h3>
+
+                  <div class="card-meta">
+
+                    <a href="#" class="card-meta-wrapper">
+                      <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+
+                      <span class="span">admin</span>
+                    </a>
+
+                    <time class="card-meta-wrapper" datetime="2022-10-12">
+                      <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+
+                      <span class="span">October 12, 2022</span>
+                    </time>
+
+                    <a href="#" class="card-meta-wrapper">
+                      <ion-icon name="folder-open-outline" aria-hidden="true"></ion-icon>
+
+                      <span class="span">Tips & Trick</span>
+                    </a>
+
+                  </div>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li>
+              <div class="blog-card">
+
+                <figure class="card-banner img-holder" style="--width: 1024; --height: 683;">
+                  <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/blog-2.jpg" width="1024" height="683" loading="lazy"
+                    alt="Skills And Techniques To Make A Genuine Leather Wallet" class="img-cover">
+                </figure>
+
+                <div class="card-content">
+
+                  <h3 class="h4">
+                    <a href="#" class="card-title">
+                      Skills And Techniques To Make A Genuine Leather Wallet
+                    </a>
+                  </h3>
+
+                  <div class="card-meta">
+
+                    <a href="#" class="card-meta-wrapper">
+                      <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+
+                      <span class="span">admin</span>
+                    </a>
+
+                    <time class="card-meta-wrapper" datetime="2022-10-12">
+                      <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+
+                      <span class="span">October 12, 2022</span>
+                    </time>
+
+                    <a href="#" class="card-meta-wrapper">
+                      <ion-icon name="folder-open-outline" aria-hidden="true"></ion-icon>
+
+                      <span class="span">Tips & Trick</span>
+                    </a>
+
+                  </div>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li>
+              <div class="blog-card">
+
+                <figure class="card-banner img-holder" style="--width: 1024; --height: 683;">
+                  <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/blog-3.jpg" width="1024" height="683" loading="lazy"
+                    alt="5 Latest And Trending Handmade Crafts For Adults And Kids" class="img-cover">
+                </figure>
+
+                <div class="card-content">
+
+                  <h3 class="h4">
+                    <a href="#" class="card-title">
+                      5 Latest And Trending Handmade Crafts For Adults And Kids
+                    </a>
+                  </h3>
+
+                  <div class="card-meta">
+
+                    <a href="#" class="card-meta-wrapper">
+                      <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+
+                      <span class="span">admin</span>
+                    </a>
+
+                    <time class="card-meta-wrapper" datetime="2022-10-12">
+                      <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+
+                      <span class="span">October 12, 2022</span>
+                    </time>
+
+                    <a href="#" class="card-meta-wrapper">
+                      <ion-icon name="folder-open-outline" aria-hidden="true"></ion-icon>
+
+                      <span class="span">Tips & Trick</span>
+                    </a>
+
+                  </div>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li>
+              <div class="blog-card">
+
+                <figure class="card-banner img-holder" style="--width: 1024; --height: 683;">
+                  <img src="https://cdn.jsdelivr.net/gh/codewithsadee/crafti@master/assets/images/blog-4.jpg" width="1024" height="683" loading="lazy"
+                    alt="Homemade Business That Now Makes Hundreds Of Millions" class="img-cover">
+                </figure>
+
+                <div class="card-content">
+
+                  <h3 class="h4">
+                    <a href="#" class="card-title">
+                      Homemade Business That Now Makes Hundreds Of Millions
+                    </a>
+                  </h3>
+
+                  <div class="card-meta">
+
+                    <a href="#" class="card-meta-wrapper">
+                      <ion-icon name="person-outline" aria-hidden="true"></ion-icon>
+
+                      <span class="span">admin</span>
+                    </a>
+
+                    <time class="card-meta-wrapper" datetime="2022-10-12">
+                      <ion-icon name="calendar-clear-outline" aria-hidden="true"></ion-icon>
+
+                      <span class="span">October 12, 2022</span>
+                    </time>
+
+                    <a href="#" class="card-meta-wrapper">
+                      <ion-icon name="folder-open-outline" aria-hidden="true"></ion-icon>
+
+                      <span class="span">Tips & Trick</span>
+                    </a>
+
+                  </div>
+
+                </div>
+
+              </div>
+            </li>
+
+          </ul>
+
+          <a href="#" class="btn">
+            <span class="span">Read More</span>
+
+            <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+          </a>
+
+        </div>
+      </section>
+
+    </article>
+  </main>
+
+
+
+
+
+  <!-- 
+    - #FOOTER
+  -->
+
+  <footer class="footer">
+    <div class="container">
+
+      <div class="section footer-top">
+
+        <div class="footer-brand">
+
+          <a href="#" class="logo">Crafti</a>
+
+          <p class="footer-text">
+            Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer non porttitor augue, in convallis risus.
+            Sed efficitur nulla quis luctus pulvinar. Cras nec pulvinar condimentum lacus.
+          </p>
+
+          <ul class="social-list">
+
+            <li>
+              <a href="#" class="social-link">
+                <ion-icon name="logo-facebook"></ion-icon>
+              </a>
+            </li>
+
+            <li>
+              <a href="#" class="social-link">
+                <ion-icon name="logo-twitter"></ion-icon>
+              </a>
+            </li>
+
+            <li>
+              <a href="#" class="social-link">
+                <ion-icon name="logo-instagram"></ion-icon>
+              </a>
+            </li>
+
+            <li>
+              <a href="#" class="social-link">
+                <ion-icon name="logo-youtube"></ion-icon>
+              </a>
+            </li>
+
+          </ul>
+
+        </div>
+
+        <ul class="footer-list">
+
+          <li>
+            <p class="footer-list-title">Explore Us</p>
+          </li>
+
+          <li>
+            <a href="#" class="footer-link">About Us</a>
+          </li>
+
+          <li>
+            <a href="#" class="footer-link">Collection</a>
+          </li>
+
+          <li>
+            <a href="#" class="footer-link">Features</a>
+          </li>
+
+          <li>
+            <a href="#" class="footer-link">Blog & News</a>
+          </li>
+
+        </ul>
+
+        <ul class="footer-list">
+
+          <li>
+            <p class="footer-list-title">Support</p>
+          </li>
+
+          <li>
+            <a href="#" class="footer-link">Account</a>
+          </li>
+
+          <li>
+            <a href="#" class="footer-link">Feedback</a>
+          </li>
+
+          <li>
+            <a href="#" class="footer-link">Support Center</a>
+          </li>
+
+          <li>
+            <a href="#" class="footer-link">Our Stores</a>
+          </li>
+
+        </ul>
+
+        <div class="footer-list">
+
+          <p class="footer-list-title">Get in Touch</p>
+
+          <p class="footer-text">
+            Question or feedback?
+            We’d love to hear from you
+          </p>
+
+          <a href="#" class="btn">
+            <span class="span">Contact Us</span>
+
+            <ion-icon name="arrow-forward" aria-hidden="true"></ion-icon>
+          </a>
+
+        </div>
+
+      </div>
+
+      <div class="footer-bottom">
+
+        <p class="copyright">
+          Copyright 2022 codewithsadee. All Right Reserved
+        </p>
+
+      </div>
+
+    </div>
+  </footer>
+
+
+
+
+
+  <!-- 
+    - custom js link
+  -->
+  <script>/* ./assets/js/script.js */
+'use strict';
+
+
+
+/**
+ * add event listener on multiple elements
+ */
+
+const addEventOnElements = function (elements, eventType, callback) {
+  for (let i = 0, len = elements.length; i < len; i++) {
+    elements[i].addEventListener(eventType, callback);
+  }
+}
+
+
+
+/**
+ * MOBILE NAVBAR TOGGLE
+ */
+
+const navbar = document.querySelector("[data-navbar]");
+const navTogglers = document.querySelectorAll("[data-nav-toggler]");
+const overlay = document.querySelector("[data-overlay]");
+
+const toggleNav = function () {
+  navbar.classList.toggle("active");
+  overlay.classList.toggle("active");
+}
+
+addEventOnElements(navTogglers, "click", toggleNav);
+
+
+
+/**
+ * active header when window scroll down to 100px
+ */
+
+const header = document.querySelector("[data-header]");
+
+const headerActive = function () {
+  if (window.scrollY > 100) {
+    header.classList.add("active");
+  } else {
+    header.classList.remove("active");
+  }
+}
+
+window.addEventListener("scroll", headerActive);
+</script>
+
+  <!-- 
+    - ionicon link
+  -->
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+</body>
+
+</html>

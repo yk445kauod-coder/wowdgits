@@ -4,8 +4,8 @@ import { CodeBlock, CopyButton } from './CodeBlock';
 
 const CATS = ['All', ...Array.from(new Set(TEMPLATES.map((t) => t.category)))];
 
-/** Pages serves the file at its extensionless path, so skip the 308. */
-const url = (t: Template) => `/${t.file.replace(/\.html$/, '')}`;
+/** Raw one-file page, served by the worker: /t/<id> never redirects, so iframes stay put. */
+const url = (t: Template) => `/t/${t.id}`;
 
 function Thumb({ t }: { t: Template }) {
   const [hot, setHot] = useState(false);

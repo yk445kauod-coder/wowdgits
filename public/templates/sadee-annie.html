@@ -1,0 +1,1563 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- 
+    - primary meta tags
+  -->
+  <title>Annie - Web Developer Based on Los Angeles</title>
+  <meta name="title" content="Annie - Web Developer Based on Los Angeles">
+  <meta name="description" content="This is a personal portfolio html template made by codewithsadee">
+
+  <!-- 
+    - favicon
+  -->
+  <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/favicon.svg" type="image/svg+xml">
+
+  <!-- 
+    - google font link
+  -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- 
+    - custom css link
+  -->
+  <style>/* ./assets/css/require.css */
+/*-----------------------------------*\
+  #require.css
+\*-----------------------------------*/
+
+/**
+ * copyright 2022 codewithsadee
+ */
+
+/**
+ * TABLE OF CONTENT
+ *
+ * Custom properties..............Global variables
+ * Reset..........................Removed browser default style
+ * Typography.....................Typography style
+ * Reused.........................Reused classes
+ * Preloader......................Preload style
+ * Header.........................Header style
+ * Footer.........................Footer style
+ * Media queries..................Responsive for all devices
+ */
+
+
+
+
+
+/*-----------------------------------*\
+  #CUSTOM PROPERTY
+\*-----------------------------------*/
+
+:root {
+
+  /**
+   * colors
+   */
+
+  --maximum-yellow-red_a10: hsla(41, 99%, 64%, 0.1);
+  --maximum-yellow-red_a40: hsla(41, 99%, 64%, 0.4);
+  --maximum-yellow-red: hsl(41, 99%, 64%);
+  --orange-red_a20: hsla(19, 100%, 55%, 0.2);
+  --eerie-black: hsl(210, 11%, 15%);
+  --orange-red: hsl(19, 100%, 55%);
+  --davys-gray: hsl(0, 0%, 33%);
+  --white_a80: hsla(0, 0%, 100%, 0.8);
+  --white_a75: hsla(0, 0%, 100%, 0.75);
+  --white_a10: hsla(0, 0%, 100%, 0.1);
+  --jet_a10: hsla(0, 0%, 22%, 0.1);
+  --black: hsl(0, 0%, 0%);
+  --white: hsl(0, 0%, 100%);
+  --jet: hsl(0, 0%, 22%);
+
+  /**
+   * typography
+   */
+
+  --ff-jost: 'Jost', sans-serif;
+
+  --fs-45: 4.5rem;
+  --fs-38: 3.8rem;
+  --fs-32: 3.2rem;
+  --fs-27: 2.7rem;
+  --fs-26: 2.6rem;
+  --fs-22: 2.2rem;
+  --fs-20: 2rem;
+  --fs-18: 1.8rem;
+  --fs-17: 1.7rem;
+  --fs-14: 1.4rem;
+  --fs-12: 1.2rem;
+  
+  --fw-400: 400;
+  --fw-500: 500;
+  --fw-600: 600;
+
+  /**
+   * spacing
+   */
+
+  --section-padding: 60px;
+
+  /**
+   * shadow
+   */
+
+  --shadow: 0 2px 2px hsla(0, 0%, 22%, 0.08);
+
+  /**
+   * border radius
+   */
+
+  --radius-50: 50px;
+  --radius-pill: 100px;
+  --radius-circle: 50%;
+
+  /**
+   * transition
+   */
+
+  --transition-1: 0.25s ease;
+  --transition-2: 0.5s ease;
+  --cubic-out: cubic-bezier(0.05, 0.83, 0.52, 0.97);
+
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #RESET
+\*-----------------------------------*/
+
+*,
+*::before,
+*::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+li { list-style: none; }
+
+a,
+img,
+span,
+label,
+button,
+ion-icon { display: block; }
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img { height: auto; }
+
+input,
+button,
+textarea {
+  background: none;
+  border: none;
+  font: inherit;
+}
+
+button { cursor: pointer; }
+
+input,
+textarea { width: 100%; }
+
+ion-icon { pointer-events: none; }
+
+address { font-style: normal; }
+
+html {
+  font-family: var(--ff-jost);
+  font-size: 10px;
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--white);
+  color: var(--davys-gray);
+  font-size: 1.6rem;
+  line-height: 1.5;
+  overflow: hidden;
+}
+
+body.loaded { overflow: visible; }
+
+:focus-visible { outline-offset: 4px; }
+
+::-webkit-scrollbar { width: 10px; }
+
+::-webkit-scrollbar-track { background-color: hsl(0, 0%, 98%); }
+
+::-webkit-scrollbar-thumb { background-color: hsl(0, 0%, 80%); }
+
+::-webkit-scrollbar-thumb:hover { background-color: hsl(0, 0%, 70%); }
+
+
+
+
+
+/*-----------------------------------*\
+  #TYPOGRAPHY
+\*-----------------------------------*/
+
+.headline-lg { font-size: var(--fs-45); }
+
+.headline-md { font-size: var(--fs-38); }
+
+.headline-sm { font-size: var(--fs-32); }
+
+.title-lg { font-size: var(--fs-27); }
+
+.title-md { font-size: var(--fs-26); }
+
+.title-sm { font-size: var(--fs-22); }
+
+.body-lg { font-size: var(--fs-20); }
+
+.body-md { font-size: var(--fs-18); }
+
+.body-sm { font-size: var(--fs-17); }
+
+.label-lg { font-size: var(--fs-14); }
+
+.label-md { font-size: var(--fs-12); }
+
+/**
+ * font weight
+ */
+
+.headline-lg,
+.headline-md,
+.headline-sm,
+.title-lg,
+.title-md,
+.title-sm,
+.label-lg {
+  color: var(--jet);
+  font-weight: var(--fw-600);
+  line-height: 1.2;
+}
+
+.body-lg { font-weight: var(--fw-500); }
+
+
+
+
+
+/*-----------------------------------*\
+  #REUSED STYLE
+\*-----------------------------------*/
+
+.container { padding-inline: 16px; }
+
+.section { padding-block: var(--section-padding); }
+
+.w-100 { width: 100%; }
+
+.section-title {
+  margin-block-end: 30px;
+  text-transform: uppercase;
+  letter-spacing: 3px;
+}
+
+.text-center { text-align: center; }
+
+.img-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.has-bg-image {
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+
+.img-holder {
+  aspect-ratio: var(--width) / var(--height);
+  background-color: var(--light-gray);
+  overflow: hidden;
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #PRELOADER
+\*-----------------------------------*/
+
+.preloader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  background-color: var(--orange-red);
+  display: grid;
+  place-items: center;
+  z-index: 6;
+}
+
+.preloader.loaded { display: none; }
+
+.preloader-circle {
+  width: 60px;
+  height: 60px;
+  border: 8px solid transparent;
+  border-block-color: var(--white);
+  border-radius: var(--radius-circle);
+  animation: loading 1s linear infinite;
+}
+
+@keyframes loading {
+  0% { transform: rotate(0); }
+  100% { transform: rotate(1turn); }
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #HEADER
+\*-----------------------------------*/
+
+.header .btn { display: none; }
+
+.header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: var(--white);
+  padding-block: 16px;
+  z-index: 4;
+  transition: var(--transition-1);
+}
+
+.header.active { box-shadow: var(--shadow); }
+
+.header .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-toggle-btn {
+  color: var(--jet);
+  font-size: 3.8rem;
+}
+
+.navbar {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 100%;
+  background-color: var(--white);
+  border-block: 2px solid var(--jet);
+  transition: 0.25s var(--cubic-out);
+  transition-delay: 0.15s;
+  transform: scaleY(0);
+  transform-origin: top;
+  visibility: hidden;
+}
+
+.navbar.active {
+  transform: scaleY(1);
+  visibility: visible;
+  transition-duration: 0.5s;
+  transition-delay: 0s;
+}
+
+.navbar > * {
+  opacity: 0;
+  transition: var(--transition-1);
+}
+
+.navbar.active > * {
+  opacity: 1;
+  transition-delay: 0.4s;
+}
+
+.navbar-item:not(:last-child) { border-block-end: 1px solid var(--jet_a10); }
+
+.navbar-link {
+  text-transform: uppercase;
+  letter-spacing: 3px;
+  padding: 16px 15px;
+  transition: var(--transition-1);
+}
+
+.navbar-link:is(:hover, :focus-visible, .active) { color: var(--orange-red); }
+
+
+
+
+
+/*-----------------------------------*\
+  #FOOTER
+\*-----------------------------------*/
+
+.footer {
+  background-color: var(--jet);
+  color: var(--white_a75);
+  border-block-start: 1px solid var(--white_a10);
+  padding-block: 18px;
+}
+
+.social-list {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-block-end: 15px;
+}
+
+.social-link { font-size: 1.8rem; }
+
+.social-link:is(:hover, :focus-visible) { color: var(--orange-red); }
+
+
+
+
+
+/*-----------------------------------*\
+  #MEDIA QUEREIS
+\*-----------------------------------*/
+
+/**
+ * responsive for large than 575px screen
+ */
+
+@media (min-width: 575px) {
+
+  .title-lg { --fs-27: 3.5rem; }
+
+}
+
+
+
+
+
+/**
+ * responsive for large than 768px screen
+ */
+
+@media (min-width: 768px) {
+
+  /**
+   * TYPOGRAPHY
+   */
+
+  .headline-lg { --fs-45: 6rem; }
+
+  .headline-md { --fs-38: 4.5rem; }
+
+  .title-md { --fs-26: 3.2rem; }
+
+
+
+  /**
+   * REUSED STYLE
+   */
+
+  .section { --section-padding: 100px; }
+
+  .section-title { margin-block-end: 40px; }
+
+
+
+  /**
+   * FOOTER
+   */
+
+  .footer { padding-block: 25px; }
+
+  .footer .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .social-list { margin-block-end: 0; }
+
+}
+
+
+
+
+
+/**
+ * responsive for large than 992px screen
+ */
+
+@media (min-width: 992px) {
+  
+  /**
+   * TYPOGRAPHY
+   */
+
+  .headline-md { --fs-38: 5rem; }
+
+  .title-lg { --fs-27: 4rem; }
+
+  .title-sm { --fs-22: 2.4rem; }
+
+
+
+  /**
+   * REUSED STYLE
+   */
+
+  .section-title { margin-block-end: 60px; }
+
+
+
+  /**
+   * HEADER
+   */
+
+  .nav-toggle-btn { display: none; }
+
+  .navbar,
+  .navbar.active,
+  .navbar > * {
+    all: unset;
+    display: block;
+  }
+
+  .navbar-list { display: flex; }
+
+  .navbar-item:not(:last-child) { border-block-end: none; }
+
+  .navbar-link { position: relative; }
+
+  .navbar-link::after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    transform: translateX(-50%) scaleX(0);
+    transform-origin: right;
+    width: 80%;
+    height: 2px;
+    background-color: var(--orange-red);
+    transition: transform var(--transition-1);
+  }
+
+  .navbar-link:is(:hover, :focus-visible, .active)::after {
+    transform: translateX(-50%) scaleX(1);
+    transform-origin: left;
+  }
+
+  .header .btn { display: block; }
+
+}
+
+
+
+
+
+/**
+ * responsive for large than 1200px screen
+ */
+
+@media (min-width: 1200px) {
+
+  /**
+   * TYPOGRAPHY
+   */
+
+  .headline-lg { --fs-45: 7rem; }
+
+  
+
+  /**
+   * REUSED STYLE
+   */
+
+  .container {
+    max-width: 1240px;
+    width: 100%;
+    margin-inline: auto;
+  }
+
+}
+</style>
+  <style>/* ./assets/css/main.css */
+/*-----------------------------------*\
+  #main.css
+\*-----------------------------------*/
+
+/**
+ * copyright 2022 codewithsadee
+ */
+
+/**
+ * TABLE OF CONTENT
+ *
+ * COMPONENTS
+ * Btn............................Buttons style
+ * Slider.........................Slider style
+ * Card...........................Cards style
+ *
+ * MAIN CONTENT
+ * Header.........................Modify header style
+ * Hero...........................Hero styles
+ * Client.........................Client style
+ * About..........................About style
+ * Skills.........................Skills style
+ * Cta............................Cta style
+ * Testimonials...................Testimonials style
+ * Media queries..................Responsive for all devices
+ */
+
+
+
+
+
+/*-----------------------------------*\
+  #COMPONENTS
+\*-----------------------------------*/
+
+@import url(https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/css/components/btn.css);
+@import url(https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/css/components/slider.css);
+@import url(https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/css/components/card.css);
+
+
+
+
+
+/*-----------------------------------*\
+  #HEADER
+\*-----------------------------------*/
+
+.header { background-color: transparent; }
+
+.header.active { background-color: var(--white); }
+
+
+
+
+
+/*-----------------------------------*\
+  #HERO
+\*-----------------------------------*/
+
+.hero {
+  position: relative;
+  background-color: var(--maximum-yellow-red_a10);
+  padding-block-start: calc(var(--section-padding) + 60px);
+  text-align: center;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 10%;
+  bottom: 70%;
+  right: -75%;
+  background-color: var(--maximum-yellow-red_a40);
+  transform: rotate(-45deg);
+  border-radius: var(--radius-50);
+  z-index: -1;
+}
+
+.hero .container {
+  display: grid;
+  gap: 70px;
+}
+
+.hero-subtitle {
+  color: var(--jet);
+  text-transform: uppercase;
+  font-weight: var(--fw-600);
+  letter-spacing: 3px;
+  margin-block-end: 20px;
+}
+
+.hero-text { margin-block: 25px; }
+
+.hero .btn { margin-inline: auto; }
+
+.hero-banner {
+  max-width: max-content;
+  margin-inline: auto;
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #CLIENT
+\*-----------------------------------*/
+
+.client {
+  background-color: var(--jet);
+  padding-block: 30px;
+}
+
+.client .slider-item { min-width: calc(50% - 15px); }
+
+.client .slider::-webkit-scrollbar { display: none; }
+
+
+
+
+
+/*-----------------------------------*\
+  #ABOUT
+\*-----------------------------------*/
+
+.about .container {
+  display: grid;
+  gap: 50px;
+}
+
+.about .section-text { margin-block: 25px 16px; }
+
+.about-list {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.about-list .list-text {
+  color: var(--jet);
+  font-weight: var(--fw-500);
+}
+
+.about-list .strong {
+  color: var(--orange-red);
+  display: block;
+}
+
+.about .wrapper {
+  margin-block-start: 25px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 15px 25px;
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #SKILLS
+\*-----------------------------------*/
+
+.skill { padding-block-end: 0; }
+
+.skill .container,
+.skill-list { display: grid; }
+
+.skill .container { gap: 50px; }
+
+.skill-list {
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.skill .card ion-icon { font-size: 3rem; }
+
+.skill .card .card-title {
+  color: var(--jet);
+  font-size: 1.6rem;
+  font-weight: var(--fw-500);
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #CTA
+\*-----------------------------------*/
+
+.cta {
+  background-color: var(--jet);
+  text-align: center;
+  padding-block: 46px 50px;
+}
+
+.cta .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+.cta .title-lg {
+  color: var(--white);
+  font-weight: var(--fw-500);
+}
+
+
+
+
+
+/*-----------------------------------*\
+  #TESTIMONIALS
+\*-----------------------------------*/
+
+.testi .slider-item {
+  min-width: 100%;
+  scroll-margin-inline-start: 16px;
+}
+
+.testi .card {
+  position: relative;
+  z-index: 1;
+}
+
+.testi .card::after {
+  content: url(https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/quote-left.svg);
+  position: absolute;
+  bottom: 15px;
+  right: 25px;
+}
+
+.testi .client-name {
+  margin-block-start: 15px;
+  color: var(--jet);
+  font-weight: var(--fw-600);
+}
+
+.testi .client-title { font-size: var(--fs-14); }
+
+.testi .slider {
+  margin-inline: -16px;
+  padding-inline: 16px;
+  padding-block-end: 35px;
+}
+
+.testi .slider::-webkit-scrollbar { height: 12px; }
+
+.testi .slider::-webkit-scrollbar-track {
+  border: 1px solid var(--jet);
+  border-radius: var(--radius-pill);
+}
+
+.testi .slider::-webkit-scrollbar-thumb {
+  background-color: var(--jet);
+  border-radius: var(--radius-pill);
+}
+
+.testi .slider::-webkit-scrollbar-button { width: calc(25% - 20px); }
+
+
+
+
+
+/*-----------------------------------*\
+  #MEDIA QUERIES
+\*-----------------------------------*/
+
+/**
+ * responsive for large than 575px screen
+ */
+
+@media (min-width: 575px) {
+
+  /**
+   * CLIENT, ABOUT & SKILL
+   */
+
+  .client .slider-item { min-width: calc(33.33% - 20px); }
+
+  .client .slider-item .w-100,
+  .about-banner,
+  .skill-banner {
+    max-width: max-content;
+    margin-inline: auto;
+  }
+
+
+
+  /**
+   * CTA
+   */
+
+  .cta .container { justify-content: space-between; }
+
+}
+
+
+
+
+
+/**
+ * responsive for large than 768px screen
+ */
+
+@media (min-width: 768px) {
+
+  /**
+   * HERO
+   */
+
+  .hero-text { --fs-18: 2rem; }
+
+  .hero::after {
+    top: -20%;
+    bottom: 50%;
+    left: 48%;
+    right: -15%;
+  }
+
+
+
+  /**
+   * CLIENT
+   */
+
+  .client .slider-item { min-width: calc(25% - 22.5px); }
+
+
+
+  /**
+   * TESTIMONIALS
+   */
+
+  .testi .slider-item { min-width: calc(50% - 15px); }
+
+}
+
+
+
+
+
+/**
+ * responsive for large than 992px screen
+ */
+
+@media (min-width: 992px) {
+
+  /**
+   * HERO, ABOUT, SKILL
+   */
+
+  :is(.hero, .about, .skill) .container {
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+  }
+
+
+
+  /**
+   * HERO
+   */
+
+  .hero { text-align: left; }
+
+  .hero .btn { margin-inline: 0; }
+
+
+
+  /**
+   * CLIENT
+   */
+
+  .client .slider-item { min-width: calc(20% - 24px); }
+
+
+
+  /**
+   * SKILL
+   */
+
+  .skill .container { align-items: flex-start; }
+
+}
+
+
+
+
+
+/**
+ * responsive for large than 1200px screen
+ */
+
+@media (min-width: 1200px) {
+
+  /**
+   * ABOUT
+   */
+
+  .about-list { gap: 40px; }
+
+}
+</style>
+
+  <!-- 
+    - preload images
+  -->
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/hero-banner.png">
+
+</head>
+
+<body>
+
+  <!-- 
+    - #PRELOADER
+  -->
+
+  <div class="preloader" data-preloader>
+    <div class="preloader-circle"></div>
+  </div>
+
+
+
+
+
+  <!-- 
+    - #HEADER
+  -->
+
+  <header class="header" data-header>
+    <div class="container">
+
+      <a href="#" class="logo">
+        <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/logo.svg" width="151" height="28" alt="Annie home">
+      </a>
+
+      <nav class="navbar" data-navbar>
+        <ul class="navbar-list">
+
+          <li class="navbar-item">
+            <a href="#" class="label-lg navbar-link has-after active">Home</a>
+          </li>
+
+          <li class="navbar-item">
+            <a href="#" data-dead-link class="label-lg navbar-link has-after">Services</a>
+          </li>
+
+          <li class="navbar-item">
+            <a href="#" data-dead-link class="label-lg navbar-link has-after">Portfolio</a>
+          </li>
+
+          <li class="navbar-item">
+            <a href="#" data-dead-link class="label-lg navbar-link has-after">Contact</a>
+          </li>
+
+        </ul>
+      </nav>
+
+      <a href="#" data-dead-link class="btn btn-primary">Contact Now</a>
+
+      <button class="nav-toggle-btn" aria-label="menu" data-nav-toggler>
+        <ion-icon name="menu-outline" aria-hidden="true"></ion-icon>
+      </button>
+
+    </div>
+  </header>
+
+
+
+
+
+  <main>
+    <article>
+
+      <!-- 
+        - #HERO
+      -->
+
+      <section class="section hero" aria-label="home">
+        <div class="container">
+
+          <div class="hero-content">
+
+            <p class="hero-subtitle">👋, My name is Annie</p>
+
+            <h1 class="headline-lg">I'm a Developer</h1>
+
+            <p class="hero-text body-md">
+              Based in Los Angeles, California.
+            </p>
+
+            <a href="#" class="btn btn-primary">Let's Start</a>
+
+          </div>
+
+          <figure class="hero-banner">
+            <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/hero-banner.png" width="680" height="645"
+              alt="Annie, the blonde, dressed in a green hoodie with a smile on her face" class="w-100">
+          </figure>
+
+        </div>
+      </section>
+
+
+
+
+
+      <!-- 
+        - #CLIENT
+      -->
+
+      <section class="client" aria-label="Trusted client">
+        <div class="container">
+
+          <ul class="slider">
+
+            <li class="slider-item">
+              <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/client-1.svg" width="130" height="40" alt="clients" class="w-100">
+            </li>
+
+            <li class="slider-item">
+              <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/client-2.svg" width="130" height="40" alt="clients" class="w-100">
+            </li>
+
+            <li class="slider-item">
+              <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/client-3.svg" width="130" height="40" alt="clients" class="w-100">
+            </li>
+
+            <li class="slider-item">
+              <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/client-4.svg" width="130" height="40" alt="clients" class="w-100">
+            </li>
+
+            <li class="slider-item">
+              <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/client-5.svg" width="130" height="40" alt="clients" class="w-100">
+            </li>
+
+          </ul>
+
+        </div>
+      </section>
+
+
+
+
+
+      <!-- 
+        - #ABOUT
+      -->
+
+      <section class="section about" aria-label="about me">
+        <div class="container">
+
+          <figure class="about-banner">
+            <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/about-banner.png" width="580" height="554" loading="lazy"
+              alt="Annie, the blonde, dressed in a black tops with a smile on her face" class="w-100">
+          </figure>
+
+          <div class="about-content">
+
+            <h2 class="title-lg">I'm a Freelancer Front-end Developer with over 3 years of experience.</h2>
+
+            <p class="body-md section-text">
+              I'm a Freelancer Front-end Developer with over 3 years of experience. I'm from San Francisco. I code and
+              create web elements for amazing people around the world. I like work with new people. New people new
+              Experiences.
+            </p>
+
+            <ul class="about-list">
+
+              <li>
+                <p class="list-text">
+                  <strong class="strong title-md">285+</strong> Projet Completed
+                </p>
+              </li>
+
+              <li>
+                <p class="list-text">
+                  <strong class="strong title-md">190+</strong> Happy Clients
+                </p>
+              </li>
+
+            </ul>
+
+            <div class="wrapper">
+              <a href="#" data-dead-link class="btn btn-primary">Contact Me</a>
+
+              <a href="#" data-dead-link class="btn btn-secondary">Portfolio</a>
+            </div>
+
+          </div>
+
+        </div>
+      </section>
+
+
+
+
+
+      <!-- 
+        - #SKILL
+      -->
+
+      <section class="section skill" aria-labelledby="skill-label">
+        <div class="container">
+
+          <div class="skill-content">
+
+            <h2 class="section-title headline-md" id="skill-label">My Skills</h2>
+
+            <ul class="skill-list">
+
+              <li>
+                <div class="card card-sm" style="background-color: hsl(177, 39%, 72%)">
+
+                  <div class="card-media">
+                    <ion-icon name="logo-html5"></ion-icon>
+                  </div>
+
+                  <h2 class="card-title">HTML</h2>
+
+                </div>
+              </li>
+
+              <li>
+                <div class="card card-sm" style="background-color: hsl(41, 99%, 64%)">
+
+                  <div class="card-media">
+                    <ion-icon name="logo-css3"></ion-icon>
+                  </div>
+
+                  <h2 class="card-title">CSS</h2>
+
+                </div>
+              </li>
+
+              <li>
+                <div class="card card-sm" style="background-color: hsl(19, 97%, 85%)">
+
+                  <div class="card-media">
+                    <ion-icon name="logo-react"></ion-icon>
+                  </div>
+
+                  <h2 class="card-title">React JS</h2>
+
+                </div>
+              </li>
+
+              <li>
+                <div class="card card-sm" style="background-color: hsl(221, 100%, 79%)">
+
+                  <div class="card-media">
+                    <ion-icon name="logo-angular"></ion-icon>
+                  </div>
+
+                  <h2 class="card-title">Angular</h2>
+
+                </div>
+              </li>
+
+              <li>
+                <div class="card card-sm" style="background-color: hsl(76, 39%, 72%)">
+
+                  <div class="card-media">
+                    <ion-icon name="logo-apple"></ion-icon>
+                  </div>
+
+                  <h2 class="card-title">iOs App</h2>
+
+                </div>
+              </li>
+
+              <li>
+                <div class="card card-sm" style="background-color: hsl(245, 100%, 90%)">
+
+                  <div class="card-media">
+                    <ion-icon name="logo-android"></ion-icon>
+                  </div>
+
+                  <h2 class="card-title">App Dev</h2>
+
+                </div>
+              </li>
+
+            </ul>
+
+          </div>
+
+          <figure class="skill-banner">
+            <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/skill-banner.png" width="581" height="657" loading="lazy"
+              alt="Annie, the blonde, dressed in a green hoodie with a smile on her face" class="w-100">
+          </figure>
+
+        </div>
+      </section>
+
+
+
+
+
+      <!-- 
+        - #CTA
+      -->
+
+      <section class="cta">
+        <div class="container">
+          <h2 class="title-lg">Intrested working with me?</h2>
+
+          <a href="#" data-dead-link class="btn btn-tertiary">Contact Now</a>
+        </div>
+      </section>
+
+
+
+
+
+      <!-- 
+        - #TESTIMONIALS
+      -->
+
+      <section class="section testi" aria-labelledby="testi-label">
+        <div class="container">
+
+          <h2 class="headline-md section-title text-center" id="testi-label">Testimonial</h2>
+
+          <ul class="slider">
+
+            <li class="slider-item card-container">
+              <div class="card card-lg">
+
+                <figure class="card-media">
+                  <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/testi-1.jpg" width="100" height="100" loading="lazy" alt="Jennifer Lutheran"
+                    class="img-cover">
+                </figure>
+
+                <div class="card-content">
+
+                  <blockquote class="body-sm">
+                    Dolor lorem is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the
+                    industry's standard dummy text ever since the 1500s.
+                  </blockquote>
+
+                  <p class="client-name">Jennifer Lutheran</p>
+
+                  <p class="client-title">CEO at pxdraft</p>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li class="slider-item card-container">
+              <div class="card card-lg">
+
+                <figure class="card-media">
+                  <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/testi-2.jpg" width="100" height="100" loading="lazy" alt="Jennifer Lutheran"
+                    class="img-cover">
+                </figure>
+
+                <div class="card-content">
+
+                  <blockquote class="body-sm">
+                    Dolor lorem is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the
+                    industry's standard dummy text ever since the 1500s.
+                  </blockquote>
+
+                  <p class="client-name">Jennifer Lutheran</p>
+
+                  <p class="client-title">CEO at pxdraft</p>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li class="slider-item card-container">
+              <div class="card card-lg">
+
+                <figure class="card-media">
+                  <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/testi-3.jpg" width="100" height="100" loading="lazy" alt="Jennifer Lutheran"
+                    class="img-cover">
+                </figure>
+
+                <div class="card-content">
+
+                  <blockquote class="body-sm">
+                    Dolor lorem is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the
+                    industry's standard dummy text ever since the 1500s.
+                  </blockquote>
+
+                  <p class="client-name">Jennifer Lutheran</p>
+
+                  <p class="client-title">CEO at pxdraft</p>
+
+                </div>
+
+              </div>
+            </li>
+
+            <li class="slider-item card-container">
+              <div class="card card-lg">
+
+                <figure class="card-media">
+                  <img src="https://cdn.jsdelivr.net/gh/codewithsadee/annie@master/assets/images/testi-4.jpg" width="100" height="100" loading="lazy" alt="Jennifer Lutheran"
+                    class="img-cover">
+                </figure>
+
+                <div class="card-content">
+
+                  <blockquote class="body-sm">
+                    Dolor lorem is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the
+                    industry's standard dummy text ever since the 1500s.
+                  </blockquote>
+
+                  <p class="client-name">Jennifer Lutheran</p>
+
+                  <p class="client-title">CEO at pxdraft</p>
+
+                </div>
+
+              </div>
+            </li>
+
+          </ul>
+
+        </div>
+      </section>
+
+    </article>
+  </main>
+
+
+
+
+
+  <!-- 
+    - #FOOTER
+  -->
+
+  <footer class="footer">
+    <div class="container">
+
+      <ul class="social-list">
+
+        <li>
+          <a href="#" class="social-link">
+            <ion-icon name="logo-facebook"></ion-icon>
+          </a>
+        </li>
+
+        <li>
+          <a href="#" class="social-link">
+            <ion-icon name="logo-twitter"></ion-icon>
+          </a>
+        </li>
+
+        <li>
+          <a href="#" class="social-link">
+            <ion-icon name="logo-instagram"></ion-icon>
+          </a>
+        </li>
+
+        <li>
+          <a href="#" class="social-link">
+            <ion-icon name="logo-linkedin"></ion-icon>
+          </a>
+        </li>
+
+        <li>
+          <a href="#" class="social-link">
+            <ion-icon name="logo-pinterest"></ion-icon>
+          </a>
+        </li>
+
+      </ul>
+
+      <p class="text-center">&copy; 2022 copyright all right reserved</p>
+
+    </div>
+  </footer>
+
+
+
+
+
+  <!-- 
+    - custom js link
+  -->
+  <script>/* ./assets/js/script.js */
+'use strict';
+
+
+
+/**
+ * Add eventListener on multiple elements
+ */
+
+const addEventOnElements = function (elements, eventType, callback) {
+  for (let i = 0, len = elements.length; i < len; i++) {
+    elements[i].addEventListener(eventType, callback);
+  }
+}
+
+
+
+/**
+ * PRELOADER
+ */
+
+const preloader = document.querySelector("[data-preloader]");
+
+window.addEventListener("load", function () {
+  preloader.classList.add("loaded");
+  document.body.classList.add("loaded");
+});
+
+
+
+/**
+ * MOBILE NAV TOGGLE
+ */
+
+const navbar = document.querySelector("[data-navbar]");
+const navToggler = document.querySelector("[data-nav-toggler]");
+
+const toggleNavbar = function () { navbar.classList.toggle("active"); }
+
+navToggler.addEventListener("click", toggleNavbar);
+
+
+
+/**
+ * HEADER
+ * 
+ * active header when window scrolled to 50px
+ */
+
+const header = document.querySelector("[data-header]");
+
+const activeHeader = function () {
+  window.scrollY > 50 ? header.classList.add("active")
+    : header.classList.remove("active");
+}
+
+window.addEventListener("scroll", activeHeader);
+</script>
+
+  <!-- 
+    - ionicon
+  -->
+  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+
+</body>
+
+</html>
