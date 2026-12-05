@@ -4,7 +4,8 @@ import { CodeBlock, CopyButton } from './CodeBlock';
 
 const CATS = ['All', ...Array.from(new Set(TEMPLATES.map((t) => t.category)))];
 
-const url = (t: Template) => `/${t.file}`;
+/** Pages serves the file at its extensionless path, so skip the 308. */
+const url = (t: Template) => `/${t.file.replace(/\.html$/, '')}`;
 
 function Thumb({ t }: { t: Template }) {
   const [hot, setHot] = useState(false);
@@ -39,7 +40,8 @@ export function Templates() {
     return TEMPLATES.filter((t) => {
       if (cat !== 'All' && t.category !== cat) return false;
       if (!needle) return true;
-      return `${t.name} ${t.blurb} ${t.tags.join(' ')} ${t.category}`.toLowerCase().includes(needle);
+      const hay = `${t.name} ${t.blurb} ${t.tags.join(' ')} ${t.category} ${t.keywords.join(' ')}`.toLowerCase();
+      return needle.split(/\s+/).every((w) => hay.includes(w));
     });
   }, [cat, q]);
 

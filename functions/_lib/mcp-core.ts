@@ -852,11 +852,17 @@ function listTemplates(args: Record<string, unknown>, origin: string): ToolResul
   const category = strArg(args.category).toLowerCase();
   const limit = int(args.limit, 20, 1, 50);
 
-  const rows = TEMPLATES.filter((t) => {
-    if (category && t.category.toLowerCase() !== category) return false;
-    if (!q) return true;
-    return `${t.name} ${t.blurb} ${t.category} ${t.tags.join(' ')}`.toLowerCase().includes(q);
+  const terms = q.split(/[^a-z0-9]+/).filter((w) => w.length > 1);
+  const scored = TEMPLATES.map((t) => {
+    const hay = `${t.name} ${t.blurb} ${t.category} ${t.tags.join(' ')} ${t.keywords.join(' ')}`.toLowerCase();
+    const hits = terms.filter((w) => hay.includes(w)).length;
+    const strong = terms.filter((w) => `${t.keywords.join(' ')} ${t.tags.join(' ')}`.toLowerCase().includes(w)).length;
+    return { t, score: hits + strong };
   });
+  const rows = scored
+    .filter((r) => (!category || r.t.category.toLowerCase() === category) && (!terms.length || r.score > 0))
+    .sort((a, b) => b.score - a.score || a.t.name.localeCompare(b.t.name))
+    .map((r) => r.t);
 
   const page = rows.slice(0, limit).map((t) => ({
     id: t.id,
@@ -867,7 +873,7 @@ function listTemplates(args: Record<string, unknown>, origin: string): ToolResul
     license: t.license,
     source: t.source,
     previewUrl: `${origin}/#/templates/${t.id}`,
-    fileUrl: `${origin}/${t.file}`,
+    fileUrl: `${origin}/${t.file.replace(/\.html$/, '')}`,
     kb: t.kb,
   }));
 
@@ -899,7 +905,7 @@ async function getTemplate(args: Record<string, unknown>, origin: string): Promi
   }
   const format = strArg(args.format) || 'html';
   const previewUrl = `${origin}/#/templates/${t.id}`;
-  const fileUrl = `${origin}/${t.file}`;
+  const fileUrl = `${origin}/${t.file.replace(/\.html$/, '')}`;
   const meta = {
     id: t.id,
     name: t.name,
