@@ -47,3 +47,16 @@
 /preview
   Cache-Control: public, max-age=3600
   Content-Security-Policy: frame-ancestors *
+
+/og/*
+  Cache-Control: public, max-age=604800, immutable
+
+/icon.svg
+  Cache-Control: public, max-age=604800
+
+/site.webmanifest
+  Cache-Control: public, max-age=3600
+
+/llms-full.txt
+  Cache-Control: public, max-age=600
+  Access-Control-Allow-Origin: *

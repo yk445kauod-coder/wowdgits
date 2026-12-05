@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { navigate } from '../lib/route';
 import { LIBRARY_COUNT, WIDGETS, countOf } from '../lib/registry';
 import { SORTS, rank, type Hit, type Sort } from '../lib/search';
 import { FAMILIES, type FamilyId, type Widget } from '../lib/types';
@@ -14,10 +15,7 @@ export function Card({ widget, live }: { widget: Widget; live: boolean }) {
   return <ResultCard hit={hit} live={live} />;
 }
 
-const readQuery = () => {
-  const m = window.location.hash.match(/[?&]q=([^&]*)/);
-  return m ? decodeURIComponent(m[1].replace(/\+/g, ' ')) : '';
-};
+const readQuery = () => new URLSearchParams(window.location.search).get('q') ?? '';
 
 const readRecent = (): string[] => {
   try {
@@ -80,7 +78,7 @@ export function Gallery() {
 
   const lucky = () => {
     const pick = WIDGETS[Math.floor(Math.random() * WIDGETS.length)];
-    window.location.hash = `#/w/${pick.id}`;
+    navigate(`/w/${pick.id}`);
   };
 
   return (
@@ -175,15 +173,15 @@ export function Gallery() {
         </section>
 
         <section className="home-links shell">
-          <a href="#/systems" style={{ '--lc': '#8fd8ff' } as CSSProperties}>
+          <a href="/systems" style={{ '--lc': '#8fd8ff' } as CSSProperties}>
             <strong>{KITS.length} design systems</strong>
             <span>Fluent, Primer, Material, daisyUI, Apple…</span>
           </a>
-          <a href="#/pages" style={{ '--lc': '#b9a2ff' } as CSSProperties}>
+          <a href="/pages" style={{ '--lc': '#b9a2ff' } as CSSProperties}>
             <strong>Ready pages</strong>
             <span>Full landing pages, copy one file</span>
           </a>
-          <a href="#/mcp" style={{ '--lc': '#d8ff4a' } as CSSProperties}>
+          <a href="/agents" style={{ '--lc': '#d8ff4a' } as CSSProperties}>
             <strong>Agents</strong>
             <span>One MCP endpoint, no key</span>
           </a>
@@ -206,7 +204,7 @@ export function Gallery() {
               <ul>
                 {FAMILIES.map((f) => (
                   <li key={f.id}>
-                    <a href={`#/family/${f.id}`}>
+                    <a href={`/family/${f.id}`}>
                       {f.name} <span>{countOf(f.id)}</span>
                     </a>
                   </li>
@@ -217,10 +215,10 @@ export function Gallery() {
               <h4>More</h4>
               <ul className="plain">
                 <li>
-                  <a href="#/how">Embed guide</a>
+                  <a href="/how">Embed guide</a>
                 </li>
                 <li>
-                  <a href="#/credits">Credits</a>
+                  <a href="/credits">Credits</a>
                 </li>
                 <li>
                   <a href="/llms.txt">llms.txt</a>

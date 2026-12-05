@@ -5,6 +5,7 @@ import { designWidget, encodeDesign } from '../lib/compose';
 import { motionWidget, encodeMotion } from '../lib/motion-spec';
 import { pageWidget } from '../lib/page-spec';
 import { loadDesign } from '../lib/saved';
+import { navigate } from '../lib/route';
 import { WidgetFrame } from './WidgetFrame';
 import type { Widget } from '../lib/types';
 
@@ -70,7 +71,7 @@ export function SavedDesign({ id }: { id: string }) {
     return (
       <div className="ai ai-loading">
         <p>{state.error ?? 'Not found'}</p>
-        <a className="st-back" href="#/">
+        <a className="st-back" href="/">
           ← All widgets
         </a>
       </div>
@@ -83,7 +84,7 @@ export function SavedDesign({ id }: { id: string }) {
     <div className="ai">
       <header className="st-head">
         <div className="st-head-copy">
-          <a className="st-back" href="#/ai">
+          <a className="st-back" href="/ai">
             ← AI agent
           </a>
           <h1>{d.title}</h1>
@@ -128,8 +129,9 @@ export function SavedDesign({ id }: { id: string }) {
             <button
               type="button"
               onClick={() => {
-                window.location.hash =
-                  d.kind === 'design' ? `#/studio?d=${encodeDesign(d.spec)}` : `#/motion?m=${encodeMotion(d.spec)}`;
+                navigate(
+                  d.kind === 'design' ? `/studio?d=${encodeDesign(d.spec)}` : `/motion?m=${encodeMotion(d.spec)}`,
+                );
               }}
             >
               Remix in studio

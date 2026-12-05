@@ -5497,3 +5497,38 @@ summary:focus-visible,
 .tpl-card:hover .tpl-shot {
   opacity: 0;
 }
+
+/* FAQ — answer-first blocks, one per question. */
+.faq-list {
+  display: grid;
+  gap: 12px;
+  margin: 26px 0 22px;
+}
+
+.faq-item {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 22px;
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.faq-item h2 {
+  font: 600 17px/1.3 var(--display);
+  letter-spacing: -0.015em;
+  margin: 0 0 8px;
+  color: var(--ink);
+}
+
+.faq-item p {
+  margin: 0;
+  color: #b9b5aa;
+  font-size: 14.5px;
+  line-height: 1.6;
+}
+
+.faq-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 40px;
+}

@@ -48,7 +48,7 @@ export function Templates() {
   return (
     <div className="detail shell">
       <div className="d-bar">
-        <a className="back" href="#/">
+        <a className="back" href="/">
           <span aria-hidden="true">←</span> All widgets
         </a>
         <span className="crumb">
@@ -58,13 +58,13 @@ export function Templates() {
       </div>
 
       <div className="chips tpl-pages">
-        <a className="chip is-on" href="#/templates">
+        <a className="chip is-on" href="/templates">
           Open-source templates
         </a>
-        <a className="chip" href="#/pages">
+        <a className="chip" href="/pages">
           Widget pages
         </a>
-        <a className="chip" href="#/sites">
+        <a className="chip" href="/sites">
           Complete sites
         </a>
       </div>
@@ -104,7 +104,7 @@ export function Templates() {
 
       <div className="tpl-grid">
         {list.map((t) => (
-          <a className="tpl-card" key={t.id} href={`#/templates/${t.id}`}>
+          <a className="tpl-card" key={t.id} href={`/templates/${t.id}`}>
             <Thumb t={t} />
             <span className="tpl-meta">
               <strong>{t.name}</strong>
@@ -148,7 +148,7 @@ export function TemplateDetail({ id }: { id: string }) {
     return (
       <div className="detail shell">
         <div className="d-bar">
-          <a className="back" href="#/templates">
+          <a className="back" href="/templates">
             <span aria-hidden="true">←</span> Templates
           </a>
         </div>
@@ -160,7 +160,7 @@ export function TemplateDetail({ id }: { id: string }) {
   return (
     <div className="detail shell tpl-page">
       <div className="d-bar">
-        <a className="back" href="#/templates">
+        <a className="back" href="/templates">
           <span aria-hidden="true">←</span> Templates
         </a>
         <span className="crumb">

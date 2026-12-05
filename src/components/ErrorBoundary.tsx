@@ -36,7 +36,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
           <button type="button" className="btn btn-lime" onClick={() => window.location.reload()}>
             Reload
           </button>
-          <a className="btn btn-ghost" href="#/" onClick={() => this.setState({ error: null })}>
+          <a className="btn btn-ghost" href="/" onClick={() => this.setState({ error: null })}>
             All widgets
           </a>
         </div>

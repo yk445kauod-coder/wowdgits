@@ -108,7 +108,7 @@ export function Systems() {
         <>
           <div className="kit-grid">
             {hits.slice(0, shown).map((kit) => (
-              <a className="kit-card" key={kit.id} href={`#/systems/${kit.id}`}>
+              <a className="kit-card" key={kit.id} href={`/systems/${kit.id}`}>
                 <div className="kit-frame" style={{ background: kit.bg }}>
                   <KitPreview kit={kit} />
                 </div>
@@ -142,7 +142,7 @@ export function SystemDetail({ id }: { id: string }) {
       <div className="detail shell">
         <h1 className="page-head">No such system</h1>
         <p className="page-sub">
-          <a href="#/systems">Back to design systems</a>
+          <a href="/systems">Back to design systems</a>
         </p>
       </div>
     );
@@ -189,7 +189,7 @@ ${brandCss(kit)}
   return (
     <div className="detail shell systems-page">
       <div className="d-bar">
-        <a className="back" href="#/systems">
+        <a className="back" href="/systems">
           <span aria-hidden="true">←</span> Design systems
         </a>
         <span className="crumb">
@@ -204,7 +204,7 @@ ${brandCss(kit)}
         <div className="page-actions">
           <CopyButton text={brandCss(kit)} label="Copy CSS" className="btn btn-lime" />
           <CopyButton text={brief} label="Copy brief" className="btn btn-ghost" />
-          <a className="btn btn-ghost" href="#/studio">
+          <a className="btn btn-ghost" href="/studio">
             Open the studio
           </a>
         </div>

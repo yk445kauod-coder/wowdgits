@@ -1,4 +1,5 @@
 import { useState, type CSSProperties } from 'react';
+import { navigate } from '../lib/route';
 import { themeById, THEMES, SPACING, EASINGS, type Theme } from '../lib/tokens';
 import { defaultDesign, encodeDesign } from '../lib/compose';
 
@@ -23,13 +24,13 @@ export function System() {
   const cssVars = `:root{\n  --accent: ${t.accent};\n  --accent-ink: ${t.accentInk};\n  --bg: ${t.bg};\n  --surface: ${t.surface};\n  --surface-alt: ${t.surfaceAlt};\n  --ink: ${t.ink};\n  --muted: ${t.muted};\n  --line: ${t.line};\n  --radius: ${t.radius}px;\n  --shadow: ${t.shadow};\n}`;
 
   const openInStudio = () => {
-    window.location.hash = `#/studio?d=${encodeDesign({ ...defaultDesign(), theme: t.id, name: `${t.name} card` })}`;
+    navigate(`/studio?d=${encodeDesign({ ...defaultDesign(), theme: t.id, name: `${t.name} card` })}`);
   };
 
   return (
     <div className="shell system">
       <div className="d-bar">
-        <a className="back" href="#/">
+        <a className="back" href="/">
           <span aria-hidden="true">←</span> All widgets
         </a>
         <span className="crumb">

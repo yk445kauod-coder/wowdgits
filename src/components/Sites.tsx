@@ -35,7 +35,7 @@ export function Sites() {
   return (
     <div className="detail shell">
       <div className="d-bar">
-        <a className="back" href="#/templates">
+        <a className="back" href="/templates">
           <span aria-hidden="true">←</span> Templates
         </a>
         <span className="crumb">
@@ -45,13 +45,13 @@ export function Sites() {
       </div>
 
       <div className="chips tpl-pages">
-        <a className="chip" href="#/templates">
+        <a className="chip" href="/templates">
           Open-source templates
         </a>
-        <a className="chip" href="#/pages">
+        <a className="chip" href="/pages">
           Widget pages
         </a>
-        <a className="chip is-on" href="#/sites">
+        <a className="chip is-on" href="/sites">
           Complete sites
         </a>
       </div>
@@ -66,7 +66,7 @@ export function Sites() {
 
       <div className="tpl-grid">
         {SITES.map((s) => (
-          <a className="tpl-card" key={s.id} href={`#/sites/${s.id}`}>
+          <a className="tpl-card" key={s.id} href={`/sites/${s.id}`}>
             <SiteThumb site={s} />
             <span className="tpl-meta">
               <strong>{s.name}</strong>
@@ -90,7 +90,7 @@ export function SiteDetail({ id, pageId }: { id: string; pageId?: string }) {
     return (
       <div className="detail shell">
         <div className="d-bar">
-          <a className="back" href="#/sites">
+          <a className="back" href="/sites">
             <span aria-hidden="true">←</span> Sites
           </a>
         </div>
@@ -105,7 +105,7 @@ export function SiteDetail({ id, pageId }: { id: string; pageId?: string }) {
   return (
     <div className="detail shell tpl-page">
       <div className="d-bar">
-        <a className="back" href="#/sites">
+        <a className="back" href="/sites">
           <span aria-hidden="true">←</span> Sites
         </a>
         <span className="crumb">
@@ -152,7 +152,7 @@ export function SiteDetail({ id, pageId }: { id: string; pageId?: string }) {
           <a
             key={p.id}
             className={`chip ${p.id === page.id ? 'is-on' : ''}`}
-            href={`#/sites/${site.id}/${p.id}`}
+            href={`/sites/${site.id}/${p.id}`}
           >
             {p.name}
           </a>

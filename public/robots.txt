@@ -1,7 +1,57 @@
-# wowdgits — 206 live web widgets, 225 design kits, 8 ready pages.
-# Crawl everything. The MCP endpoint and previews are for agents, not crawlers.
+# wowdgits — 206 web widgets, 21 open-source landing templates, 6 complete sites.
+# Everything public is crawlable. Machine-readable index: /llms.txt (full text: /llms-full.txt).
+# Every page also has a Markdown twin: append .md to its URL.
+
 User-agent: *
 Allow: /
+Disallow: /mcp
 Disallow: /preview
+Disallow: /api/
+Disallow: /d/
+Disallow: /studio
+Disallow: /system
+Disallow: /motion
+
+# Search and answer engines are explicitly welcome.
+User-agent: Googlebot
+Allow: /
+User-agent: Googlebot-Image
+Allow: /
+User-agent: Bingbot
+Allow: /
+User-agent: DuckDuckBot
+Allow: /
+
+# AI crawlers — indexing and citation are the point.
+User-agent: GPTBot
+Allow: /
+User-agent: OAI-SearchBot
+Allow: /
+User-agent: ChatGPT-User
+Allow: /
+User-agent: ClaudeBot
+Allow: /
+User-agent: Claude-SearchBot
+Allow: /
+User-agent: Claude-User
+Allow: /
+User-agent: PerplexityBot
+Allow: /
+User-agent: Perplexity-User
+Allow: /
+User-agent: Google-Extended
+Allow: /
+User-agent: Applebot-Extended
+Allow: /
+User-agent: CCBot
+Allow: /
+User-agent: meta-externalagent
+Allow: /
+User-agent: Amazonbot
+Allow: /
+User-agent: cohere-ai
+Allow: /
+User-agent: YouBot
+Allow: /
 
 Sitemap: https://wowdgits.pages.dev/sitemap.xml

@@ -27,7 +27,7 @@ export function How() {
   return (
     <div className="detail shell how">
       <div className="d-bar">
-        <a className="back" href="#/">
+        <a className="back" href="/">
           <span aria-hidden="true">←</span> All widgets
         </a>
         <span className="crumb">
@@ -102,7 +102,7 @@ export function How() {
           <dt>What is the licence?</dt>
           <dd>
             MIT for the widgets written here. Bundled libraries keep their own licences, listed on
-            the <a href="#/credits">credits page</a>.
+            the <a href="/credits">credits page</a>.
           </dd>
         </dl>
       </section>

@@ -16,7 +16,7 @@ import {
 } from '../lib/motion-spec';
 
 function initial(): MotionSpec {
-  const query = window.location.hash.split('?')[1] ?? '';
+  const query = window.location.search.replace(/^\?/, '');
   const raw = new URLSearchParams(query).get('m');
   return (raw && decodeMotion(raw)) || defaultMotion();
 }
@@ -56,7 +56,7 @@ export function MotionStudio() {
     <div className="shell studio">
       <header className="st-head">
         <div className="st-head-copy">
-          <a className="back" href="#/">
+          <a className="back" href="/">
             <span aria-hidden="true">←</span> All widgets
           </a>
           <h1>Motion studio</h1>

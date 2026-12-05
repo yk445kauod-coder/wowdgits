@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { navigate } from '../lib/route';
 import { KITS } from '../lib/kits.generated';
 import { WIDGETS, familyOf } from '../lib/registry';
 import { TRENDING, type Hit } from '../lib/search';
@@ -84,7 +85,7 @@ export function SearchHero({
                 inputRef.current?.blur();
               } else if (e.key === 'Enter' && current) {
                 e.preventDefault();
-                window.location.hash = `#/w/${current.widget.id}`;
+                navigate(`/w/${current.widget.id}`);
                 inputRef.current?.blur();
               }
             }}
@@ -109,7 +110,7 @@ export function SearchHero({
                 return (
                   <li key={widget.id} role="option" aria-selected={i === active}>
                     <a
-                      href={`#/w/${widget.id}`}
+                      href={`/w/${widget.id}`}
                       className={i === active ? 'is-on' : undefined}
                       onMouseDown={(e) => e.preventDefault()}
                       onMouseEnter={() => setActive(i)}
@@ -126,7 +127,7 @@ export function SearchHero({
             {current && (
               <a
                 className="s-preview"
-                href={`#/w/${current.widget.id}`}
+                href={`/w/${current.widget.id}`}
                 onMouseDown={(e) => e.preventDefault()}
                 tabIndex={-1}
                 aria-hidden="true"

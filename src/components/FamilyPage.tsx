@@ -10,13 +10,13 @@ export function FamilyPage({ id }: { id: string }) {
     return (
       <div className="detail shell">
         <div className="d-bar">
-          <a className="back" href="#/">
+          <a className="back" href="/">
             <span aria-hidden="true">←</span> All widgets
           </a>
         </div>
         <h1 className="fam-hero-title">No such family</h1>
         <p className="lede">
-          There is no family called <code>{id}</code>. <a href="#/">Back to the library</a>.
+          There is no family called <code>{id}</code>. <a href="/">Back to the library</a>.
         </p>
       </div>
     );
@@ -27,7 +27,7 @@ export function FamilyPage({ id }: { id: string }) {
   return (
     <div className="detail shell fam-page" style={{ '--fa': fam.accent } as CSSProperties}>
       <div className="d-bar">
-        <a className="back" href="#/">
+        <a className="back" href="/">
           <span aria-hidden="true">←</span> All widgets
         </a>
         <span className="crumb">
@@ -47,10 +47,10 @@ export function FamilyPage({ id }: { id: string }) {
           or open one to change the colours and take the source.
         </p>
         <div className="fam-hero-actions">
-          <a className="btn btn-ghost" href="#/">
+          <a className="btn btn-ghost" href="/">
             Browse all {WIDGETS.length} <span aria-hidden="true">→</span>
           </a>
-          <a className="btn btn-ghost" href="#/ai">
+          <a className="btn btn-ghost" href="/ai">
             Describe a {fam.name.toLowerCase()} widget to the AI
           </a>
         </div>

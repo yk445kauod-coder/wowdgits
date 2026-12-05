@@ -3,6 +3,7 @@ import { Toaster } from 'sonner';
 import { Credits } from './components/Credits';
 import { Detail } from './components/Detail';
 import { FamilyPage } from './components/FamilyPage';
+import { Faq } from './components/Faq';
 import { How } from './components/How';
 
 import { CommandPalette } from './components/CommandPalette';
@@ -13,7 +14,6 @@ import { SavedDesign } from './components/SavedDesign';
 
 import { NotFound } from './components/NotFound';
 import { TabBar, TopBar } from './components/Nav';
-import { pageById } from './lib/landing';
 
 
 import { WIDGET_MAP } from './lib/registry';
@@ -30,33 +30,38 @@ const Mcp = lazy(() => import('./components/Mcp').then((m) => ({ default: m.Mcp 
 const Studio = lazy(() => import('./components/Studio').then((m) => ({ default: m.Studio })));
 const System = lazy(() => import('./components/System').then((m) => ({ default: m.System })));
 import { FAMILIES } from './lib/types';
-import { KITS } from './lib/kits.generated';
+import { syncHead } from './lib/head';
+import { ROUTE_EVENT, currentRoute, installLinkInterceptor, migrateLegacyHash, navigate } from './lib/route';
 
-function widgetFrom(hash: string) {
-  const m = hash.match(/^#\/w\/([a-z0-9-]+)/i);
+function widgetFrom(route: string) {
+  const m = route.match(/^\/w\/([a-z0-9-]+)/i);
   return m ? WIDGET_MAP.get(m[1]) : undefined;
 }
 
 export function App() {
-  const [hash, setHash] = useState(() => window.location.hash || '#/');
+  const [hash, setHash] = useState(() => {
+    migrateLegacyHash();
+    return currentRoute();
+  });
   const widget = widgetFrom(hash);
-  const isCredits = /^#\/credits/.test(hash);
-  const isStudio = /^#\/studio/.test(hash);
-  const isMotion = /^#\/motion/.test(hash);
-  const isSystem = /^#\/system\/?$/.test(hash);
-  const isMcp = /^#\/mcp/.test(hash);
-  const pageId = (hash.match(/^#\/pages\/([\w-]+)/) || [])[1];
-  const templateId = hash.match(/^#\/templates\/([a-z0-9-]+)/i)?.[1];
-  const sitePage = hash.match(/^#\/sites\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?/i);
-  const isTemplates = /^#\/templates\/?$/.test(hash);
-  const isSites = /^#\/sites\/?$/.test(hash);
-  const isPages = /^#\/pages/.test(hash);
-  const isHow = /^#\/how/.test(hash);
-  const isSystems = /^#\/(systems|brands)\/?$/.test(hash);
-  const systemId = hash.match(/^#\/(?:systems|brands)\/([a-z0-9-]+)/i)?.[1];
-  const savedId = hash.match(/^#\/d\/([a-z0-9]{6,16})/i)?.[1];
-  const familyId = hash.match(/^#\/family\/([a-z0-9-]+)/i)?.[1];
-  const isHome = /^#\/?$/.test(hash);
+  const isCredits = /^\/credits/.test(hash);
+  const isStudio = /^\/studio/.test(hash);
+  const isMotion = /^\/motion/.test(hash);
+  const isSystem = /^\/system\/?$/.test(hash);
+  const isMcp = /^\/agents/.test(hash);
+  const pageId = (hash.match(/^\/pages\/([\w-]+)/) || [])[1];
+  const templateId = hash.match(/^\/templates\/([a-z0-9-]+)/i)?.[1];
+  const sitePage = hash.match(/^\/sites\/([a-z0-9-]+)(?:\/([a-z0-9-]+))?/i);
+  const isTemplates = /^\/templates\/?$/.test(hash);
+  const isSites = /^\/sites\/?$/.test(hash);
+  const isPages = /^\/pages/.test(hash);
+  const isHow = /^\/how/.test(hash);
+  const isFaq = /^\/faq/.test(hash);
+  const isSystems = /^\/(systems|brands)\/?$/.test(hash);
+  const systemId = hash.match(/^\/(?:systems|brands)\/([a-z0-9-]+)/i)?.[1];
+  const savedId = hash.match(/^\/d\/([a-z0-9]{6,16})/i)?.[1];
+  const familyId = hash.match(/^\/family\/([a-z0-9-]+)/i)?.[1];
+  const isHome = /^\/?$/.test(hash);
   const knownRoute =
     isHome ||
     !!widget ||
@@ -64,6 +69,7 @@ export function App() {
     isSystems ||
     !!systemId ||
     isHow ||
+    isFaq ||
     isCredits ||
     isStudio ||
     isMotion ||
@@ -77,54 +83,28 @@ export function App() {
     !!savedId;
 
   useEffect(() => {
-    const onHash = () => setHash(window.location.hash || '#/');
-    window.addEventListener('hashchange', onHash);
-    return () => window.removeEventListener('hashchange', onHash);
+    const onRoute = () => setHash(currentRoute());
+    window.addEventListener('popstate', onRoute);
+    window.addEventListener('hashchange', onRoute);
+    window.addEventListener(ROUTE_EVENT, onRoute);
+    return () => {
+      window.removeEventListener('popstate', onRoute);
+      window.removeEventListener('hashchange', onRoute);
+      window.removeEventListener(ROUTE_EVENT, onRoute);
+    };
   }, []);
+
+  useEffect(() => installLinkInterceptor(), []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    document.title = widget
-      ? `${widget.name} — wowdgits`
-      : familyId
-        ? `${FAMILIES.find((f) => f.id === familyId)?.name ?? 'Family'} widgets — wowdgits`
-        : isHow
-          ? 'How to embed — wowdgits'
-          : isSystems
-            ? 'Design systems — wowdgits'
-            : systemId
-              ? `${KITS.find((k) => k.id === systemId)?.name ?? 'Design system'} — wowdgits`
-          : isCredits
-        ? 'Credits & licences — wowdgits'
-        : isStudio
-          ? 'Studio — wowdgits'
-          : isMotion
-            ? 'Motion studio — wowdgits'
-            : isSystem
-              ? 'Design system — wowdgits'
-              : isMcp
-                ? 'MCP server — wowdgits'
-                : templateId
-                  ? 'Template — wowdgits'
-                  : isTemplates
-                    ? 'Templates — wowdgits'
-                    : sitePage
-                      ? 'Site — wowdgits'
-                      : isSites
-                        ? 'Sites — wowdgits'
-                        : pageId
-                  ? `${pageById(pageId)?.name ?? 'Page'} — wowdgits`
-                  : isPages
-                    ? 'Ready pages — wowdgits'
-                    : !knownRoute
-                      ? 'Not found — wowdgits'
-                      : 'wowdgits — a library of web widgets';
-  }, [hash, widget, familyId, isHow, isSystems, systemId, isCredits, isStudio, isMotion, isSystem, isMcp, isPages, pageId, knownRoute]);
+    syncHead(hash);
+  }, [hash]);
 
   useEffect(() => {
     if (!widget) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') window.location.hash = '#/';
+      if (e.key === 'Escape') navigate('/');
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -174,6 +154,8 @@ export function App() {
         <Systems key="systems" />
       ) : isHow ? (
         <How key="how" />
+      ) : isFaq ? (
+        <Faq key="faq" />
       ) : familyId ? (
         <FamilyPage key={familyId} id={familyId} />
       ) : savedId ? (

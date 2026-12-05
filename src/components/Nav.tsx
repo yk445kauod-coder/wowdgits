@@ -1,12 +1,13 @@
+import { ROUTE_EVENT, currentRoute } from '../lib/route';
 import { useEffect, useState } from 'react';
 import { WIDGETS } from '../lib/registry';
 
 const SECTIONS = [
-  { id: 'widgets', label: 'Widgets', href: '#/', icon: 'grid' },
-  { id: 'systems', label: 'Systems', href: '#/systems', icon: 'swatch' },
-  { id: 'templates', label: 'Templates', href: '#/templates', icon: 'page' },
-  { id: 'studio', label: 'Studio', href: '#/studio', icon: 'sliders' },
-  { id: 'agents', label: 'Agents', href: '#/mcp', icon: 'terminal' },
+  { id: 'widgets', label: 'Widgets', href: '/', icon: 'grid' },
+  { id: 'systems', label: 'Systems', href: '/systems', icon: 'swatch' },
+  { id: 'templates', label: 'Templates', href: '/templates', icon: 'page' },
+  { id: 'studio', label: 'Studio', href: '/studio', icon: 'sliders' },
+  { id: 'agents', label: 'Agents', href: '/agents', icon: 'terminal' },
 ] as const;
 
 function Icon({ name }: { name: (typeof SECTIONS)[number]['icon'] }) {
@@ -55,16 +56,20 @@ function Icon({ name }: { name: (typeof SECTIONS)[number]['icon'] }) {
 }
 
 export function useSection(): string {
-  const [hash, setHash] = useState(() => window.location.hash || '#/');
+  const [route, setRoute] = useState(() => currentRoute());
   useEffect(() => {
-    const on = () => setHash(window.location.hash || '#/');
-    window.addEventListener('hashchange', on);
-    return () => window.removeEventListener('hashchange', on);
+    const on = () => setRoute(currentRoute());
+    window.addEventListener('popstate', on);
+    window.addEventListener(ROUTE_EVENT, on);
+    return () => {
+      window.removeEventListener('popstate', on);
+      window.removeEventListener(ROUTE_EVENT, on);
+    };
   }, []);
-  if (/^#\/(systems|brands)/.test(hash)) return 'systems';
-  if (/^#\/(templates|pages|sites)/.test(hash)) return 'templates';
-  if (/^#\/(studio|system|motion)/.test(hash)) return 'studio';
-  if (/^#\/mcp/.test(hash)) return 'agents';
+  if (/^\/(systems|brands)/.test(route)) return 'systems';
+  if (/^\/(templates|pages|sites)/.test(route)) return 'templates';
+  if (/^\/(studio|system|motion)/.test(route)) return 'studio';
+  if (/^\/mcp/.test(route)) return 'agents';
   return 'widgets';
 }
 
@@ -73,7 +78,7 @@ export function TopBar() {
   return (
     <header className="topbar">
       <div className="shell topbar-in">
-        <a className="brand" href="#/">
+        <a className="brand" href="/">
           wowdgits<span className="brand-dot">✳</span>
         </a>
         <nav className="topnav" aria-label="Sections">

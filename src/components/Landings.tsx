@@ -69,7 +69,7 @@ export function Landings() {
   return (
     <div className="detail shell">
       <div className="d-bar">
-        <a className="back" href="#/">
+        <a className="back" href="/">
           <span aria-hidden="true">←</span> All widgets
         </a>
         <span className="crumb">
@@ -79,13 +79,13 @@ export function Landings() {
       </div>
 
       <div className="chips tpl-pages">
-        <a className="chip is-on" href="#/templates">
+        <a className="chip is-on" href="/templates">
           Open-source templates
         </a>
-        <a className="chip" href="#/pages">
+        <a className="chip" href="/pages">
           Widget pages
         </a>
-        <a className="chip" href="#/sites">
+        <a className="chip" href="/sites">
           Complete sites
         </a>
       </div>
@@ -100,7 +100,7 @@ export function Landings() {
 
       <div className="lp-grid">
         {PAGES.map((page) => (
-          <a className="lp-card" key={page.id} href={`#/pages/${page.id}`}>
+          <a className="lp-card" key={page.id} href={`/pages/${page.id}`}>
             <LandingThumb page={page} />
             <span className="lp-meta">
               <strong>{page.name}</strong>
@@ -123,7 +123,7 @@ export function LandingDetail({ id }: { id: string }) {
     return (
       <div className="detail shell">
         <div className="d-bar">
-          <a className="back" href="#/pages">
+          <a className="back" href="/pages">
             <span aria-hidden="true">←</span> Ready pages
           </a>
         </div>
@@ -137,7 +137,7 @@ export function LandingDetail({ id }: { id: string }) {
   return (
     <div className="detail shell lp-page">
       <div className="d-bar">
-        <a className="back" href="#/pages">
+        <a className="back" href="/pages">
           <span aria-hidden="true">←</span> Ready pages
         </a>
         <span className="crumb">

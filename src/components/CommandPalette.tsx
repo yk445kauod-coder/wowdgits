@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { navigate } from '../lib/route';
 import { WIDGETS } from '../lib/registry';
 import { FAMILIES } from '../lib/types';
 
 type Item = { id: string; label: string; hint: string; href: string; accent?: string };
 
 const PAGES: Item[] = [
-  { id: 'p-ai', label: 'AI agent', hint: 'describe a widget, get code', href: '#/ai' },
-  { id: 'p-studio', label: 'Component studio', hint: 'compose a card, form or CTA', href: '#/studio' },
-  { id: 'p-motion', label: 'Motion studio', hint: 'GSAP timelines', href: '#/motion' },
-  { id: 'p-system', label: 'Design system', hint: 'tokens and themes', href: '#/system' },
-  { id: 'p-brands', label: 'Design systems', hint: '225 systems and brand looks', href: '#/systems' },
-  { id: 'p-how', label: 'How to embed', hint: 'iframe, source, framework', href: '#/how' },
-  { id: 'p-credits', label: 'Credits & licences', hint: 'the libraries behind the widgets', href: '#/credits' },
+  { id: 'p-ai', label: 'AI agent', hint: 'describe a widget, get code', href: '/ai' },
+  { id: 'p-studio', label: 'Component studio', hint: 'compose a card, form or CTA', href: '/studio' },
+  { id: 'p-motion', label: 'Motion studio', hint: 'GSAP timelines', href: '/motion' },
+  { id: 'p-system', label: 'Design system', hint: 'tokens and themes', href: '/system' },
+  { id: 'p-brands', label: 'Design systems', hint: '225 systems and brand looks', href: '/systems' },
+  { id: 'p-how', label: 'How to embed', hint: 'iframe, source, framework', href: '/how' },
+  { id: 'p-credits', label: 'Credits & licences', hint: 'the libraries behind the widgets', href: '/credits' },
 ];
 
 const ALL: Item[] = [
@@ -71,7 +72,7 @@ export function CommandPalette() {
 
   const go = (item?: Item) => {
     if (!item) return;
-    window.location.hash = item.href;
+    navigate(item.href);
     setOpen(false);
   };
 

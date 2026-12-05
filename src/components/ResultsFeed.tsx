@@ -29,11 +29,11 @@ export function ResultCard({ hit, live }: { hit: Hit; live: boolean }) {
 
   return (
     <li className="wcard" style={{ '--fa': fam.accent } as CSSProperties}>
-      <a className="wcard-frame" href={`#/w/${widget.id}`} aria-label={widget.name}>
+      <a className="wcard-frame" href={`/w/${widget.id}`} aria-label={widget.name}>
         <Stage widget={widget} height={thumb} live={live} />
       </a>
       <div className="wcard-meta">
-        <a href={`#/w/${widget.id}`}>
+        <a href={`/w/${widget.id}`}>
           <strong>{widget.name}</strong>
           <span>{fam.name}</span>
         </a>

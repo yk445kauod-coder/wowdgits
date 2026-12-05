@@ -41,7 +41,7 @@ function summary(b: Block): string {
 }
 
 function initial(): Design {
-  const query = window.location.hash.split('?')[1] ?? '';
+  const query = window.location.search.replace(/^\?/, '');
   const raw = new URLSearchParams(query).get('d');
   return (raw && decodeDesign(raw)) || defaultDesign();
 }
@@ -122,7 +122,7 @@ export function Studio() {
     <div className="shell studio">
       <header className="st-head">
         <div className="st-head-copy">
-          <a className="back" href="#/">
+          <a className="back" href="/">
             <span aria-hidden="true">←</span> All widgets
           </a>
           <h1>Studio</h1>

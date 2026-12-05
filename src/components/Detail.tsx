@@ -161,7 +161,7 @@ export function Detail({ widget }: { widget: Widget }) {
   return (
     <div className="detail shell" style={{ '--fa': fam.accent } as CSSProperties}>
       <div className="d-bar">
-        <a className="back" href="#/">
+        <a className="back" href="/">
           <span aria-hidden="true">←</span> All widgets
         </a>
         <span className="crumb">
@@ -208,14 +208,14 @@ export function Detail({ widget }: { widget: Widget }) {
           </div>
 
           <div className="d-nav">
-            <a href={`#/w/${prev.id}`}>
+            <a href={`/w/${prev.id}`}>
               <span aria-hidden="true">←</span>
               <span>
                 <em>Previous</em>
                 {prev.name}
               </span>
             </a>
-            <a href={`#/w/${next.id}`} className="d-nav-next">
+            <a href={`/w/${next.id}`} className="d-nav-next">
               <span>
                 <em>Next</em>
                 {next.name}
@@ -392,7 +392,7 @@ export function Detail({ widget }: { widget: Widget }) {
           <div className="d-footcard">
             <span className="d-footcard-k">Family</span>
             <p>{fam.tagline}</p>
-            <a href="#/" onClick={() => window.setTimeout(() => document.getElementById('library')?.scrollIntoView(), 50)}>
+            <a href="/" onClick={() => window.setTimeout(() => document.getElementById('library')?.scrollIntoView(), 50)}>
               Browse all {fam.name} widgets <span aria-hidden="true">→</span>
             </a>
           </div>

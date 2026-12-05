@@ -43,7 +43,7 @@ export function Mcp() {
   return (
     <div className="detail shell how">
       <div className="d-bar">
-        <a className="back" href="#/">
+        <a className="back" href="/">
           <span aria-hidden="true">←</span> All widgets
         </a>
         <span className="crumb">

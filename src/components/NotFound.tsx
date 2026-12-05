@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { navigate } from '../lib/route';
 import { rank } from '../lib/search';
 import { WIDGETS } from '../lib/registry';
 import { FAMILIES } from '../lib/types';
@@ -24,7 +25,7 @@ export function NotFound({ path }: { path: string }) {
         role="search"
         onSubmit={(e) => {
           e.preventDefault();
-          if (hits[0]) window.location.hash = `#/w/${hits[0].widget.id}`;
+          if (hits[0]) navigate(`/w/${hits[0].widget.id}`);
         }}
       >
         <input
@@ -41,7 +42,7 @@ export function NotFound({ path }: { path: string }) {
         <ul className="nf-hits">
           {hits.map(({ widget }) => (
             <li key={widget.id}>
-              <a href={`#/w/${widget.id}`}>
+              <a href={`/w/${widget.id}`}>
                 <b>{widget.name}</b>
                 <span>{widget.blurb}</span>
               </a>
@@ -51,20 +52,20 @@ export function NotFound({ path }: { path: string }) {
       )}
 
       <div className="fam-hero-actions">
-        <a className="btn btn-lime" href="#/">
+        <a className="btn btn-lime" href="/">
           All widgets
         </a>
-        <a className="btn btn-ghost" href="#/pages">
+        <a className="btn btn-ghost" href="/pages">
           Ready pages
         </a>
-        <a className="btn btn-ghost" href="#/systems">
+        <a className="btn btn-ghost" href="/systems">
           Design systems
         </a>
       </div>
 
       <p className="nf-families">
         {FAMILIES.map((f) => (
-          <a key={f.id} href={`#/family/${f.id}`}>
+          <a key={f.id} href={`/family/${f.id}`}>
             {f.name}
           </a>
         ))}

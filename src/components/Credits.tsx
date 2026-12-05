@@ -8,7 +8,7 @@ export function Credits() {
   return (
     <div className="shell credits">
       <div className="d-bar">
-        <a className="back" href="#/">
+        <a className="back" href="/">
           <span aria-hidden="true">←</span> All widgets
         </a>
         <span className="crumb">
@@ -57,7 +57,7 @@ export function Credits() {
               </div>
               <div className="lib-widgets">
                 {widgets.map((w) => (
-                  <a key={w.id} href={`#/w/${w.id}`}>
+                  <a key={w.id} href={`/w/${w.id}`}>
                     {w.name}
                   </a>
                 ))}
