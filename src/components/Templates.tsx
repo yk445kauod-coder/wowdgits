@@ -204,14 +204,16 @@ export function TemplateDetail({ id }: { id: string }) {
         <div className="seg" role="group" aria-label="View">
           <button
             type="button"
-            className={`btn ${tab === 'preview' ? 'btn-lime' : 'btn-ghost'}`}
+            className={tab === 'preview' ? 'is-on' : ''}
+            aria-pressed={tab === 'preview'}
             onClick={() => setTab('preview')}
           >
             Preview
           </button>
           <button
             type="button"
-            className={`btn ${tab === 'code' ? 'btn-lime' : 'btn-ghost'}`}
+            className={tab === 'code' ? 'is-on' : ''}
+            aria-pressed={tab === 'code'}
             onClick={() => setTab('code')}
           >
             Full HTML
@@ -221,14 +223,16 @@ export function TemplateDetail({ id }: { id: string }) {
           <div className="seg" role="group" aria-label="Device">
             <button
               type="button"
-              className={`btn ${device === 'desktop' ? 'btn-lime' : 'btn-ghost'}`}
+              className={device === 'desktop' ? 'is-on' : ''}
+              aria-pressed={device === 'desktop'}
               onClick={() => setDevice('desktop')}
             >
               Desktop
             </button>
             <button
               type="button"
-              className={`btn ${device === 'phone' ? 'btn-lime' : 'btn-ghost'}`}
+              className={device === 'phone' ? 'is-on' : ''}
+              aria-pressed={device === 'phone'}
               onClick={() => setDevice('phone')}
             >
               Phone

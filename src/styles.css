@@ -5444,6 +5444,34 @@ summary:focus-visible,
   margin-bottom: 18px;
 }
 
+@media (max-width: 720px) {
+  .tpl-pages,
+  .tpl-tools .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .tpl-pages::-webkit-scrollbar,
+  .tpl-tools .chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tpl-pages .chip,
+  .tpl-tools .chip {
+    flex: 0 0 auto;
+  }
+
+  .tpl-search input {
+    width: 100%;
+  }
+
+  .tpl-tools {
+    gap: 8px;
+  }
+}
+
 .tpl-pages .chip {
   text-decoration: none;
 }
@@ -5461,11 +5489,6 @@ summary:focus-visible,
   gap: 10px;
   justify-content: space-between;
   margin: 18px 0 12px;
-}
-
-.seg {
-  display: flex;
-  gap: 6px;
 }
 
 .tpl-stage {
