@@ -10,3 +10,4 @@ scripts/.shoot.mjs
 scripts/.shoot-previews.mjs
 
 .wrangler
+tmp-tpl/
