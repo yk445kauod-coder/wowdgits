@@ -23,7 +23,7 @@ it is the identity layer.
 
 ## Mark
 
-Four tiles where one is filled: a kit is a grid of choices, not a pile of files.
+Lettermark `WD`. A typographic placeholder - this project has no bespoke construction yet, and the mark says so instead of borrowing another project's icon.
 
 ## Rules
 

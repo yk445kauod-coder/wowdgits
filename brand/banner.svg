@@ -11,12 +11,8 @@
     <path d="M320 0 V640 M640 0 V640 M960 0 V640"/>
   </g>
   <g transform="translate(88 128) scale(2.5)">
-    <g fill="none" stroke="#d946ef" stroke-width="10" stroke-linejoin="round">
-      <rect x="24" y="24" width="36" height="36" rx="8"/>
-      <rect x="68" y="24" width="36" height="36" rx="8"/>
-      <rect x="24" y="68" width="36" height="36" rx="8"/>
-    </g>
-    <rect x="68" y="68" width="36" height="36" rx="8" fill="#f0abfc"/>
+    <text x="64" y="80" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="52" font-weight="800" letter-spacing="-2" fill="#d946ef">WD</text>
+    <rect x="34" y="92" width="60" height="5" rx="2.5" fill="#d946ef" opacity="0.55"/>
   </g>
   <text x="432" y="300" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif" font-size="92" font-weight="700" letter-spacing="-2" fill="#f8fafc">wowdgits</text>
   <text x="436" y="356" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="26" fill="#d946ef">widgets you can copy or embed</text>
