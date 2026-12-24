@@ -1,5 +1,7 @@
 # wowdgits
 
+<p align="center"><img src="brand/banner.svg" alt="wowdgits - widgets you can copy or embed" width="100%"></p>
+
 A library of **206 live web widgets** and **225 design systems**, built so a person can copy a block
 and an agent can call it. Every widget is self-contained HTML, CSS and JS — no build step, no account.
 
