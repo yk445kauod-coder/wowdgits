@@ -35,6 +35,8 @@
       <h1>{harness.running ? 'Starting…' : 'No transcript.'}</h1>
       <p>{harness.running ? 'The sandbox is coming up; the first events land in a moment.' : 'This run recorded no events, or the sandbox was reaped before it could.'}</p>
     </div>
+  {:else if !harness.ready}
+    <div class="empty"><p class="mono boot">reading runs…</p></div>
   {:else}
     <div class="empty">
       <h1>Nothing running.</h1>
@@ -64,5 +66,6 @@
   .working, .finished { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink-faint); margin: 14px 0 0 4px; }
   .finished { letter-spacing: 0.06em; }
   .cached { margin: 0 0 14px; font-size: 10.5px; color: var(--beak); }
+  .boot { font-size: 11px; color: var(--ink-faint); }
   @media (max-width: 900px) { .column, .empty { padding: 0 16px; } }
 </style>

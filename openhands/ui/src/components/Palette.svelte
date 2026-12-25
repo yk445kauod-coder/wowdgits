@@ -1,5 +1,6 @@
 <script lang="ts">
   import { harness } from '../lib/harness.svelte';
+  import { settings } from '../lib/settings.svelte';
 
   let { open = $bindable(false), onNew, onFocus, onReload }: {
     open?: boolean;
@@ -17,7 +18,11 @@
     const list: Action[] = [
       { label: 'New run', hint: 'start a fresh conversation', run: onNew },
       { label: 'Focus composer', hint: 'jump to the instruction box', run: onFocus },
-      { label: 'Model settings', hint: harness.llm.model ?? 'unset', run: () => (harness.settingsOpen = true) },
+      { label: 'Model settings', hint: settings.llm.model ?? 'unset', run: () => void settings.show('model') },
+      { label: 'Secrets and tokens', hint: `${settings.secrets.length} secrets`, run: () => void settings.show('secrets') },
+      { label: 'Model profiles', hint: `${settings.profiles.length} saved`, run: () => void settings.show('profiles') },
+      { label: 'Skills', hint: `${settings.skills.length} registered`, run: () => void settings.show('skills') },
+      { label: 'Limits and budget', hint: 'budget, git identity', run: () => void settings.show('limits') },
       { label: 'Changes', hint: 'open the diff for this run', run: () => (harness.diffOpen = true) },
       { label: 'Refresh changes', hint: 'pull the current diff', run: () => void harness.loadDiff() },
       { label: 'Toggle facts', hint: 'show or hide the right panel', run: () => (harness.showFacts = !harness.showFacts) },

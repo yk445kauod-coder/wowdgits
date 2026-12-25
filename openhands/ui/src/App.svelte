@@ -9,12 +9,14 @@
   import Settings from './components/Settings.svelte';
   import Tape from './components/Tape.svelte';
   import { harness } from './lib/harness.svelte';
+  import { settings } from './lib/settings.svelte';
 
   let palette = $state(false);
   let focusToken = $state(0);
 
   onMount(() => {
     void harness.boot();
+    void settings.load();
     const deep = location.pathname.match(/^\/conversations\/([0-9a-f]{32})/);
     if (deep) void harness.open(deep[1]);
     return () => harness.halt();
@@ -31,6 +33,15 @@
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
       event.preventDefault();
       palette = !palette;
+      return;
+    }
+    if ((event.metaKey || event.ctrlKey) && event.key === ',') {
+      event.preventDefault();
+      void settings.show(settings.open ? undefined : 'model');
+      return;
+    }
+    if (event.key === 'Escape' && settings.open) {
+      settings.open = false;
       return;
     }
     const typing = (event.target as HTMLElement | null)?.tagName;

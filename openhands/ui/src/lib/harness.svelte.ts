@@ -1,5 +1,5 @@
 import * as api from './api';
-import type { LlmSettings, Repo } from './api';
+import type { Repo } from './api';
 import { span, toRow, toolCount } from './events';
 import type { Conversation, RawEvent, Row } from './types';
 
@@ -11,10 +11,24 @@ const LOG_LIMIT = 400;
 
 // transcripts live inside the sandbox: once it is reaped the server returns
 // nothing, so the last view of a run is kept here
+const KINDS = new Set(['prompt', 'say', 'tool', 'output', 'note', 'raw']);
+
+// a cached row written by an older build can miss fields the view reads,
+// and one bad row used to take the whole tape (and the composer) down with it
+const usable = (row: unknown): row is Row => {
+  if (!row || typeof row !== 'object') return false;
+  const record = row as Record<string, unknown>;
+  if (typeof record.type !== 'string' || !KINDS.has(record.type)) return false;
+  if (typeof record.id !== 'string' || !record.id) return false;
+  if ('text' in record && typeof record.text !== 'string') return false;
+  if ('name' in record && typeof record.name !== 'string') return false;
+  return true;
+};
+
 const readLog = (id: string): Row[] => {
   try {
-    const rows = JSON.parse(localStorage.getItem(LOG(id)) ?? '[]') as Row[];
-    return Array.isArray(rows) ? rows : [];
+    const rows = JSON.parse(localStorage.getItem(LOG(id)) ?? '[]') as unknown[];
+    return Array.isArray(rows) ? rows.filter(usable) : [];
   } catch {
     return [];
   }
@@ -52,26 +66,25 @@ class Harness {
   diff = $state('');
   showFacts = $state(true);
   names = $state<Record<string, string>>(readNames());
-  llm = $state<LlmSettings>({});
   cached = $state(false);
+  ready = $state(false);
   repos = $state<Repo[]>([]);
-  settingsOpen = $state(false);
   diffOpen = $state(false);
 
   #events = new Map<string, RawEvent>();
   #socketOff: (() => void) | null = null;
   #poll: ReturnType<typeof setInterval> | null = null;
 
-  get active(): Conversation | null {
-    return this.conversations.find((c) => c.id === this.activeId) ?? null;
-  }
+  // these three are plain state, not getters: templates that branched on a getter
+  // kept rendering the pre-open view after a refresh swapped the list underneath
+  active = $state<Conversation | null>(null);
+  status = $state('new');
+  running = $state(false);
 
-  get status(): string {
-    return (this.active?.execution_status ?? 'new').toLowerCase();
-  }
-
-  get running(): boolean {
-    return this.status === 'running' || this.status === 'waiting';
+  #sync() {
+    this.active = this.conversations.find((c) => c.id === this.activeId) ?? null;
+    this.status = (this.active?.execution_status ?? 'new').toLowerCase();
+    this.running = this.status === 'running' || this.status === 'waiting';
   }
 
   get facts() {
@@ -84,9 +97,16 @@ class Harness {
 
   async boot() {
     await this.refresh();
-    void api.loadLlm().then((llm) => (this.llm = llm)).catch(() => void 0);
     void api.loadRepos().then((repos) => (this.repos = repos)).catch(() => void 0);
-    if (!this.activeId && this.conversations[0]) this.open(this.conversations[0].id);
+    if (!this.activeId && this.conversations[0]) {
+      try {
+        this.open(this.conversations[0].id);
+      } catch (err) {
+        this.error = err instanceof Error ? err.message : String(err);
+      }
+    }
+    this.ready = true;
+    this.#sync();
     this.#poll = setInterval(() => void this.refresh(), 6000);
   }
 
@@ -100,12 +120,15 @@ class Harness {
       const list = (await api.listConversations()).sort(byNewest);
       this.conversations = list;
       this.apiOk = true;
-      if (this.activeId && !list.some((c) => c.id === this.activeId)) {
+      this.ready = true;
+      if (this.activeId && list.length > 0 && !list.some((c) => c.id === this.activeId)) {
         this.activeId = null;
         this.rows = [];
         this.#events.clear();
         this.#socketOff?.();
       }
+      // a brand new run can miss one list page; snap back to the newest instead of idling
+      if (!this.activeId && list[0] && this.ready) this.open(list[0].id);
       const live = list.find((c) => c.id === this.activeId);
       if (live?.execution_status && this.status !== live.execution_status.toLowerCase()) {
         const previous = this.status;
@@ -116,16 +139,19 @@ class Harness {
       this.apiOk = false;
       this.error = err instanceof Error ? err.message : String(err);
     }
+    this.#sync();
   }
 
   #patchActive(next: Conversation) {
     this.conversations = this.conversations.map((c) => (c.id === next.id ? { ...c, ...next } : c));
+    this.#sync();
   }
 
   open(id: string) {
     if (this.activeId === id) return;
     this.#socketOff?.();
     this.activeId = id;
+    this.#sync();
     this.#events.clear();
     this.rows = readLog(id);
     this.cached = this.rows.length > 0;
@@ -230,11 +256,6 @@ class Harness {
     if (this.activeId === id) this.activeId = null;
     await this.refresh();
     if (!this.activeId && this.conversations[0]) this.open(this.conversations[0].id);
-  }
-
-  async saveLlm(patch: LlmSettings) {
-    await api.saveLlm(patch);
-    this.llm = { ...this.llm, ...patch };
   }
 
   async loadDiff() {

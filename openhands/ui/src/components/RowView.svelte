@@ -6,24 +6,25 @@
   let open = $state(false);
   let full = $state(false);
 
-  const label = $derived(row.type === 'tool' && row.name.toLowerCase() === 'finish' ? 'done' : '');
+  const tool = $derived(row.type === 'tool' ? String(row.name ?? 'tool') : '');
+  const label = $derived(tool.toLowerCase() === 'finish' ? 'done' : tool);
 </script>
 
 {#if row.type === 'prompt'}
   <article class="prompt">
     <div class="who eyebrow">you {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
-    <p>{row.text}</p>
+    <p dir="auto">{row.text}</p>
   </article>
 {:else if row.type === 'say'}
   <article class="say">
     <div class="who eyebrow">agent {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
-    <div class="body">{row.text}</div>
+    <div class="body" dir="auto">{row.text}</div>
   </article>
 {:else if row.type === 'tool'}
   <article class="tool">
     <button class="head" onclick={() => (open = !open)} aria-expanded={open}>
       <span class="chev" class:open>{open ? '▾' : '▸'}</span>
-      <span class="name mono">{label || row.name.toLowerCase()}</span>
+      <span class="name mono">{label}</span>
       <span class="detail mono">{oneLine(row.detail || '—', 96)}</span>
       <span class="at mono faint">{clock(row.at)}</span>
     </button>
@@ -33,8 +34,8 @@
   </article>
 {:else if row.type === 'output'}
   <article class="output" class:bad={row.ok === false}>
-    <pre class="mono clipped" class:open={full}>{row.text}</pre>
-    {#if row.text.length > 420}
+    <pre class="mono clipped" class:open={full} dir="auto">{row.text}</pre>
+    {#if (row.text ?? '').length > 420}
       <button class="more mono" onclick={() => (full = !full)}>{full ? 'collapse' : 'show all'}</button>
     {/if}
   </article>

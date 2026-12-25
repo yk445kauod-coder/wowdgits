@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ago } from '../lib/format';
   import { harness } from '../lib/harness.svelte';
+  import { settings } from '../lib/settings.svelte';
 
   const diffStat = $derived.by(() => {
     const lines = harness.diff.split('\n');
@@ -34,8 +35,8 @@
 
   <section>
     <span class="eyebrow">model</span>
-    <p class="value mono">{(harness.active?.llm_model ?? harness.llm.model ?? 'unset').replace('text-completion-openai/', '')}</p>
-    <button class="link mono" onclick={() => (harness.settingsOpen = true)}>change</button>
+    <p class="value mono">{settings.llm.model ? settings.llm.model.replace('text-completion-openai/', '') : (harness.active?.llm_model ?? 'unset').replace('text-completion-openai/', '')}</p>
+    <button class="link mono" onclick={() => settings.show('model')}>change</button>
   </section>
 
   <section>

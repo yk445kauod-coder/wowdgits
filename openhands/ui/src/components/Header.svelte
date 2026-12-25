@@ -1,5 +1,6 @@
 <script lang="ts">
   import { harness } from '../lib/harness.svelte';
+  import { settings } from '../lib/settings.svelte';
   import Logo from './Logo.svelte';
 
   let { onPalette }: { onPalette: () => void } = $props();
@@ -10,7 +11,7 @@
   const label = $derived(
     !harness.apiOk ? 'offline' : harness.running ? 'running' : harness.link === 'closed' ? 'idle' : harness.status
   );
-  const model = $derived((harness.active?.llm_model ?? harness.llm.model ?? '').replace('text-completion-openai/', ''));
+  const model = $derived((harness.active?.llm_model ?? settings.llm.model ?? '').replace('text-completion-openai/', ''));
 </script>
 
 <header class="top hair">
@@ -28,7 +29,7 @@
       <span class="mono">{label}</span>
     </span>
     {#if model}
-      <button class="pill mono" title="model — click to change" onclick={() => (harness.settingsOpen = true)}>{model}</button>
+      <button class="pill mono" title="model — click to change" onclick={() => settings.show('model')}>{model}</button>
     {/if}
     {#if harness.active?.selected_repository}
       <span class="pill mono" title="repository">{harness.active.selected_repository.split('/').slice(-1)[0]}</span>

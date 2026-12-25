@@ -1,6 +1,7 @@
 <script lang="ts">
   import { ago, oneLine } from '../lib/format';
   import { harness } from '../lib/harness.svelte';
+  import { settings } from '../lib/settings.svelte';
 
   let { onNew }: { onNew: () => void } = $props();
 
@@ -35,7 +36,7 @@
   </nav>
 
   <div class="foot">
-    <button class="link mono" onclick={() => (harness.settingsOpen = true)}>model</button>
+    <button class="link mono" onclick={() => settings.show('model')}>settings</button>
     <a class="link mono" href="/legacy" target="_blank" rel="noreferrer">legacy ↗</a>
   </div>
 </aside>

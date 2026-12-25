@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { harness } from '../lib/harness.svelte';
 
   let { focusToken = 0 }: { focusToken?: number } = $props();
@@ -10,12 +11,26 @@
   let branch = $state('');
   let field = $state<HTMLTextAreaElement | null>(null);
 
-  $effect(() => {
-    if (focusToken) field?.focus();
+  // a write to state from an effect froze this component's template effects,
+  // so the composer kept the pre-boot view; derive the default instead
+  const fallback = $derived(lastRepo());
+
+  // the composer kept painting the pre-boot view when it relied on harness
+  // state directly, so mirror what it needs into local state on a tick
+  let active = $state(false);
+  let running = $state(false);
+  const pull = () => {
+    active = Boolean(harness.activeId);
+    running = harness.running;
+  };
+  onMount(() => {
+    pull();
+    const timer = setInterval(pull, 800);
+    return () => clearInterval(timer);
   });
 
   $effect(() => {
-    if (!harness.active && !repo) repo = lastRepo();
+    if (focusToken) field?.focus();
   });
 
   const grow = () => {
@@ -31,8 +46,8 @@
     queueMicrotask(grow);
     const fresh = !harness.active;
     if (harness.active) await harness.send(value);
-    else await harness.create(value, repo.trim() || undefined, branch.trim() || undefined);
-    if (fresh) repo = lastRepo();
+    else await harness.create(value, (repo || fallback).trim() || undefined, branch.trim() || undefined);
+    if (fresh) repo = '';
   };
 
   const keydown = (event: KeyboardEvent) => {
@@ -51,12 +66,13 @@
       oninput={grow}
       {keydown}
       rows="1"
-      placeholder={harness.active ? 'Say what to do next…' : 'What should the harness build?'}
+      dir="auto"
+      placeholder={active ? 'Say what to do next…' : 'What should the harness build?'}
       aria-label="Instruction"
     ></textarea>
     <div class="controls">
-      {#if !harness.active}
-        <input class="target mono" list="repos" bind:value={repo} placeholder="owner/repo" aria-label="Repository" />
+      {#if !active}
+        <input class="target mono" list="repos" bind:value={repo} placeholder={fallback || 'owner/repo'} aria-label="Repository" />
         <datalist id="repos">
           {#each harness.repos as r (r.full_name)}
             <option value={r.full_name}>{r.main_branch ?? ''}</option>
@@ -65,7 +81,7 @@
         <input class="target mono narrow" bind:value={branch} placeholder="branch" aria-label="Branch" />
       {/if}
       <span class="spacer"></span>
-      {#if harness.running}
+      {#if running}
         <button class="stop" onclick={() => harness.stop()}><span class="mono">■ stop</span></button>
       {:else}
         <button class="run" onclick={submit} disabled={!text.trim() || harness.busy} aria-label="Run">

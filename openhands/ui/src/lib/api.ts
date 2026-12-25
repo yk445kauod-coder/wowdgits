@@ -163,3 +163,120 @@ export const watchEvents = (
     socket?.close();
   };
 };
+
+export type SettingsScalars = {
+  language?: string | null;
+  max_budget_per_task?: number | null;
+  git_user_name?: string | null;
+  git_user_email?: string | null;
+  disabled_skills?: string[] | null;
+  provider_tokens_set?: Record<string, string | null> | null;
+  agent_settings?: { llm?: LlmSettings } | null;
+  v1_enabled?: boolean | null;
+};
+
+export const loadSettings = async (): Promise<SettingsScalars> =>
+  json<SettingsScalars>(await fetch('/api/v1/settings', { headers: { Accept: 'application/json' } }));
+
+export const saveScalars = async (patch: Record<string, unknown>): Promise<void> => {
+  await json(
+    await fetch('/api/v1/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch)
+    })
+  );
+};
+
+export type Secret = { name: string; description?: string | null };
+
+export const listSecrets = async (): Promise<Secret[]> => {
+  const body = await json<{ items?: Secret[] }>(
+    await fetch('/api/v1/secrets/search?limit=100', { headers: { Accept: 'application/json' } })
+  );
+  return body.items ?? [];
+};
+
+export const addSecret = async (name: string, value: string, description: string): Promise<void> => {
+  await json(
+    await fetch('/api/v1/secrets', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, value, description: description || null })
+    })
+  );
+};
+
+// the API addresses a secret by its name, not by a generated id
+export const renameSecret = async (id: string, name: string, description: string): Promise<void> => {
+  await json(
+    await fetch(`/api/v1/secrets/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, description: description || null })
+    })
+  );
+};
+
+export const deleteSecret = async (name: string): Promise<void> => {
+  const response = await fetch(`/api/v1/secrets/${encodeURIComponent(name)}`, { method: 'DELETE' });
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+};
+
+export const setProviderToken = async (provider: string, token: string): Promise<void> => {
+  await json(
+    await fetch('/api/v1/secrets/git-providers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ provider_tokens: { [provider]: token } })
+    })
+  );
+};
+
+export const clearProviderTokens = async (): Promise<void> => {
+  const response = await fetch('/api/v1/secrets/git-providers', { method: 'DELETE' });
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+};
+
+export type Profile = { name: string; model?: string | null; base_url?: string | null; api_key_set?: boolean };
+
+export const listProfiles = async (): Promise<{ profiles: Profile[]; active: string | null }> => {
+  const body = await json<{ profiles?: Profile[]; active_profile?: string | null }>(
+    await fetch('/api/v1/settings/profiles', { headers: { Accept: 'application/json' } })
+  );
+  return { profiles: body.profiles ?? [], active: body.active_profile ?? null };
+};
+
+export const saveProfile = async (name: string, llm: LlmSettings): Promise<void> => {
+  await json(
+    await fetch(`/api/v1/settings/profiles/${encodeURIComponent(name)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        llm: { model: llm.model ?? '', base_url: llm.base_url ?? null, native_tool_calling: llm.native_tool_calling ?? false },
+        include_secrets: false,
+        preserve_existing_api_key: true
+      })
+    })
+  );
+};
+
+export const activateProfile = async (name: string): Promise<void> => {
+  await json(
+    await fetch(`/api/v1/settings/profiles/${encodeURIComponent(name)}/activate`, { method: 'POST' })
+  );
+};
+
+export const deleteProfile = async (name: string): Promise<void> => {
+  const response = await fetch(`/api/v1/settings/profiles/${encodeURIComponent(name)}`, { method: 'DELETE' });
+  if (!response.ok) throw new Error(`${response.status} ${response.statusText}`);
+};
+
+export type Skill = { name: string; description?: string | null; source?: string | null };
+
+export const listSkills = async (): Promise<Skill[]> => {
+  const body = await json<{ items?: Skill[] }>(
+    await fetch('/api/v1/skills/search?limit=100', { headers: { Accept: 'application/json' } })
+  );
+  return body.items ?? [];
+};
