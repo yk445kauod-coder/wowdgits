@@ -2,7 +2,8 @@ node_modules
 dist
 .DS_Store
 *.log
-.openhands
+.openhands/*
+!.openhands/setup.sh
 wowdges-dist.zip
 .dev.vars
 
@@ -15,6 +16,7 @@ tmp-tpl/
 # self-hosted OpenHands (see openhands/README.md)
 openhands/vendor/
 openhands/.venv/
+openhands/.python/
 openhands/data/
 openhands/frontend/
 openhands/logs/

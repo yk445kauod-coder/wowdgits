@@ -68,6 +68,7 @@ picks up; without it the proxy answers 401.
 ## Running it
 
 ```
+./boot.sh                # the one to remember: repair + start + wait for health
 ./supervise.sh start     # detached, restarts anything that dies
 ./supervise.sh status    # supervisor + both ports + how many sandboxes run
 ./supervise.sh logs      # tail -f logs/stack.log
@@ -85,6 +86,29 @@ its own, so a crash costs the process that died and nothing else:
 A restart of the app server ends any conversation that was running: the sandboxes
 are its child processes and their in-memory registry goes with it, so the old
 conversations show up as `MISSING` and need to be recreated.
+
+## Surviving the sandbox
+
+The sandbox is not a server: it has no init system (pid 1 is the agent server
+itself), `$HOME` is wiped between runs, and everything stops when the sandbox is
+stopped. What actually keeps this instance alive:
+
+| layer | mechanism | what it survives |
+| --- | --- | --- |
+| 1 | `supervise.sh` + health watchdog + keep-warm pings | a process dying, or the stack wedging |
+| 2 | `boot.sh` (repairs the venv, then starts the stack in ~6 s) | a sandbox restart |
+| 3 | `AGENTS.md`, `.openhands/setup.sh`, `~/.bashrc` + `/etc/profile.d` hooks | a *new session* after a restart, without anyone remembering |
+
+Layer 3 is the honest limit: nothing in this sandbox runs at boot, so the stack
+comes back the next time a session, a shell or the repo setup hook runs. If you
+want it up with nobody touching it, run it outside — `Dockerfile` and
+`docker-compose.yml` here do that, `docker compose up -d` with an LLM key:
+
+```
+cd openhands
+git clone --depth 1 --branch 1.11.0 https://github.com/OpenHands/OpenHands vendor/OpenHands
+OH_LLM_API_KEY=... docker compose up -d
+```
 
 ## Why there is a proxy in front
 

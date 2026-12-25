@@ -1,0 +1,19 @@
+services:
+  openhands:
+    build: .
+    restart: always
+    ports:
+      - "12000:12000"
+    volumes:
+      - openhands-data:/app/data
+    environment:
+      # Everything an agent needs to think with. Point these at your own provider;
+      # the sandbox this repo was developed in used an internal LLM proxy instead.
+      OH_LLM_MODEL: ${OH_LLM_MODEL:-openai/gpt-4.1-mini}
+      OH_LLM_API_KEY: ${OH_LLM_API_KEY:?set OH_LLM_API_KEY, e.g. in a .env file}
+      OH_LLM_BASE_URL: ${OH_LLM_BASE_URL:-}
+      OH_PUBLIC_URL: ${OH_PUBLIC_URL:-http://localhost:12000}
+      OH_KEEPWARM_SECONDS: "0"
+
+volumes:
+  openhands-data:

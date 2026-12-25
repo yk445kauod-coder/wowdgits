@@ -47,6 +47,8 @@ export OH_PERSISTENCE_DIR="${OH_DATA_DIR:-$ROOT/data}"
 export OH_LOG_LEVEL="${OH_LOG_LEVEL:-INFO}"
 export OH_TELEMETRY_CONSENT=false
 
+. "$ROOT/lib.sh"
+ensure_venv "$ROOT" || { echo "the venv is broken and could not be repaired" >&2; exit 1; }
 "$VENV/bin/python" "$ROOT/patch_venv.py"
 
 if curl -sf -m 1 "http://127.0.0.1:$PORT/" >/dev/null 2>&1; then
@@ -84,7 +86,7 @@ start_proxy() {
 
 APP_PID=
 PROXY_PID=
-trap 'kill $APP_PID $PROXY_PID 2>/dev/null' EXIT INT TERM
+trap 'kill $APP_PID $PROXY_PID 2>/dev/null; exit 0' EXIT INT TERM
 
 start_app_server || exit 1
 start_proxy

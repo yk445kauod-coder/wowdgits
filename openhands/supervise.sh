@@ -13,13 +13,51 @@ PIDFILE="$LOG_DIR/supervise.pid"
 LOGFILE="$LOG_DIR/stack.log"
 mkdir -p "$LOG_DIR"
 
+health() { curl -sf -m 3 -o /dev/null "http://127.0.0.1:${OH_PORT:-12000}/"; }
+
+# The sandbox is stopped when it looks idle, and a stopped sandbox takes the
+# whole stack with it. This is best effort: it only helps if the platform counts
+# traffic through its own gateway as activity.
+keep_warm() {
+  local interval="${OH_KEEPWARM_SECONDS:-300}" urls="${OH_PUBLIC_URL:-}"
+  [ "$interval" -gt 0 ] || return 1
+  if [ -n "${RUNTIME_URL:-}" ]; then
+    urls="$urls $RUNTIME_URL ${RUNTIME_URL/\/\/\//://work-1-}"
+  fi
+  [ -n "${urls// /}" ] || return 1
+  while true; do
+    sleep "$interval"
+    for u in $urls; do curl -sf -m 10 -o /dev/null "$u/" || true; done
+  done
+}
+
 loop() {
   trap 'kill "$CHILD" 2>/dev/null; exit 0' INT TERM
   CHILD=
+  keep_warm &
+  WARM=$!
+  trap 'kill "$CHILD" "$WARM" 2>/dev/null; exit 0' INT TERM
   while true; do
     echo "[$(date -Is)] starting stack"
     "$ROOT/start.sh" &
     CHILD=$!
+    misses=0
+    while kill -0 "$CHILD" 2>/dev/null; do
+      sleep 10
+      if health; then
+        misses=0
+      else
+        misses=$((misses + 1))
+        echo "[$(date -Is)] health check failed ($misses)"
+        # start.sh already restarts the halves it can see die; this catches the
+        # case where they are alive but wedged, and the port is not answering.
+        if [ "$misses" -ge 3 ]; then
+          echo "[$(date -Is)] wedged, killing the stack for a clean restart"
+          kill "$CHILD" 2>/dev/null
+          break
+        fi
+      fi
+    done
     wait "$CHILD"
     echo "[$(date -Is)] stack exited rc=$?, restarting in 2s"
     sleep 2
@@ -34,7 +72,7 @@ case "${1:-start}" in
       echo "supervisor already running (pid $(cat "$PIDFILE"))"
       exit 0
     fi
-    setsid nohup bash "$0" __loop >>"$LOGFILE" 2>&1 &
+    setsid nohup bash "$0" __loop </dev/null >>"$LOGFILE" 2>&1 &
     echo $! >"$PIDFILE"
     echo "supervisor pid $(cat "$PIDFILE"), log $LOGFILE"
     ;;
@@ -45,11 +83,19 @@ case "${1:-start}" in
       running && kill -KILL "$(cat "$PIDFILE")" 2>/dev/null
     fi
     rm -f "$PIDFILE"
-    # The supervisor stops start.sh, which stops the app server and the proxy;
-    # the conversation sandboxes are its grandchildren and outlive it.
-    for pid in $(pgrep -f "$ROOT/.venv/bin/python -m openhands.agent_server"); do
-      kill "$pid" 2>/dev/null
+    # The supervisor stops start.sh, which stops the app server and the proxy.
+    # Anything still holding the ports is a leftover from an older start, so
+    # sweep by the paths this checkout owns before declaring success.
+    for pattern in "$ROOT/start.sh" "$ROOT/proxy.py" "$ROOT/.venv/bin/python -m uvicorn" \
+                   "$ROOT/.venv/bin/python -m openhands.agent_server"; do
+      for pid in $(pgrep -f "$pattern"); do kill "$pid" 2>/dev/null; done
     done
+    sleep 2
+    for pattern in "$ROOT/start.sh" "$ROOT/proxy.py" "$ROOT/.venv/bin/python -m uvicorn" \
+                   "$ROOT/.venv/bin/python -m openhands.agent_server"; do
+      for pid in $(pgrep -f "$pattern"); do kill -9 "$pid" 2>/dev/null; done
+    done
+    curl -sf -m 2 -o /dev/null "http://127.0.0.1:${OH_PORT:-12000}/" && echo "warning: something still answers on ${OH_PORT:-12000}"
     echo stopped
     ;;
   status)
