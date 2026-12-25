@@ -1,0 +1,9 @@
+.venv/
+vendor/
+runs/
+work/
+__pycache__/
+*.pyc
+*.log
+host.pid
+config.local.env
