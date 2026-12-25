@@ -15,6 +15,11 @@ on:
   schedule:
     - cron: "*/15 * * * *"
   workflow_dispatch:
+    inputs:
+      url:
+        description: Ping this instead (leaves the configured target alone)
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -30,7 +35,7 @@ jobs:
     timeout-minutes: 5
     env:
       GH_TOKEN: ${{ github.token }}
-      TARGET: ${{ vars.OPENHANDS_URL || 'https://work-1-rhgbjllryhisvrsc.prod-runtime.all-hands.dev' }}
+      TARGET: ${{ inputs.url || vars.OPENHANDS_URL || 'https://work-1-rhgbjllryhisvrsc.prod-runtime.all-hands.dev' }}
       TITLE: Self-hosted OpenHands is not answering
     steps:
       - name: Ping
