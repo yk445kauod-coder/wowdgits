@@ -18,10 +18,11 @@ engine runs it.
 └────────────┘  events?after=N     └──────────────┘  events.jsonl  └────────────────┘
 ```
 
-The host listens on both exposed workspace ports, so either WORKER host works:
+The host listens on port 12001:
 
-- **https://work-1-rhgbjllryhisvrsc.prod-runtime.all-hands.dev** (port 12000, `WORKER_1`)
 - **https://work-2-rhgbjllryhisvrsc.prod-runtime.all-hands.dev** (port 12001, `WORKER_2`)
+
+Port 12000 (`work-1`) is the self-hosted OpenHands web UI, see `../openhands/README.md`.
 
 ## Layout
 
@@ -56,9 +57,9 @@ rm -rf vendor/mini-swe-agent/.git
 ## Run
 
 ```bash
-python host.py                       # 0.0.0.0:12000 and 0.0.0.0:12001
-MINI_PORT=12000 python host.py        # single port
-MINI_PORTS=12000,12001 ./start.sh     # detached, logs to host.log
+python host.py                       # 0.0.0.0:12001
+MINI_PORT=13000 python host.py        # single port, elsewhere
+MINI_PORTS=12001,13000 ./start.sh     # detached, logs to host.log
 ```
 
 Open `http://<work-1-host>/`. The runs are stored under `runs/` and survive restarts.

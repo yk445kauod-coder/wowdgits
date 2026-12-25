@@ -11,3 +11,9 @@ scripts/.shoot-previews.mjs
 
 .wrangler
 tmp-tpl/
+
+# self-hosted OpenHands (see openhands/README.md)
+openhands/vendor/
+openhands/.venv/
+openhands/data/
+openhands/frontend/

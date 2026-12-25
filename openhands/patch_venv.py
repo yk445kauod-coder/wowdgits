@@ -1,0 +1,74 @@
+"""Local fixes for bugs in the pinned openhands-ai / openhands-sdk releases.
+
+Two independent patches, both idempotent so this can run on every start:
+
+1. ProcessSandboxService reports a sandbox as RUNNING only when psutil says
+   STATUS_RUNNING. An idle agent server is 'sleeping' on Linux, so a healthy
+   sandbox stays in STARTING forever and conversations hang in
+   WAITING_FOR_SANDBOX.
+
+2. sdk/utils/cipher.py derives the Fernet key with standard base64. cryptography
+   >= 46 rejects keys outside the url-safe alphabet, so any SHA-256 digest that
+   encodes with '+' or '/' raises "Fernet key must be 32 url-safe base64-encoded
+   bytes" and every conversation dies while serialising its initial state.
+
+3. The app server always loads the public skill catalogue into the sandbox; the
+   77 skills alone push the system prompt past the LLM proxy's instruction
+   budget, so conversations fail with "System instructions are too long".
+"""
+
+import sys
+from pathlib import Path
+
+PACKAGES = Path('lib/python3.12/site-packages')
+
+PATCHES = [
+    (
+        PACKAGES / 'openhands/app_server/sandbox/process_sandbox_service.py',
+        """                if status == psutil.STATUS_RUNNING:
+                    return SandboxStatus.RUNNING""",
+        """                # An idle server is 'sleeping' on Linux, which is still healthy
+                if status in (psutil.STATUS_RUNNING, psutil.STATUS_SLEEPING):
+                    return SandboxStatus.RUNNING""",
+        'process sandbox accepts sleeping servers',
+    ),
+    (
+        PACKAGES / 'openhands/sdk/utils/cipher.py',
+        'from base64 import b64encode\n',
+        'from base64 import urlsafe_b64encode as b64encode\n',
+        'fernet key uses the url-safe alphabet',
+    ),
+    (
+        PACKAGES / 'openhands/app_server/app_conversation/app_conversation_service_base.py',
+        """                sandbox_config=sandbox_config,
+                load_public=True,""",
+        """                sandbox_config=sandbox_config,
+                # The public skill catalog (77 skills) alone adds ~20k chars to
+                # the system prompt, which exceeds the LLM proxy's instruction
+                # budget; a deployment can opt back in when the model allows it.
+                load_public=False,""",
+        'public skill catalog stays off by default',
+    ),
+]
+
+
+def main() -> int:
+    root = Path(sys.prefix)
+    status = 0
+    for relative, before, after, label in PATCHES:
+        path = root / relative
+        source = path.read_text()
+        if after in source:
+            print(f'ok: {label}')
+            continue
+        if before not in source:
+            print(f'miss: {label} ({path})', file=sys.stderr)
+            status = 1
+            continue
+        path.write_text(source.replace(before, after, 1))
+        print(f'applied: {label}')
+    return status
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

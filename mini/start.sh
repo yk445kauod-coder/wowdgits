@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Start the mini-swe-agent host detached and wait for /api/health.
-# By default it serves both exposed workspace ports (12000 and 12001).
+# Serves port 12001; port 12000 is the self-hosted OpenHands UI (../openhands).
 set -u
 cd "$(dirname "$0")"
 CHECK_PORT="${MINI_PORT:-}"
 if [ -z "$CHECK_PORT" ] && [ -n "${MINI_PORTS:-}" ]; then CHECK_PORT="${MINI_PORTS%%,*}"; fi
-CHECK_PORT="${CHECK_PORT:-12000}"
+CHECK_PORT="${CHECK_PORT:-12001}"
 if [ -f host.pid ] && kill -0 "$(cat host.pid)" 2>/dev/null; then
   echo "already running (pid $(cat host.pid))"
   exit 0

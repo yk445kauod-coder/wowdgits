@@ -33,13 +33,12 @@ VENDOR = BASE_DIR / "vendor" / "mini-swe-agent"
 
 HOST = os.getenv("MINI_HOST", "0.0.0.0")
 PORT = int(os.getenv("MINI_PORT", "12001"))
-# Serve every exposed workspace port so both WORKER hosts reach the same runs.
+# Port 12000 belongs to the self-hosted OpenHands UI (../openhands); MINI_PORTS
+# can still add more listeners when this host needs them.
 if os.getenv("MINI_PORTS"):
     PORTS = sorted({int(p) for p in os.environ["MINI_PORTS"].split(",") if p.strip()})
-elif os.getenv("MINI_PORT"):
-    PORTS = [PORT]
 else:
-    PORTS = [12000, 12001]
+    PORTS = [PORT]
 MAX_RUNNING = int(os.getenv("MINI_MAX_RUNNING", "3"))
 DEFAULT_TIMEOUT = int(os.getenv("MINI_DEFAULT_TIMEOUT", "900"))
 MAX_TIMEOUT = int(os.getenv("MINI_MAX_TIMEOUT", "3600"))

@@ -1,0 +1,106 @@
+# OpenHands, self-hosted
+
+The upstream OpenHands web UI and app server (the real thing, not a reimplementation),
+running next to the mini/oppi playground:
+
+| port | what |
+| --- | --- |
+| 12000 | OpenHands UI + API (`work-1` host) |
+| 12001 | mini-swe-agent / oppi host (`work-2` host), see `../mini` |
+| 60000 | the environment's LLM proxy the agents call |
+| 8001+ | per-conversation agent servers, spawned by the app server |
+
+`start.sh` brings up the app server; nothing else is needed.
+
+## Layout
+
+```
+openhands/
+  start.sh            launcher (env sanitising, frontend staging, uvicorn)
+  patch_venv.py       local fixes for two upstream bugs (idempotent)
+  data/               persistence: openhands.db, settings.json, .keys  (gitignored)
+  frontend/build/     SPA copied out of the vendored checkout on start (gitignored)
+  vendor/OpenHands/   upstream source at tag 1.11.0 (gitignored)
+  .venv/              Python env: openhands-ai 1.11.0 (gitignored)
+```
+
+## Install from scratch
+
+```bash
+cd openhands
+python3 -m venv .venv
+.venv/bin/pip install 'openhands-ai==1.11.0' 'agent-client-protocol>=0.10,<0.11'
+git clone --depth 1 --branch 1.11.0 https://github.com/OpenHands/OpenHands vendor/OpenHands
+(cd vendor/OpenHands/frontend && npm ci && npm run build)
+```
+
+`agent-client-protocol` is pinned below 1.1: the SDK wants `acp.helpers`, which 1.1.0
+removed.
+
+## Run
+
+```bash
+cd openhands && ./start.sh          # foreground uvicorn on 12000
+curl -s localhost:12000/api/v1/web-client/config | head -c 80
+```
+
+Then set the model once (the app server starts with no LLM configured):
+
+```bash
+curl -X POST localhost:12000/api/v1/settings -H 'content-type: application/json' -d '{
+  "agent_settings_diff": {"llm": {
+    "model": "openai/openhands_Default",
+    "base_url": "http://127.0.0.1:60000/v1",
+    "api_key": "<session key handed out by the environment>",
+    "usage_id": "agent"
+  }}
+}'
+curl -X POST localhost:12000/api/v1/settings/profiles/default
+curl -X POST localhost:12000/api/v1/settings/profiles/default/activate
+```
+
+The API key is the sandbox session key in `$LLM_API_KEY` / the value mini's host
+picks up; without it the proxy answers 401.
+
+## Two things start.sh has to work around
+
+The container is itself an OpenHands runtime, so it exports `OH_*` variables that
+point at `/var/openhands` and its own internal server. Inheriting them makes this
+server write into the runtime's database, so `start.sh` unsets them and points
+`OH_PERSISTENCE_DIR` at `data/`.
+
+The app mounts the SPA from `./frontend/build` relative to the working directory, and
+the working directory must not contain an `openhands/` source tree — otherwise
+`python -m uvicorn` imports the *vendored sources* and silently ignores the installed,
+patched package. So the build is copied to `openhands/frontend/build` and the server
+runs from `openhands/`.
+
+## patch_venv.py
+
+Three upstream bugs keep a fresh install from completing a single conversation:
+
+1. `ProcessSandboxService` treats a sandbox as RUNNING only under `psutil.STATUS_RUNNING`.
+   An idle agent server is `sleeping` on Linux, so every sandbox sat in `STARTING` and
+   conversations hung in `WAITING_FOR_SANDBOX`.
+2. `sdk/utils/cipher.py` builds the Fernet key with standard base64. cryptography >= 46
+   rejects keys outside the url-safe alphabet, so any SHA-256 digest containing `+` or
+   `/` made conversation creation die with "Fernet key must be 32 url-safe
+   base64-encoded bytes".
+3. The app server always loads the public skill catalogue (77 skills) into the sandbox.
+   That alone pushes the system prompt to ~35k characters, past the LLM proxy's
+   instruction budget, and every run failed with "System instructions are too long".
+   The patch leaves public skills off; drop it if you point this at a model with a
+   larger prompt budget.
+
+`start.sh` runs the patch script on every boot, so the fixes survive a
+`pip install --force-reinstall`.
+
+## Verified
+
+- `POST /api/v1/app-conversations` → start task goes WORKING → READY in ~10 s.
+- A conversation that asks for `python3 -c "print(6*7)"` in bash really runs it: the
+  sandbox workspace under `/tmp/openhands-sandboxes/<id>/workspace` holds the bash
+  events and the written file appears on disk.
+- `POST /api/v1/app-conversations/stream-start` (what the UI uses) streams task states.
+- `/api/v1/web-client/config` reports `app_mode: oss` and `auth_url: null`, so the UI
+  opens without a login.
