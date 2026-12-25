@@ -42,7 +42,9 @@
     {#if harness.active?.selected_repository}
       <span class="pill mono wide" title="repository">{harness.active.selected_repository.split('/').slice(-1)[0]}</span>
     {/if}
-    <button class="pill key wide" onclick={onPalette} aria-label="Commands"><span class="mono">⌘K</span></button>
+    <button class="pill key" onclick={onPalette} aria-label="Commands" title="Commands">
+      <span class="mono wide">⌘K</span><span class="mono only-narrow">⌕</span>
+    </button>
     <button class="pill key panel" onclick={onPanel} aria-label="Run panel" aria-expanded={harness.sheet}>
       <span class="mono">⋯</span>
     </button>
@@ -60,7 +62,7 @@
   .tag { font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-faint); margin-top: 3px; }
   .meta { display: flex; align-items: center; gap: 8px; }
   .key:hover { border-color: var(--accent); color: var(--accent); }
-  .burger, .panel { display: none; }
+  .burger, .panel, .only-narrow { display: none; }
 
   @media (max-width: 900px) {
     .top { height: 56px; padding: 0 12px; }
@@ -74,6 +76,7 @@
     .burger span { display: block; width: 16px; height: 1.5px; background: var(--ink-soft); border-radius: 2px; }
     .burger:hover span { background: var(--cream); }
     .pill.key { min-width: 40px; height: 34px; justify-content: center; }
+    .only-narrow { display: inline; }
     .panel { display: inline-flex; }
   }
 </style>

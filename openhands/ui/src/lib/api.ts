@@ -80,6 +80,15 @@ export const interrupt = async (conversation: Conversation): Promise<void> => {
   await fetch(`/api/conversations/${conversation.id}/interrupt`, { method: 'POST' });
 };
 
+export const renameConversation = async (conversation: Conversation, title: string): Promise<void> => {
+  const res = await fetch(`/api/v1/app-conversations/${conversation.id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ title })
+  });
+  if (!res.ok) throw new Error(`rename failed (${res.status})`);
+};
+
 export const removeConversation = async (conversation: Conversation): Promise<void> => {
   await fetch(`/api/v1/app-conversations/${conversation.id}`, { method: 'DELETE' });
 };

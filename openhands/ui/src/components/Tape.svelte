@@ -4,7 +4,10 @@
   import Thinking from './Thinking.svelte';
 
   let box = $state<HTMLDivElement | null>(null);
-  let pinned = $state(true);
+  // not reactive on purpose: this only guards auto-scroll, and a reactive read
+  // would rebuild the observer on every scroll
+  let pinned = true;
+  let seen = '';
 
   const onScroll = () => {
     if (!box) return;
@@ -13,10 +16,25 @@
 
   $effect(() => {
     void harness.rows.length;
-    if (!pinned || !box) return;
-    requestAnimationFrame(() => {
-      if (box && pinned) box.scrollTop = box.scrollHeight;
-    });
+    const id = harness.activeId ?? '';
+    if (id !== seen) {
+      seen = id;
+      pinned = true;
+    }
+    if (!box) return;
+    const pin = () => {
+      if (pinned && box) box.scrollTop = box.scrollHeight;
+    };
+    pin();
+    const frame = requestAnimationFrame(pin);
+    // the composer changes height once the safe-area inset is known, so the
+    // box can grow after the first paint; stay at the bottom while pinned
+    const observer = new ResizeObserver(pin);
+    observer.observe(box);
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+    };
   });
 </script>
 

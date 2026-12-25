@@ -43,3 +43,17 @@ export const clock = (iso?: string | null): string => {
   if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
 };
+
+// deepseek-flash and friends sometimes emit the tool call itself as text. the
+// marker is written with fullwidth pipes (U+FF5C), which is why it renders as
+// "DSML" noise: normalise it, then drop the block
+export const tidy = (value: string): { text: string; stripped: boolean } => {
+  const normalized = value.replace(/\uFF5C/g, '|');
+  const text = normalized
+    .replace(/<\|DSML\|[^>]*>[\s\S]*?(?=<\|DSML\||$)/gi, '')
+    .replace(/<\/?DSML\|[^>]*>/gi, '')
+    .replace(/<parameter=[^>]*>[\s\S]*?(<\/parameter>|$)/gi, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+  return { text, stripped: text !== normalized.trim() };
+};

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { clock, oneLine } from '../lib/format';
+  import { clock, oneLine, tidy } from '../lib/format';
   import { markdown } from '../lib/markdown';
   import type { Row } from '../lib/types';
 
@@ -7,6 +7,7 @@
   let open = $state(false);
   let full = $state(false);
 
+  const said = $derived(row.type === 'say' ? tidy(String(row.text ?? '')) : { text: '', stripped: false });
   const tool = $derived(row.type === 'tool' ? String(row.name ?? 'tool') : '');
   const label = $derived(tool.toLowerCase() === 'finish' ? 'done' : tool);
 </script>
@@ -14,12 +15,19 @@
 {#if row.type === 'prompt'}
   <article class="prompt">
     <div class="who eyebrow">you {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
-    <div class="prose" dir="auto">{@html markdown(row.text)}</div>
+    <div class="prose" dir="auto">{@html markdown(String(row.text ?? ''))}</div>
   </article>
 {:else if row.type === 'say'}
   <article class="say">
     <div class="who eyebrow">agent {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
-    <div class="prose" dir="auto">{@html markdown(row.text)}</div>
+    {#if said.text}
+      <div class="prose" dir="auto">{@html markdown(said.text)}</div>
+    {/if}
+    {#if said.stripped}
+      <p class="mangled mono">
+        {said.text ? 'tool call written as text — hidden' : 'the model wrote its tool call as text; nothing to show'}
+      </p>
+    {/if}
   </article>
 {:else if row.type === 'tool'}
   <article class="tool">
@@ -44,8 +52,8 @@
   <p class="note mono">{oneLine(row.text, 160)}</p>
 {:else}
   <details class="raw">
-    <summary class="mono">{row.type === 'raw' ? row.label : row.type}</summary>
-    <pre class="mono">{row.type === 'raw' ? row.body : ''}</pre>
+    <summary class="mono">{row.label}</summary>
+    <pre class="mono">{row.body}</pre>
   </details>
 {/if}
 
@@ -65,6 +73,7 @@
 
   .say { padding: 2px 0 10px 18px; border-left: 1px solid var(--line); margin-left: 2px; }
   .say .body { white-space: pre-wrap; color: var(--ink); font-size: 14.5px; line-height: 1.72; }
+  .mangled { margin: 6px 0 0; font-size: 10.5px; color: var(--beak); }
 
   .tool { margin: 6px 0 4px 18px; }
   .head {

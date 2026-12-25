@@ -3,6 +3,24 @@
   import { harness } from '../lib/harness.svelte';
   import { settings } from '../lib/settings.svelte';
 
+  let renaming = $state(false);
+  let draft = $state('');
+
+  const startRename = () => {
+    draft = harness.active?.title ?? '';
+    renaming = true;
+  };
+  const commitRename = () => {
+    if (harness.active) void harness.rename(harness.active.id, draft);
+    renaming = false;
+  };
+
+  const tokens = $derived.by(() => {
+    const usage = harness.active?.metrics?.accumulated_token_usage;
+    const total = (usage?.prompt_tokens ?? 0) + (usage?.completion_tokens ?? 0);
+    return total > 0 ? total.toLocaleString() : '';
+  });
+
   const diffStat = $derived.by(() => {
     const lines = harness.diff.split('\n');
     const plus = lines.filter((l) => l.startsWith('+') && !l.startsWith('+++')).length;
@@ -23,18 +41,29 @@
       <div><dt>span</dt><dd>{harness.facts.span || '—'}</dd></div>
       <div><dt>started</dt><dd>{harness.active ? ago(harness.active.created_at) : '—'}</dd></div>
       {#if harness.active?.metrics}
-        <div>
-          <dt>tokens</dt>
-          <dd>
-            {((harness.active.metrics.accumulated_token_usage?.prompt_tokens ?? 0) +
-              (harness.active.metrics.accumulated_token_usage?.completion_tokens ?? 0)).toLocaleString()}
-          </dd>
-        </div>
+        <div><dt>tokens</dt><dd>{tokens || '—'}</dd></div>
         {#if harness.active.metrics.accumulated_cost}
           <div><dt>cost</dt><dd>${harness.active.metrics.accumulated_cost.toFixed(4)}</dd></div>
         {/if}
       {/if}
     </dl>
+    {#if harness.active}
+      {#if renaming}
+        <form class="rename" onsubmit={(event) => { event.preventDefault(); commitRename(); }}>
+          <input
+            class="mono"
+            bind:value={draft}
+            autofocus
+            maxlength="80"
+            placeholder="name this run"
+            onkeydown={(event) => event.key === 'Escape' && (renaming = false)}
+          />
+          <button class="link mono" type="submit">save</button>
+        </form>
+      {:else}
+        <button class="link mono" onclick={startRename}>rename this run</button>
+      {/if}
+    {/if}
   </section>
 
   <section>
@@ -96,6 +125,12 @@
   .files { list-style: none; margin: 8px 0 0; padding: 0; font-size: 11px; color: var(--ink-soft); }
   .files li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 0; }
   .link { display: inline-block; margin-top: 8px; font-size: 10.5px; color: var(--accent); text-decoration: none; }
+  .rename { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+  .rename input {
+    flex: 1; min-width: 0; background: var(--raise); border: 1px solid var(--line-strong);
+    border-radius: 6px; padding: 6px 8px; font-size: 11.5px; color: var(--ink);
+  }
+  .rename input:focus { outline: none; border-color: var(--accent); }
   .link:hover { text-decoration: underline; }
   .danger .link { color: var(--ink-faint); }
   .danger .link:hover { color: var(--danger); }

@@ -30,12 +30,14 @@ export type RawEvent = {
   [k: string]: unknown;
 };
 
+type RowBase = { id: string; at?: string; key?: string };
+
 export type Row =
-  | { type: 'prompt'; id: string; at?: string; text: string }
-  | { type: 'say'; id: string; at?: string; text: string }
-  | { type: 'tool'; id: string; at?: string; name: string; detail: string; body: string; ok: boolean | null; actionId?: string }
-  | { type: 'output'; id: string; at?: string; text: string; ok: boolean | null }
-  | { type: 'note'; id: string; at?: string; text: string }
-  | { type: 'raw'; id: string; at?: string; label: string; body: string };
+  | (RowBase & { type: 'prompt'; text: string })
+  | (RowBase & { type: 'say'; text: string })
+  | (RowBase & { type: 'tool'; name: string; detail: string; body: string; ok: boolean | null; actionId?: string })
+  | (RowBase & { type: 'output'; text: string; ok: boolean | null })
+  | (RowBase & { type: 'note'; text: string })
+  | (RowBase & { type: 'raw'; label: string; body: string });
 
 export const TERMINAL = new Set(['finished', 'error', 'stuck', 'idle']);

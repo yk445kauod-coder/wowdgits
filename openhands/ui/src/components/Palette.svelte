@@ -63,7 +63,7 @@
 {#if open}
   <div class="veil" role="presentation" onclick={() => (open = false)}>
     <div class="panel" role="dialog" aria-modal="true" aria-label="Commands" onclick={(e) => e.stopPropagation()}>
-      <input bind:value={query} {keydown} placeholder="Type a command…" aria-label="Command" autofocus />
+      <input bind:value={query} onkeydown={keydown} placeholder="Type a command…" aria-label="Command" autofocus />
       <ul>
         {#each filtered as action, index (action.label)}
           <li>
@@ -101,4 +101,13 @@
   .label { font-size: 14px; color: var(--ink); }
   .hint { font-size: 10.5px; color: var(--ink-faint); margin-left: auto; }
   .none { padding: 14px; font-size: 12px; color: var(--ink-faint); }
+
+  @media (max-width: 900px) {
+    .box {
+      width: 100%; height: 100dvh; max-height: none; border-radius: 0; border: 0;
+      padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+    }
+    .search { font-size: 16px; }
+    button { padding: 14px 12px; min-height: 46px; align-items: center; }
+  }
 </style>

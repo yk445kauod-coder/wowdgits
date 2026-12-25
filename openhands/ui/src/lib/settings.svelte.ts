@@ -1,4 +1,5 @@
 import * as api from './api';
+import { harness } from './harness.svelte';
 import type { LlmSettings, Profile, Secret, SettingsScalars, Skill } from './api';
 
 export type Section = 'model' | 'profiles' | 'github' | 'mcp' | 'secrets' | 'skills' | 'limits';
@@ -92,6 +93,10 @@ class SettingsStore {
     } catch (err) {
       this.error = err instanceof Error ? err.message : String(err);
     }
+  }
+
+  async saveScalars(patch: Record<string, unknown>) {
+    await this.saveLimits(patch);
   }
 
   async saveLimits(patch: Record<string, unknown>) {

@@ -19,10 +19,14 @@
   let newRunRepo = $state('');
 
   onMount(() => {
-    void harness.boot();
     void settings.load();
-    const deep = location.pathname.match(/^\/conversations\/([0-9a-f]{32})/);
-    if (deep) void harness.open(deep[1]);
+    // ids arrive hyphenated from the api and bare in older links
+    const deep = location.pathname.match(/^\/conversations\/([0-9a-f]{8}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{4}-?[0-9a-f]{12})/i);
+    const deepId = deep?.[1].replace(/-/g, '');
+    void (async () => {
+      await harness.boot();
+      if (deepId) await harness.open(deepId);
+    })();
     return () => harness.halt();
   });
 
@@ -86,7 +90,7 @@
       <aside class="side" class:sheet={harness.sheet}>
         <nav class="tabs">
           <span class="grip"></span>
-          {#each [['run', 'run'], ['files', 'files'], ['term', 'shell']] as [id, label] (id)}
+          {#each [['run', 'run'], ['files', 'files'], ['term', 'shell']] as const as [id, label] (id)}
             <button class="tab mono" class:on={harness.panel === id} onclick={() => (harness.panel = id)}>{label}</button>
           {/each}
           <button class="tab close mono" onclick={() => (harness.sheet = false)}>close</button>

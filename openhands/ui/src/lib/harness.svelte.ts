@@ -225,6 +225,20 @@ class Harness {
     return this.status === 'finished' || (this.dead && this.status === 'new');
   }
 
+  async rename(id: string, title: string) {
+    const conversation = this.conversations.find((c) => c.id === id);
+    const clean = title.trim();
+    if (!conversation || !clean || clean === conversation.title) return;
+    const before = conversation.title;
+    conversation.title = clean;
+    try {
+      await api.renameConversation(conversation, clean);
+    } catch (error) {
+      conversation.title = before;
+      this.error = describe(error);
+    }
+  }
+
   exportTranscript() {
     const conversation = this.active;
     const name = (conversation && (this.names[conversation.id] ?? conversation.title)) || 'run';
@@ -258,7 +272,7 @@ class Harness {
     if (this.activeId) this.open(this.activeId, true);
   }
 
-  open(id: string, force = false) {
+  async open(id: string, force = false) {
     if (this.activeId === id && !force) return;
     this.rail = false;
     this.draft = false;
@@ -273,8 +287,17 @@ class Harness {
     this.diff = '';
     this.error = null;
 
-    const conversation = this.active;
-    if (!conversation) return;
+    // a deep link arrives before the first refresh has landed, so the run is
+    // not in the list yet; wait for it instead of opening nothing
+    let conversation = this.active;
+    if (!conversation) {
+      await this.refresh();
+      conversation = this.active;
+    }
+    if (!conversation) {
+      this.error = 'That run is not in this workspace.';
+      return;
+    }
 
     this.link = 'connecting';
     // a fresh sandbox answers "not found" for the first seconds; only call a run

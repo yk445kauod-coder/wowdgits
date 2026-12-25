@@ -63,7 +63,7 @@
     command = '';
     try {
       const result = await api.runBash(harness.activeId, text, path);
-      transcript = [...transcript, { command: text, ...result }].slice(-20);
+      transcript = [...transcript, { command: text, ...result, code: result.exit_code }].slice(-20);
     } catch (err) {
       transcript = [
         ...transcript,

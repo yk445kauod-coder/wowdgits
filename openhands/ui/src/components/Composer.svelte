@@ -82,7 +82,7 @@
       bind:this={field}
       bind:value={text}
       oninput={grow}
-      {keydown}
+      onkeydown={keydown}
       rows="1"
       dir="auto"
       placeholder={dead

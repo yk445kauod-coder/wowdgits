@@ -5,7 +5,7 @@
   let { size = 32, idle = false }: { size?: number; idle?: boolean } = $props();
 
   // the orb's own vocabulary for what the harness is doing
-  const state = $derived.by(() => {
+  const orbState = $derived.by(() => {
     if (idle) return 'idle';
     if (harness.link === 'connecting') return 'connecting';
     const last = harness.rows[harness.rows.length - 1];
@@ -16,11 +16,11 @@
   });
 
   const label = $derived(
-    state === 'searching' ? 'searching' : state === 'responding' ? 'writing' : state === 'connecting' ? 'connecting' : 'thinking'
+    orbState === 'searching' ? 'searching' : orbState === 'responding' ? 'writing' : orbState === 'connecting' ? 'connecting' : 'thinking'
   );
 
-  let host = $state<HTMLDivElement>();
-  let orb: { setState?: (s: string) => void; destroy?: () => void } | null = null;
+  let host = $state() as HTMLDivElement | undefined;
+  let orb: { setState?: (next: string) => void; destroy?: () => void } | null = null;
   let failed = $state(false);
 
   onMount(() => {
@@ -30,7 +30,7 @@
       .then((mod) => {
         if (!live || !host) return;
         orb = new mod.ThinkingOrb(host, {
-          state,
+          state: orbState,
           variant: 'classic',
           size: [32, 64, 96, 128].includes(size) ? size : 32,
           theme: 'dark',
@@ -47,7 +47,7 @@
   });
 
   $effect(() => {
-    orb?.setState?.(state);
+    orb?.setState?.(orbState);
   });
 </script>
 
