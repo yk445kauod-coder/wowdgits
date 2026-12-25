@@ -28,6 +28,7 @@ DB = Path(os.getenv('OH_PERSISTENCE_DIR', str(HERE / 'data'))) / 'openhands.db'
 CACHE_TTL = 5.0
 
 _cache: dict[str, str] = {}
+_session: ClientSession | None = None
 _latest: list[str] = []
 _cached_at = 0.0
 
@@ -105,25 +106,26 @@ async def _proxy(request: web.Request) -> web.StreamResponse:
         url = f'{url}?{request.query_string}'
     body = await request.read()
 
-    session = ClientSession()
+    assert _session is not None
     try:
-        try:
-            upstream = await session.request(
-                request.method, url, headers=_headers(request), data=body or None, allow_redirects=False
-            )
-        except Exception as exc:  # sandbox gone, still starting, or port reused
-            return web.json_response({'detail': f'agent server unreachable: {exc}'}, status=502)
-        response = web.StreamResponse(
-            status=upstream.status,
-            headers={k: v for k, v in upstream.headers.items() if k.lower() not in HOP_BY_HOP},
+        upstream = await _session.request(
+            request.method, url, headers=_headers(request), data=body or None, allow_redirects=False
         )
-        await response.prepare(request)
+    except Exception as exc:  # sandbox gone, still starting, or port reused
+        return web.json_response({'detail': f'agent server unreachable: {exc}'}, status=502)
+
+    response = web.StreamResponse(
+        status=upstream.status,
+        headers={k: v for k, v in upstream.headers.items() if k.lower() not in HOP_BY_HOP},
+    )
+    await response.prepare(request)
+    try:
         async for chunk in upstream.content.iter_any():
             await response.write(chunk)
         await response.write_eof()
-        return response
     finally:
-        session.close()
+        upstream.release()
+    return response
 
 
 async def _socket(request: web.Request) -> web.WebSocketResponse:
@@ -137,12 +139,11 @@ async def _socket(request: web.Request) -> web.WebSocketResponse:
     socket = web.WebSocketResponse(max_msg_size=0, heartbeat=None)
     await socket.prepare(request)
 
-    session = ClientSession()
+    assert _session is not None
     try:
-        upstream = await session.ws_connect(url, headers=_headers(request), max_msg_size=0, heartbeat=None)
+        upstream = await _session.ws_connect(url, headers=_headers(request), max_msg_size=0, heartbeat=None)
     except Exception as exc:  # sandbox gone or still starting
         await socket.close(code=1011, message=str(exc)[:120].encode())
-        session.close()
         return socket
 
     async def downstream() -> None:
@@ -161,13 +162,25 @@ async def _socket(request: web.Request) -> web.WebSocketResponse:
         elif message.type == WSMsgType.BINARY:
             await upstream.send_bytes(message.data)
     pump.cancel()
-    session.close()
+    await upstream.close()
     await socket.close()
     return socket
 
 
+async def _start_session(app: web.Application) -> None:
+    global _session
+    _session = ClientSession()
+
+
+async def _stop_session(app: web.Application) -> None:
+    if _session is not None:
+        await _session.close()
+
+
 def make_app() -> web.Application:
     app = web.Application(client_max_size=64 * 1024**2)
+    app.on_startup.append(_start_session)
+    app.on_cleanup.append(_stop_session)
     app.router.add_get('/sockets/events/{conversation_id}', _socket)
     app.router.add_route('*', '/{tail:.*}', _proxy)
     return app

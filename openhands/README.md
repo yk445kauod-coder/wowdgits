@@ -17,7 +17,8 @@ running next to the mini/oppi playground:
 
 ```
 openhands/
-  start.sh            launcher (env sanitising, frontend staging, uvicorn)
+  supervise.sh        start / stop / status / logs for the whole stack
+  start.sh            one stack: env sanitising, frontend staging, app server + proxy
   proxy.py            published-port proxy for the per-conversation agent servers
   patch_venv.py       local fixes for upstream bugs (idempotent)
   data/               persistence: openhands.db, settings.json, .keys  (gitignored)
@@ -63,6 +64,27 @@ curl -X POST localhost:12000/api/v1/settings/profiles/default/activate
 
 The API key is the sandbox session key in `$LLM_API_KEY` / the value mini's host
 picks up; without it the proxy answers 401.
+
+## Running it
+
+```
+./supervise.sh start     # detached, restarts anything that dies
+./supervise.sh status    # supervisor + both ports + how many sandboxes run
+./supervise.sh logs      # tail -f logs/stack.log
+./supervise.sh stop      # stop the stack and any conversation sandboxes
+```
+
+`supervise.sh` keeps `start.sh` running; `start.sh` keeps the two halves alive on
+its own, so a crash costs the process that died and nothing else:
+
+| what died | what happens | measured |
+| --- | --- | --- |
+| `proxy.py` | restarted in place, **conversations survive** | ~2 s |
+| app server | restarted by `start.sh` (5 tries, then the supervisor takes over) | ~8–19 s |
+
+A restart of the app server ends any conversation that was running: the sandboxes
+are its child processes and their in-memory registry goes with it, so the old
+conversations show up as `MISSING` and need to be recreated.
 
 ## Why there is a proxy in front
 

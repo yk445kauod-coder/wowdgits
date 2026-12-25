@@ -49,17 +49,59 @@ export OH_TELEMETRY_CONSENT=false
 
 "$VENV/bin/python" "$ROOT/patch_venv.py"
 
-# The app server listens on a private port; proxy.py owns the published one and
-# forwards the per-conversation agent sockets, which the browser opens against
-# the page's port number.
-"$VENV/bin/python" -m uvicorn openhands.app_server.app:app \
-  --host 127.0.0.1 --port "$INTERNAL_PORT" --log-level info &
-APP_PID=$!
-trap 'kill "$APP_PID" 2>/dev/null' EXIT INT TERM
+if curl -sf -m 1 "http://127.0.0.1:$PORT/" >/dev/null 2>&1; then
+  echo "something already serves port $PORT; not starting a second stack" >&2
+  exit 1
+fi
 
-for _ in $(seq 1 60); do
-  curl -sf "http://127.0.0.1:$INTERNAL_PORT/api/v1/web-client/config" >/dev/null 2>&1 && break
-  sleep 1
+reap_orphan_sandboxes() {
+  # Conversation sandboxes are children of the app server; when it dies they are
+  # reparented to init and keep ~350 MB each alive for nobody.
+  for pid in $(pgrep -f "$VENV/bin/python -m openhands.agent_server"); do
+    [ "$(ps -o ppid= -p "$pid" | tr -d ' ')" = 1 ] || continue
+    kill "$pid" 2>/dev/null && echo "reaped orphaned sandbox $pid"
+  done
+}
+
+start_app_server() {
+  reap_orphan_sandboxes
+  "$VENV/bin/python" -m uvicorn openhands.app_server.app:app \
+    --host 127.0.0.1 --port "$INTERNAL_PORT" --log-level info &
+  APP_PID=$!
+  for _ in $(seq 1 60); do
+    curl -sf "http://127.0.0.1:$INTERNAL_PORT/api/v1/web-client/config" >/dev/null 2>&1 && return 0
+    kill -0 "$APP_PID" 2>/dev/null || { echo "app server died during startup" >&2; return 1; }
+    sleep 1
+  done
+  echo "app server did not become healthy in 60s" >&2
+  return 1
+}
+
+start_proxy() {
+  "$VENV/bin/python" "$ROOT/proxy.py" &
+  PROXY_PID=$!
+}
+
+APP_PID=
+PROXY_PID=
+trap 'kill $APP_PID $PROXY_PID 2>/dev/null' EXIT INT TERM
+
+start_app_server || exit 1
+start_proxy
+
+# The app server losing its sandbox registry is unavoidable when it dies, but a
+# proxy crash is cheap to repair, so each half is restarted on its own.
+app_failures=0
+while true; do
+  sleep 2
+  if ! kill -0 "$PROXY_PID" 2>/dev/null; then
+    echo "proxy exited, restarting it" >&2
+    start_proxy
+  fi
+  if ! kill -0 "$APP_PID" 2>/dev/null; then
+    app_failures=$((app_failures + 1))
+    [ "$app_failures" -ge 5 ] && { echo "app server keeps dying, giving up" >&2; exit 1; }
+    echo "app server exited, restarting it (failure $app_failures)" >&2
+    start_app_server || exit 1
+  fi
 done
-
-exec "$VENV/bin/python" "$ROOT/proxy.py"

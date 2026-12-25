@@ -17,3 +17,4 @@ openhands/vendor/
 openhands/.venv/
 openhands/data/
 openhands/frontend/
+openhands/logs/
