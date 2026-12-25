@@ -1,8 +1,15 @@
-# mini-swe-agent host
+# swe agent host
 
-A small, self-hosted web service around [mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent).
+A small, self-hosted web service for two coding agents, selectable per run:
+
+- **mini-swe-agent** 3.1.0 — Python, bash-block actions, LiteLLM
+  ([repo](https://github.com/SWE-agent/mini-swe-agent))
+- **oppi** 0.1.0 — Pi 1.2.0 plus the oppi extension, native tool calls
+  ([repo](https://github.com/huggingface/oppi), see `../oppi/README.md`)
+
 Open one page, paste a task, and watch the agent reason, run commands and leave a
-full trajectory. Every task gets its own workspace and its own event log.
+full trajectory. Every task gets its own workspace and its own event log, whichever
+engine runs it.
 
 ```
 ┌────────────┐   POST /api/runs    ┌──────────────┐   subprocess   ┌────────────────┐
@@ -26,6 +33,7 @@ mini/
   vendor/mini-swe-agent/   pinned upstream checkout (gitignored)
   .venv/            Python environment (gitignored)
   runs/<id>/        task.txt, model.yaml, events.jsonl, traj.json, workspace/, initial/
+                    (oppi runs add pi-agent/, output/, forwarder.log)
 ```
 
 ## Install

@@ -28,6 +28,7 @@ RUNS_DIR = BASE_DIR / "runs"
 UI_FILE = BASE_DIR / "ui" / "index.html"
 VENV_PYTHON = BASE_DIR / ".venv" / "bin" / "python"
 RUNNER = BASE_DIR / "runner.py"
+OPPI_RUNNER = BASE_DIR.parent / "oppi" / "runner.py"
 VENDOR = BASE_DIR / "vendor" / "mini-swe-agent"
 
 HOST = os.getenv("MINI_HOST", "0.0.0.0")
@@ -353,7 +354,13 @@ def start_run(request: dict) -> dict:
     task = (request.get("task") or "").strip()
     if not task:
         raise ValueError("task is required")
-    if not VENV_PYTHON.exists():
+    engine = str(request.get("engine") or "mini").strip().lower()
+    if engine not in ("mini", "oppi"):
+        raise ValueError("engine must be one of: mini, oppi")
+    if engine == "oppi":
+        if not OPPI_RUNNER.exists():
+            raise ValueError("oppi engine is not installed")
+    elif not VENV_PYTHON.exists():
         raise ValueError("virtualenv missing; run: uv venv .venv && uv pip install --python .venv/bin/python -e vendor/mini-swe-agent")
 
     running = 0
@@ -418,16 +425,30 @@ def start_run(request: dict) -> dict:
             ["sudo", "-n", "chmod", "-R", "g+rwX,o-rwx", str(workspace)], check=True
         )
 
-    command = [
-        str(VENV_PYTHON),
-        str(RUNNER),
-        "--base", base,
-        "--config", str(directory / "model.yaml"),
-        "--task-file", str(directory / "task.txt"),
-        "--events", str(directory / "events.jsonl"),
-        "--traj", str(directory / "traj.json"),
-        "--workspace", str(workspace),
-    ]
+    if engine == "oppi":
+        command = [
+            sys.executable,
+            str(OPPI_RUNNER),
+            "--rundir", str(directory),
+            "--task-file", str(directory / "task.txt"),
+            "--events", str(directory / "events.jsonl"),
+            "--traj", str(directory / "traj.json"),
+            "--workspace", str(workspace),
+            "--model", model_config["model"]["model_name"],
+            "--base-url", model_config["model"]["model_kwargs"]["api_base"],
+            "--timeout", str(timeout - 15),
+        ]
+    else:
+        command = [
+            str(VENV_PYTHON),
+            str(RUNNER),
+            "--base", base,
+            "--config", str(directory / "model.yaml"),
+            "--task-file", str(directory / "task.txt"),
+            "--events", str(directory / "events.jsonl"),
+            "--traj", str(directory / "traj.json"),
+            "--workspace", str(workspace),
+        ]
     if SANDBOX:
         uid, gid = SANDBOX
         command += ["--sandbox-user", f"{uid}:{gid}"]
@@ -435,6 +456,9 @@ def start_run(request: dict) -> dict:
             command.append("--sandbox-net")
 
     env = os.environ.copy()
+    if engine == "oppi":
+        # the key rides in the environment, not argv: argv is world-readable in /proc
+        env["MINI_RUN_API_KEY"] = model_config["model"]["model_kwargs"]["api_key"]
     env.update({
         "MSWEA_CONFIGURED": "1",
         "MSWEA_SILENT_STARTUP": "1",
@@ -454,8 +478,9 @@ def start_run(request: dict) -> dict:
     meta = {
         "id": run_id,
         "task": task,
+        "engine": engine,
         "model": model_config["model"]["model_name"],
-        "mode": (
+        "mode": "oppi" if engine == "oppi" else (
             "response"
             if "response_model" in str(model_config["model"].get("model_class", ""))
             else ("text" if "textbased" in str(model_config["model"].get("model_class", "")) else "tool")
@@ -575,6 +600,8 @@ class Handler(BaseHTTPRequestHandler):
                 "has_key": bool(DEFAULTS["api_key"]),
                 "sandbox": "netns" if NETNS else ("user" if SANDBOX else "none"),
                 "netns_available": NETNS,
+                "engines": ["mini", "oppi"],
+                "oppi_available": OPPI_RUNNER.exists(),
                 "max_running": MAX_RUNNING,
             })
         if path == "/api/runs":

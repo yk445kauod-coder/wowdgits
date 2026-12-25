@@ -101,7 +101,7 @@
 <body>
 <header class="top">
   <div class="logo">m</div>
-  <div class="brand"><b>mini-swe-agent</b><span>hosted runner · one task, one workspace, one trajectory</span></div>
+  <div class="brand"><b>swe agents</b><span>hosted runners · mini-swe-agent &amp; oppi · one task, one workspace, one trajectory</span></div>
   <div class="spacer"></div>
   <div class="pill" id="health"><span class="dot off"></span><span>connecting…</span></div>
 </header>
@@ -110,6 +110,14 @@
   <section class="card">
     <h2>New task</h2>
     <div class="body">
+      <div class="field"><label for="engine">Agent</label>
+        <select id="engine">
+          <option value="mini">mini-swe-agent 3.1.0 — Python, bash blocks, LiteLLM</option>
+          <option value="oppi">oppi 0.1.0 — Pi 1.2.0 + oppi extension, tool calls</option>
+        </select>
+        <div class="hint" id="engineHint"></div>
+      </div>
+
       <div class="field">
         <label for="task">Task</label>
         <textarea id="task" placeholder="Describe the change you want the agent to make…">Fix calc.py so that python3 test_calc.py passes. Run the test to verify, then submit.</textarea>
@@ -204,6 +212,11 @@ async function boot(){
     const netns = $('netns');
     netns.checked = Boolean(d.netns_available);
     netns.disabled = !d.netns_available;
+    if(d.oppi_available === false){
+      const opt = $('engine').querySelector('option[value=oppi]');
+      if(opt){ opt.disabled = true; opt.textContent += ' (not installed)'; }
+    }
+    syncEngine();
     $('files').value = JSON.stringify(EXAMPLE, null, 2);
     $('seedBox').open = true;
   }catch(e){ $('health').innerHTML = '<span class="dot off"></span><span>offline</span>'; flash(e.message); }
@@ -227,7 +240,7 @@ function renderRuns(){
     const el = document.createElement('div');
     el.className = 'run-item' + (r.id===state.selected ? ' active':'');
     el.innerHTML = `<div class="t"><b>${esc(r.task.split('\n')[0].slice(0,80))}</b>
-      <span>${esc(r.model)} · ${esc(r.id.slice(8))} · ${ago(r.created_at)}</span></div>
+      <span>${esc(r.engine || 'mini')} · ${esc(r.model)} · ${esc(r.id.slice(8))} · ${ago(r.created_at)}</span></div>
       <span class="badge ${esc(r.status)}">${esc(r.status === 'finished' ? (r.exit_status||'finished') : r.status)}</span>`;
     el.onclick = () => selectRun(r.id);
     box.appendChild(el);
@@ -248,13 +261,28 @@ async function tick(force){
     $('dTitle').textContent = meta.task;
     $('dStatus').textContent = meta.status==='finished' ? (meta.exit_status||'finished') : meta.status;
     $('dStatus').className = 'badge '+meta.status;
-    $('dMeta').textContent = `${meta.model} · ${meta.sandbox} · ${duration(meta)} · ${meta.api_calls||0} calls`;
+    $('dMeta').textContent = `${meta.engine || 'mini'} · ${meta.model} · ${meta.sandbox} · ${duration(meta)} · ${meta.api_calls||0} calls`;
     $('stopBtn').style.display = meta.status==='running' ? '' : 'none';
     const ev = await api(`/api/runs/${state.selected}/events?after=${state.after}`);
     if(ev.events && ev.events.length){ state.after = ev.next; for(const e of ev.events) appendEvent(e); }
     if(meta.status !== 'running') await loadFiles();
   }catch(e){ if(force) flash(e.message); }
   if(force) await refreshRuns();
+}
+
+function tokText(t){
+  if(!t) return '';
+  const i = Number(t.input||0), o = Number(t.output||0);
+  return i||o ? ` · ${i} in / ${o} out tokens` : '';
+}
+
+function syncEngine(){
+  const oppi = $('engine').value === 'oppi';
+  $('mode').disabled = oppi;
+  $('steps').disabled = oppi;
+  $('engineHint').textContent = oppi
+    ? 'oppi runs Pi with its own four tools (read/bash/edit/write) over the Responses API; max steps does not apply.'
+    : 'mini-swe-agent in Responses mode: the model emits bash blocks; each run is capped by max steps.';
 }
 
 function appendEvent(e){
@@ -265,7 +293,7 @@ function appendEvent(e){
   }
   if(e.type === 'exit'){
     addMsg('exit', 'exit · '+e.exit_status,
-      `<div class="mc">${esc(e.submission||'(no submission)')}</div><div class="meta" style="padding:0 13px 10px">${e.api_calls||0} calls · $${(e.cost||0).toFixed(4)}</div>`);
+      `<div class="mc">${esc(e.submission||'(no submission)')}</div><div class="meta" style="padding:0 13px 10px">${e.api_calls||0} calls · $${(e.cost||0).toFixed(4)}${tokText(e.tokens)}</div>`);
     return;
   }
   if(e.type === 'error'){ addMsg('err','error',`<div class="mc mono">${esc(e.error)}\n\n${esc(e.traceback||'')}</div>`); return; }
@@ -335,6 +363,8 @@ async function loadFiles(){
   }catch(e){ /* ignore */ }
 }
 
+$('engine').onchange = syncEngine;
+
 $('go').onclick = async () => {
   const task = $('task').value.trim();
   if(!task) return flash('Write a task first.');
@@ -343,7 +373,7 @@ $('go').onclick = async () => {
   if(raw){ try{ files = JSON.parse(raw); }catch(e){ return flash('Starter workspace is not valid JSON.'); } }
   $('go').disabled = true; $('go').textContent = 'Starting…';
   try{
-    const payload = { task, files, model:$('model').value.trim(), api_base:$('base').value.trim(),
+    const payload = { task, files, engine:$('engine').value, model:$('model').value.trim(), api_base:$('base').value.trim(),
       mode:$('mode').value, max_steps:Number($('steps').value), timeout:Number($('timeout').value),
       netns:$('netns').checked };
     const key = $('key').value.trim(); if(key) payload.api_key = key;
