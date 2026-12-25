@@ -21,6 +21,15 @@ export const loadEvents = async (conversation: Conversation): Promise<RawEvent[]
   return Array.isArray(body) ? body : (body.items ?? []);
 };
 
+// a sandbox that was reaped takes its event store with it; the proxy keeps a
+// copy of what it left on disk so the run still opens
+export const loadArchive = async (conversationId: string): Promise<RawEvent[]> => {
+  const body = await json<{ items?: RawEvent[] }>(
+    await fetch(`/api/archive/conversations/${conversationId}/events`, { headers: { Accept: 'application/json' } })
+  );
+  return body.items ?? [];
+};
+
 export const startConversation = async (opts: {
   task: string;
   repository?: string;

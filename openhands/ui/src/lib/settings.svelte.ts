@@ -1,7 +1,7 @@
 import * as api from './api';
 import type { LlmSettings, Profile, Secret, SettingsScalars, Skill } from './api';
 
-export type Section = 'model' | 'profiles' | 'secrets' | 'skills' | 'limits';
+export type Section = 'model' | 'profiles' | 'github' | 'secrets' | 'skills' | 'limits';
 
 class SettingsStore {
   open = $state(false);
@@ -65,6 +65,29 @@ class SettingsStore {
     await api.saveLlm(patch);
     await this.load();
     this.#say('model saved — it applies to the next run');
+  }
+
+  async connectProvider(provider: string, token: string) {
+    this.error = '';
+    try {
+      await api.setProviderToken(provider, token);
+      await this.load();
+      await harness.reloadRepos();
+      this.#say(`${provider} token saved`);
+    } catch (err) {
+      this.error = err instanceof Error ? err.message : String(err);
+    }
+  }
+
+  async disconnectProviders() {
+    this.error = '';
+    try {
+      await api.clearProviderTokens();
+      await this.load();
+      this.#say('provider tokens cleared');
+    } catch (err) {
+      this.error = err instanceof Error ? err.message : String(err);
+    }
   }
 
   async saveLimits(patch: Record<string, unknown>) {

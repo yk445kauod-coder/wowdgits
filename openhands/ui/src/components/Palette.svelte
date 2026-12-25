@@ -28,7 +28,7 @@
       { label: 'Toggle facts', hint: 'show or hide the right panel', run: () => (harness.showFacts = !harness.showFacts) },
       { label: 'Reload runs', hint: 're-read the conversation list', run: onReload },
       { label: 'Copy run id', hint: harness.activeId?.slice(0, 8) ?? 'no run', run: () => void navigator.clipboard?.writeText(harness.activeId ?? '') },
-      { label: 'Files and VS Code', hint: 'open this run in the legacy ui', run: () => window.open(`/legacy/conversations/${harness.activeId}`, '_blank') }
+      { label: 'Files and VS Code', hint: 'open this run in the classic ui', run: () => window.open(`/classic/conversations/${harness.activeId}`, '_blank') }
     ];
     if (harness.running) list.unshift({ label: 'Stop run', hint: 'interrupt the agent now', run: () => void harness.stop() });
     if (harness.active) list.push({ label: 'Delete this run', hint: harness.active.id.slice(0, 8), run: () => void harness.remove(harness.active!.id) });

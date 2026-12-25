@@ -1,5 +1,6 @@
 <script lang="ts">
   import { settings, type Section } from '../lib/settings.svelte';
+  import GitHubPanel from './settings/GitHubPanel.svelte';
   import LimitsPanel from './settings/LimitsPanel.svelte';
   import ModelPanel from './settings/ModelPanel.svelte';
   import ProfilesPanel from './settings/ProfilesPanel.svelte';
@@ -9,6 +10,7 @@
   const NAV: Array<{ id: Section; label: string; blurb: string }> = [
     { id: 'model', label: 'Model', blurb: 'model, endpoint, key' },
     { id: 'profiles', label: 'Profiles', blurb: 'saved models' },
+    { id: 'github', label: 'GitHub', blurb: 'token, repositories' },
     { id: 'secrets', label: 'Secrets', blurb: 'tokens the sandbox gets' },
     { id: 'skills', label: 'Skills', blurb: 'what the agent can load' },
     { id: 'limits', label: 'Limits', blurb: 'budget, git identity' }
@@ -31,7 +33,7 @@
             <span class="blurb mono">{item.blurb}</span>
           </button>
         {/each}
-        <a class="legacy mono" href="/legacy/settings" target="_blank" rel="noreferrer">everything else ↗</a>
+        <a class="legacy mono" href="/classic/settings" target="_blank" rel="noreferrer">classic settings ↗</a>
       </nav>
 
       <div class="panel scroll">
@@ -51,6 +53,8 @@
           <ModelPanel />
         {:else if settings.section === 'profiles'}
           <ProfilesPanel />
+        {:else if settings.section === 'github'}
+          <GitHubPanel />
         {:else if settings.section === 'secrets'}
           <SecretsPanel />
         {:else if settings.section === 'skills'}

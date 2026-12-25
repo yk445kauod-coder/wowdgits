@@ -5,7 +5,8 @@
   import Facts from './components/Facts.svelte';
   import Header from './components/Header.svelte';
   import Palette from './components/Palette.svelte';
-  import Rail from './components/Rail.svelte';
+  import NewRun from './components/NewRun.svelte';
+  import Sidebar from './components/Sidebar.svelte';
   import Settings from './components/Settings.svelte';
   import Tape from './components/Tape.svelte';
   import { harness } from './lib/harness.svelte';
@@ -13,6 +14,8 @@
 
   let palette = $state(false);
   let focusToken = $state(0);
+  let newRunOpen = $state(false);
+  let newRunRepo = $state('');
 
   onMount(() => {
     void harness.boot();
@@ -22,11 +25,9 @@
     return () => harness.halt();
   });
 
-  const newRun = () => {
-    harness.activeId = null;
-    harness.rows = [];
-    if (location.pathname !== '/') history.replaceState(null, '', '/');
-    focusToken += 1;
+  const newRun = (repo = '') => {
+    newRunRepo = repo;
+    newRunOpen = true;
   };
 
   const onKey = (event: KeyboardEvent) => {
@@ -54,7 +55,7 @@
 <div class="shell">
   <Header onPalette={() => (palette = true)} />
   <div class="body">
-    <Rail onNew={newRun} />
+    <Sidebar onNew={() => newRun()} onPickRepo={(repo) => newRun(repo)} />
     <main class="stage">
       {#if harness.error}
         <p class="error mono">{harness.error}</p>
@@ -68,7 +69,8 @@
   </div>
 </div>
 
-<Palette bind:open={palette} onNew={newRun} onFocus={() => (focusToken += 1)} onReload={() => void harness.refresh()} />
+<Palette bind:open={palette} onNew={() => newRun()} onFocus={() => (focusToken += 1)} onReload={() => void harness.refresh()} />
+<NewRun bind:open={newRunOpen} repo={newRunRepo} />
 <Settings />
 <Diff />
 

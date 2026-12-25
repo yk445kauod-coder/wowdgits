@@ -83,7 +83,9 @@ class Harness {
 
   #sync() {
     this.active = this.conversations.find((c) => c.id === this.activeId) ?? null;
-    this.status = (this.active?.execution_status ?? 'new').toLowerCase();
+    // a reaped run reports nothing; keep what the transcript already told us
+    const reported = (this.active?.execution_status ?? '').toLowerCase();
+    if (reported) this.status = reported;
     this.running = this.status === 'running' || this.status === 'waiting';
   }
 
@@ -95,12 +97,23 @@ class Harness {
     };
   }
 
+  async reloadRepos() {
+    try {
+      this.repos = await api.loadRepos();
+    } catch {
+      this.repos = [];
+    }
+  }
+
   async boot() {
     await this.refresh();
-    void api.loadRepos().then((repos) => (this.repos = repos)).catch(() => void 0);
-    if (!this.activeId && this.conversations[0]) {
+    void this.reloadRepos();
+    // land on the newest run this browser still has a transcript for, not on
+    // whatever empty conversation was created last
+    const withHistory = this.conversations.find((c) => readLog(c.id).length > 0);
+    if (!this.activeId && (withHistory ?? this.conversations[0])) {
       try {
-        this.open(this.conversations[0].id);
+        this.open((withHistory ?? this.conversations[0]).id);
       } catch (err) {
         this.error = err instanceof Error ? err.message : String(err);
       }
@@ -151,6 +164,7 @@ class Harness {
     if (this.activeId === id) return;
     this.#socketOff?.();
     this.activeId = id;
+    this.status = 'new';
     this.#sync();
     this.#events.clear();
     this.rows = readLog(id);
@@ -164,6 +178,8 @@ class Harness {
     this.link = 'connecting';
     void api
       .loadEvents(conversation)
+      .catch(() => [] as RawEvent[])
+      .then((events) => (events.length ? events : api.loadArchive(conversation.id).catch(() => [] as RawEvent[])))
       .then((events) => {
         events.forEach((e) => this.#ingest(e));
         this.#flush();
@@ -203,6 +219,13 @@ class Harness {
     // the tape is a keyed list; an undefined or repeated key collapses the run
     // into a single row, so every row gets a stable unique one
     this.rows = rows.map((row, index) => ({ ...row, key: row.key || `${row.type}:${row.at ?? 'x'}:${index}` }));
+    // a reaped run reports no status; the transcript is the better witness
+    const failed = rows.some(
+      (row) => (row.type === 'raw' && /error/i.test(row.label)) || (row.type === 'note' && /error/i.test(row.text))
+    );
+    if (this.status === 'new' && failed) {
+      this.status = 'error';
+    }
     if (rows.length) {
       this.cached = false;
       if (this.activeId) writeLog(this.activeId, rows);

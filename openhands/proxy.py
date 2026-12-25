@@ -14,6 +14,7 @@ a private port.
 """
 
 import asyncio
+import json
 import os
 import sqlite3
 import time
@@ -33,6 +34,7 @@ _latest: list[str] = []
 _cached_at = 0.0
 
 UI_DIST = HERE / 'ui' / 'dist'
+SANDBOXES = Path(os.getenv('OH_SANDBOX_DIR', '/tmp/openhands-sandboxes'))
 REAL_DIST = HERE / 'frontend' / 'build'
 # paths that belong to the app server even though they are not under /api
 SERVER_PATHS = ('/alive', '/health', '/ready', '/server_info', '/openapi.json', '/docs', '/redoc')
@@ -111,7 +113,21 @@ def _serve(root: Path, path: str) -> web.FileResponse | None:
     candidate = (root / path.lstrip('/')).resolve()
     if root.resolve() in candidate.parents and candidate.is_file():
         return web.FileResponse(candidate)
-    return web.FileResponse(root / 'index.html')
+    # a cached entry is how the browser kept showing the previous app at /
+    return web.FileResponse(root / 'index.html', headers={'Cache-Control': 'no-store'})
+
+
+def _classic(path: str) -> web.StreamResponse | None:
+    """The bundled OpenHands frontend, kept as the escape hatch under /classic."""
+    if not REAL_DIST.exists():
+        return None
+    candidate = (REAL_DIST / path.lstrip('/')).resolve()
+    if REAL_DIST.resolve() in candidate.parents and candidate.is_file() and candidate.suffix != '.html':
+        return web.FileResponse(candidate)
+    # its entry references /assets/... which now belongs to this shell
+    entry = (REAL_DIST / 'index.html').read_text()
+    entry = entry.replace('"/assets/', '"/classic/assets/').replace('"basename":"/"', '"basename":"/classic"')
+    return web.Response(text=entry, content_type='text/html', headers={'Cache-Control': 'no-store'})
 
 
 def _static(request: web.Request) -> web.StreamResponse | None:
@@ -120,11 +136,13 @@ def _static(request: web.Request) -> web.StreamResponse | None:
         return None
     if request.method not in ('GET', 'HEAD'):
         return None
-    if path.startswith('/legacy'):
-        return web.HTTPFound('/' + path[len('/legacy'):].lstrip('/'))
+    if path == '/legacy' or path.startswith('/legacy/'):
+        return web.HTTPFound('/classic' + path[len('/legacy'):])
+    if path == '/classic' or path.startswith('/classic/'):
+        return _classic(path[len('/classic'):])
     if path.startswith('/harness'):
         return _serve(UI_DIST, path[len('/harness'):] or '/')
-    return _serve(REAL_DIST, path)
+    return _serve(UI_DIST, path)
 
 
 async def _proxy(request: web.Request) -> web.StreamResponse:
@@ -200,6 +218,26 @@ async def _socket(request: web.Request) -> web.WebSocketResponse:
     return socket
 
 
+def _archive(conversation_id: str) -> list[dict]:
+    """Events a reaped sandbox left on disk, so old runs still open."""
+    found: list[dict] = []
+    for events in SANDBOXES.glob(f'*/workspace/conversations/{conversation_id}/events'):
+        for file in sorted(events.glob('event-*.json')):
+            try:
+                found.append(json.loads(file.read_text()))
+            except (OSError, ValueError):
+                continue
+    found.sort(key=lambda event: str(event.get('timestamp', '')))
+    return found
+
+
+async def _archive_events(request: web.Request) -> web.Response:
+    conversation_id = request.match_info['conversation_id']
+    if not conversation_id.isalnum():
+        return web.json_response({'detail': 'bad conversation id'}, status=400)
+    return web.json_response({'items': _archive(conversation_id)})
+
+
 async def _start_session(app: web.Application) -> None:
     global _session
     _session = ClientSession()
@@ -215,6 +253,7 @@ def make_app() -> web.Application:
     app.on_startup.append(_start_session)
     app.on_cleanup.append(_stop_session)
     app.router.add_get('/sockets/events/{conversation_id}', _socket)
+    app.router.add_get('/api/archive/conversations/{conversation_id}/events', _archive_events)
     app.router.add_route('*', '/{tail:.*}', _proxy)
     return app
 
