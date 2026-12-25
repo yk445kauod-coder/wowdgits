@@ -125,14 +125,23 @@ curl -s http://127.0.0.1:12001/api/runs \
 ```
 
 `POST /api/runs` accepts: `task`, `files`, `model`, `api_base`, `api_key`,
-`mode`, `max_steps`, `timeout`, `netns`, `context_window`.
+`mode`, `max_steps`, `timeout`, `netns`, `context_window`. `netns` defaults to
+`true`; send `"netns": false` to let the agent reach the network.
+
+Per-run cost is read from the gateway's `usage.cost_details` (litellm's own
+`usage.cost` is 0 for a proxied Responses call), so the UI and the exit event show
+the real spend.
 
 ## Isolation
 
 Commands are executed as the unprivileged `miniswe` user inside the run
 workspace, with `sudo -n setpriv`. The workspace is owned by `openhands:miniswe`
-with group read/write and no world access. Tick **Block network** to run commands
-inside `unshare -n`; the model calls themselves still happen in the host process.
+with group read/write and no world access. Commands also run inside `unshare -n`
+by default, so the agent has no egress; the model calls themselves still happen in
+the host process. The host probes `sudo -n unshare -n` at startup and only
+advertises the netns mode when it works (`MINI_NETNS=on|off|auto`, default
+`auto`). Untick **Block network** in the UI for a task that needs to download
+something.
 
 If `miniswe` or passwordless sudo is unavailable the host falls back to running
 commands directly as the host user; `/api/health` reports `sandbox: none` in that

@@ -137,6 +137,23 @@ def sandbox_identity() -> tuple[int, int] | None:
 SANDBOX = sandbox_identity()
 
 
+def netns_available() -> bool:
+    """`unshare -n` needs root, so probe once and fall back on hosts that forbid it."""
+    mode = os.getenv("MINI_NETNS", "auto").strip().lower()
+    if not SANDBOX or mode == "off":
+        return False
+    if mode == "on":
+        return True
+    try:
+        probe = subprocess.run(["sudo", "-n", "unshare", "-n", "true"], capture_output=True, timeout=10)
+        return probe.returncode == 0
+    except Exception:
+        return False
+
+
+NETNS = netns_available()
+
+
 def json_load(path: Path, default):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
@@ -357,7 +374,7 @@ def start_run(request: dict) -> dict:
 
     timeout = max(30, min(int(request.get("timeout") or DEFAULT_TIMEOUT), MAX_TIMEOUT))
     step_limit = max(1, min(int(request.get("max_steps") or 40), 200))
-    use_netns = bool(request.get("netns", False))
+    use_netns = bool(request.get("netns", True)) and NETNS
 
     run_id = time.strftime("%Y%m%d%H%M%S") + secrets.token_hex(3)
     directory = RUNS_DIR / run_id
@@ -543,7 +560,7 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(200, {
                 "ok": True,
                 "version": "1.0",
-                "sandbox": "user" if SANDBOX else "none",
+                "sandbox": "netns" if NETNS else ("user" if SANDBOX else "none"),
                 "model": DEFAULTS["model"],
                 "has_key": bool(DEFAULTS["api_key"]),
                 "runs": len(list(RUNS_DIR.glob("*/meta.json"))) if RUNS_DIR.exists() else 0,
@@ -556,7 +573,8 @@ class Handler(BaseHTTPRequestHandler):
                 "api_base": DEFAULTS["api_base"],
                 "mode": DEFAULTS["mode"],
                 "has_key": bool(DEFAULTS["api_key"]),
-                "sandbox": "user" if SANDBOX else "none",
+                "sandbox": "netns" if NETNS else ("user" if SANDBOX else "none"),
+                "netns_available": NETNS,
                 "max_running": MAX_RUNNING,
             })
         if path == "/api/runs":

@@ -27,6 +27,33 @@ from minisweagent.models import get_model
 from minisweagent.utils.serialize import recursive_merge
 
 
+def gateway_cost(response) -> float | None:
+    """Real spend for one call. The proxy reports it in `usage.cost_details`; litellm's own
+    `usage.cost` is 0 for a proxied Responses call, which would leave the cost cap and the UI
+    readout at $0."""
+    usage = getattr(response, "usage", None)
+    if usage is None:
+        return None
+    details = getattr(usage, "cost_details", None)
+    cost = details.get("upstream_inference_cost") if isinstance(details, dict) else None
+    if not cost:
+        cost = getattr(usage, "cost", None)
+    return float(cost) if cost else None
+
+
+def use_gateway_cost(model) -> None:
+    """Teach any litellm model instance to report the gateway's cost instead of its own guess."""
+    fallback = getattr(model, "_calculate_cost", None)
+    if not callable(fallback):
+        return
+
+    def calculate(response) -> dict:
+        cost = gateway_cost(response)
+        return {"cost": cost} if cost else fallback(response)
+
+    model._calculate_cost = calculate
+
+
 class SandboxEnvironment(LocalEnvironment):
     """Run each command as an unprivileged user, optionally without network."""
 
@@ -135,6 +162,7 @@ def main() -> int:
     config["agent"]["output_path"] = str(Path(args.traj).resolve())
 
     model = get_model(config=config.get("model", {}))
+    use_gateway_cost(model)
     if args.sandbox_user:
         env = SandboxEnvironment(
             sandbox_user=args.sandbox_user,

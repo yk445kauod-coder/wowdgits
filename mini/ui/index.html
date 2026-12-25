@@ -143,7 +143,7 @@
             <div class="field"><label for="timeout">Timeout (s)</label><input id="timeout" type="number" min="30" max="3600" value="900" /></div>
           </div>
           <div class="field"><label style="display:flex;gap:9px;align-items:center;text-transform:none;letter-spacing:0;font-size:12.5px;color:var(--text)">
-            <input id="netns" type="checkbox" style="width:auto" /> Block network inside commands (unshare -n)</label></div>
+            <input id="netns" type="checkbox" style="width:auto" checked /> Block network inside commands (unshare -n)</label></div>
         </div>
       </details>
 
@@ -201,6 +201,9 @@ async function boot(){
     state.defaults = d;
     $('model').value = d.model; $('base').value = d.api_base; $('mode').value = d.mode;
     $('keyHint').textContent = d.has_key ? 'Server already has a key; leave blank to reuse it.' : 'No server key — enter one to run.';
+    const netns = $('netns');
+    netns.checked = Boolean(d.netns_available);
+    netns.disabled = !d.netns_available;
     $('files').value = JSON.stringify(EXAMPLE, null, 2);
     $('seedBox').open = true;
   }catch(e){ $('health').innerHTML = '<span class="dot off"></span><span>offline</span>'; flash(e.message); }
