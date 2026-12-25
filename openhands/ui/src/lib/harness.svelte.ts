@@ -286,6 +286,10 @@ class Harness {
     this.cached = this.rows.length > 0;
     this.diff = '';
     this.error = null;
+    // keep the address bar on the run being read so a refresh lands here too
+    if (typeof history !== 'undefined' && !location.pathname.startsWith('/welcome')) {
+      history.replaceState(null, '', `/conversations/${id}`);
+    }
 
     // a deep link arrives before the first refresh has landed, so the run is
     // not in the list yet; wait for it instead of opening nothing
