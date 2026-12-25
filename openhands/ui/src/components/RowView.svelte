@@ -5,12 +5,14 @@
   let { row }: { row: Row } = $props();
   let open = $state(false);
   let full = $state(false);
+
+  const label = $derived(row.type === 'tool' && row.name.toLowerCase() === 'finish' ? 'done' : '');
 </script>
 
 {#if row.type === 'prompt'}
   <article class="prompt">
     <div class="who eyebrow">you {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
-    <p class="serif">{row.text}</p>
+    <p>{row.text}</p>
   </article>
 {:else if row.type === 'say'}
   <article class="say">
@@ -21,12 +23,12 @@
   <article class="tool">
     <button class="head" onclick={() => (open = !open)} aria-expanded={open}>
       <span class="chev" class:open>{open ? '▾' : '▸'}</span>
-      <span class="name mono">{row.name.toLowerCase() === 'finish' ? 'done' : row.name.toLowerCase()}</span>
+      <span class="name mono">{label || row.name.toLowerCase()}</span>
       <span class="detail mono">{oneLine(row.detail || '—', 96)}</span>
       <span class="at mono faint">{clock(row.at)}</span>
     </button>
     {#if open}
-      <pre class="payload mono">{row.body}</pre>
+      <pre class="payload mono scroll">{row.body}</pre>
     {/if}
   </article>
 {:else if row.type === 'output'}
@@ -47,55 +49,53 @@
 
 <style>
   article { margin: 0 0 2px; }
-  .who { margin-bottom: 6px; }
+  .who { margin-bottom: 7px; }
 
   .prompt {
-    background: var(--surface);
+    background: var(--panel);
     border: 1px solid var(--line);
-    border-left: 2px solid var(--primary);
+    border-left: 2px solid var(--accent);
     border-radius: 8px;
-    padding: 16px 20px 18px;
-    margin: 26px 0 18px;
+    padding: 15px 18px 17px;
+    margin: 22px 0 18px;
   }
-  .prompt p { margin: 0; font-size: 20px; line-height: 1.4; font-weight: 500; letter-spacing: -0.01em; }
+  .prompt p { margin: 0; font-size: 18.5px; line-height: 1.45; font-weight: 600; letter-spacing: -0.015em; color: var(--cream); }
 
-  .say { padding: 2px 0 10px 20px; border-left: 1px solid var(--line); margin-left: 2px; }
-  .say .body { white-space: pre-wrap; color: var(--ink); font-size: 15px; line-height: 1.7; }
+  .say { padding: 2px 0 10px 18px; border-left: 1px solid var(--line); margin-left: 2px; }
+  .say .body { white-space: pre-wrap; color: var(--ink); font-size: 14.5px; line-height: 1.72; }
 
-  .tool { margin: 4px 0 4px 20px; }
+  .tool { margin: 6px 0 4px 18px; }
   .head {
     display: flex; align-items: center; gap: 10px; width: 100%;
     padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px;
-    background: var(--surface); text-align: left;
+    background: var(--panel); text-align: left;
   }
-  .head:hover { border-color: var(--line-strong); }
-  .chev { color: var(--primary); font-size: 10px; width: 10px; }
-  .name { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink); font-weight: 700; }
+  .head:hover { border-color: var(--line-strong); background: var(--panel-2); }
+  .chev { color: var(--accent); font-size: 10px; width: 10px; }
+  .name { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.11em; color: var(--cream); font-weight: 700; }
   .detail { font-size: 12px; color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
-  .at { font-size: 11px; }
+  .at { font-size: 10.5px; }
+
   .payload {
     margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-top: none;
-    border-radius: 0 0 6px 6px; background: #fbfaf6; font-size: 12px; color: var(--ink-soft);
+    border-radius: 0 0 6px 6px; background: #0b0b10; font-size: 11.5px; color: var(--ink-soft);
     max-height: 300px; overflow: auto; white-space: pre-wrap;
   }
 
-  .output { margin: 0 0 12px 20px; padding-left: 11px; border-left: 1px solid var(--line); }
+  .output { margin: 0 0 12px 18px; padding-left: 11px; border-left: 1px solid var(--line); }
+  .output pre { margin: 0; font-size: 12px; line-height: 1.62; color: var(--ink-soft); white-space: pre-wrap; word-break: break-word; }
   .output.bad { border-left-color: var(--danger); }
-  .output pre {
-    margin: 0; font-size: 12.5px; line-height: 1.6; color: var(--ink-soft);
-    white-space: pre-wrap; word-break: break-word;
-  }
-  .output pre.clipped:not(.open) {
-    max-height: 168px;
-    overflow: hidden;
-    mask-image: linear-gradient(#000 62%, transparent);
-  }
   .output.bad pre { color: var(--danger); }
-  .more { font-size: 11px; color: var(--primary); margin-top: 4px; }
+  .output pre.clipped:not(.open) {
+    max-height: 168px; overflow: hidden;
+    mask-image: linear-gradient(#000 58%, transparent);
+  }
+  .more { font-size: 10.5px; color: var(--accent); margin-top: 5px; letter-spacing: 0.04em; }
+  .more:hover { text-decoration: underline; }
 
-  .note { font-size: 11.5px; color: var(--ink-faint); margin: 0 0 10px 20px; }
+  .note { margin: 6px 0 6px 18px; font-size: 11px; color: var(--ink-faint); border-left: 1px solid var(--line); padding-left: 10px; }
 
-  .raw { margin: 4px 0 10px 20px; font-size: 11.5px; color: var(--ink-faint); }
-  .raw summary { cursor: pointer; }
-  .raw pre { white-space: pre-wrap; font-size: 11px; color: var(--ink-soft); }
+  .raw { margin: 8px 0 8px 18px; }
+  .raw summary { font-size: 11px; color: var(--ink-faint); cursor: pointer; }
+  .raw pre { margin: 6px 0 0; padding: 10px; background: #0b0b10; border: 1px solid var(--line); border-radius: 6px; font-size: 11.5px; color: var(--ink-soft); overflow-x: auto; }
 </style>

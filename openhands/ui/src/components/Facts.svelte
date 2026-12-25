@@ -11,7 +11,7 @@
   });
 </script>
 
-<aside class="facts">
+<aside class="facts scroll">
   <section>
     <span class="eyebrow">run</span>
     <dl class="mono">
@@ -27,12 +27,15 @@
     <span class="eyebrow">repo</span>
     <p class="value mono">{harness.active?.selected_repository ?? 'not attached'}</p>
     <p class="value mono faint">{harness.active?.selected_branch ?? 'default branch'}</p>
+    {#if harness.active?.selected_repository}
+      <a class="link mono" href="https://github.com/{harness.active.selected_repository}" target="_blank" rel="noreferrer">github ↗</a>
+    {/if}
   </section>
 
   <section>
     <span class="eyebrow">model</span>
-    <p class="value mono">{harness.active?.llm_model?.replace('text-completion-openai/', '') ?? 'set in settings'}</p>
-    <a class="link mono" href="/legacy/settings" target="_blank" rel="noreferrer">change ↗</a>
+    <p class="value mono">{(harness.active?.llm_model ?? harness.llm.model ?? 'unset').replace('text-completion-openai/', '')}</p>
+    <button class="link mono" onclick={() => (harness.settingsOpen = true)}>change</button>
   </section>
 
   <section>
@@ -44,13 +47,18 @@
           <li title={file}>{file}</li>
         {/each}
       </ul>
+      <button class="link mono" onclick={() => (harness.diffOpen = true)}>open diff</button>
     {:else}
       <p class="value mono faint">clean</p>
+      <button class="link mono" onclick={() => void harness.loadDiff()}>refresh</button>
     {/if}
-    <button class="link mono" onclick={() => harness.loadDiff()}>refresh</button>
   </section>
 
   {#if harness.active}
+    <section>
+      <span class="eyebrow">workspace</span>
+      <a class="link mono" href="/legacy/conversations/{harness.active.id}" target="_blank" rel="noreferrer">files + vs code ↗</a>
+    </section>
     <section class="danger">
       <button class="link mono" onclick={() => harness.remove(harness.active!.id)}>delete this run</button>
     </section>
@@ -58,20 +66,19 @@
 </aside>
 
 <style>
-  .facts { width: var(--facts); flex: none; border-left: 1px solid var(--line); padding: 16px 18px; overflow-y: auto; background: var(--canvas); }
+  .facts { width: var(--facts); flex: none; border-left: 1px solid var(--line); padding: 16px 18px 24px; background: var(--bg); }
   section { margin-bottom: 22px; }
   dl { margin: 8px 0 0; font-size: 12px; }
   dl div { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dotted var(--line); }
   dt { color: var(--ink-faint); }
   dd { margin: 0; color: var(--ink); }
-  .value { margin: 7px 0 2px; font-size: 12.5px; overflow-wrap: anywhere; }
+  .value { margin: 7px 0 2px; font-size: 12px; overflow-wrap: anywhere; color: var(--ink); }
   .ok { color: var(--success); }
   .no { color: var(--danger); }
-  .files { list-style: none; margin: 8px 0 0; padding: 0; font-size: 11.5px; color: var(--ink-soft); }
+  .files { list-style: none; margin: 8px 0 0; padding: 0; font-size: 11px; color: var(--ink-soft); }
   .files li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 0; }
-  .link { display: inline-block; margin-top: 8px; font-size: 11px; color: var(--primary); text-decoration: none; }
+  .link { display: inline-block; margin-top: 8px; font-size: 10.5px; color: var(--accent); text-decoration: none; }
   .link:hover { text-decoration: underline; }
-  .danger { margin-top: auto; }
   .danger .link { color: var(--ink-faint); }
   .danger .link:hover { color: var(--danger); }
   @media (max-width: 1180px) { .facts { display: none; } }

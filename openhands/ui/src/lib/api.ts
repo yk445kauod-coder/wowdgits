@@ -82,6 +82,43 @@ export const loadDiff = async (conversation: Conversation): Promise<string> => {
   return typeof body === 'string' ? body : (body.diff ?? '');
 };
 
+export type LlmSettings = {
+  model?: string | null;
+  base_url?: string | null;
+  api_key?: string | null;
+  native_tool_calling?: boolean | null;
+};
+
+export const loadLlm = async (): Promise<LlmSettings> => {
+  const settings = await json<{ agent_settings?: { llm?: LlmSettings } }>(
+    await fetch('/api/v1/settings', { headers: { Accept: 'application/json' } })
+  );
+  return settings.agent_settings?.llm ?? {};
+};
+
+export const saveLlm = async (patch: LlmSettings): Promise<void> => {
+  await json(
+    await fetch('/api/v1/settings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ agent_settings_diff: { llm: patch } })
+    })
+  );
+};
+
+export type Repo = { full_name: string; main_branch?: string | null; git_provider?: string };
+
+export const loadRepos = async (): Promise<Repo[]> => {
+  try {
+    const body = await json<{ items?: Repo[] }>(
+      await fetch('/api/v1/git/repositories/search?provider=github&limit=100', { headers: { Accept: 'application/json' } })
+    );
+    return body.items ?? [];
+  } catch {
+    return [];
+  }
+};
+
 export const watchEvents = (
   conversation: Conversation,
   onEvent: (event: RawEvent) => void,

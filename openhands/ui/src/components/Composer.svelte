@@ -2,9 +2,10 @@
   import { harness } from '../lib/harness.svelte';
 
   let { focusToken = 0 }: { focusToken?: number } = $props();
-  let text = $state('');
+
   const lastRepo = () =>
     harness.conversations.find((conversation) => conversation.selected_repository)?.selected_repository ?? '';
+  let text = $state('');
   let repo = $state('');
   let branch = $state('');
   let field = $state<HTMLTextAreaElement | null>(null);
@@ -28,9 +29,10 @@
     if (!value || harness.busy) return;
     text = '';
     queueMicrotask(grow);
+    const fresh = !harness.active;
     if (harness.active) await harness.send(value);
     else await harness.create(value, repo.trim() || undefined, branch.trim() || undefined);
-    if (!harness.active) repo = lastRepo();
+    if (fresh) repo = lastRepo();
   };
 
   const keydown = (event: KeyboardEvent) => {
@@ -54,14 +56,17 @@
     ></textarea>
     <div class="controls">
       {#if !harness.active}
-        <input class="target mono" bind:value={repo} placeholder="owner/repo" aria-label="Repository" />
+        <input class="target mono" list="repos" bind:value={repo} placeholder="owner/repo" aria-label="Repository" />
+        <datalist id="repos">
+          {#each harness.repos as r (r.full_name)}
+            <option value={r.full_name}>{r.main_branch ?? ''}</option>
+          {/each}
+        </datalist>
         <input class="target mono narrow" bind:value={branch} placeholder="branch" aria-label="Branch" />
       {/if}
       <span class="spacer"></span>
       {#if harness.running}
-        <button class="stop" onclick={() => harness.stop()}>
-          <span class="mono">■ stop</span>
-        </button>
+        <button class="stop" onclick={() => harness.stop()}><span class="mono">■ stop</span></button>
       {:else}
         <button class="run" onclick={submit} disabled={!text.trim() || harness.busy} aria-label="Run">
           {#if harness.busy}
@@ -73,46 +78,43 @@
       {/if}
     </div>
   </div>
-  <p class="hint mono">⏎ run · ⇧⏎ newline · ⌘K commands</p>
+  <p class="hint mono">⏎ run · ⇧⏎ newline · ⌘K commands · esc stop</p>
 </section>
 
 <style>
   .composer { padding: 0 40px 18px; position: relative; }
   .box {
-    background: var(--surface);
-    border: 1px solid var(--line-strong);
-    border-radius: 12px;
-    padding: 12px 12px 10px 16px;
-    box-shadow: 0 1px 0 rgba(17, 24, 39, 0.04);
+    background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px;
+    padding: 13px 13px 10px 16px; transition: border-color .12s ease;
   }
-  .box:focus-within { border-color: var(--ink); }
+  .box:focus-within { border-color: var(--accent); }
   textarea {
     width: 100%; border: none; resize: none; outline: none; background: transparent;
-    font: inherit; font-size: 16px; line-height: 1.55; color: var(--ink); max-height: 220px;
+    font: inherit; font-size: 15.5px; line-height: 1.55; color: var(--ink); max-height: 220px;
   }
   textarea::placeholder { color: var(--ink-faint); }
   .controls { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
   .spacer { flex: 1; }
   .target {
-    border: 1px solid var(--line); border-radius: 999px; height: 28px; padding: 0 12px;
-    font-size: 11.5px; color: var(--ink-soft); background: var(--canvas); width: 190px;
+    border: 1px solid var(--line); border-radius: 6px; height: 28px; padding: 0 10px;
+    font-size: 11.5px; color: var(--ink-soft); background: var(--panel-2); width: 200px;
   }
   .target.narrow { width: 110px; }
+  .target:focus { border-color: var(--accent); outline: none; }
   .run {
-    width: 40px; height: 40px; border-radius: 999px; background: var(--primary); color: #fff;
-    display: grid; place-items: center; font-size: 18px; transition: transform .12s ease, opacity .12s ease;
+    width: 40px; height: 40px; border-radius: 8px; background: var(--accent); color: #1a0a03;
+    display: grid; place-items: center; font-size: 18px; font-weight: 700;
+    transition: transform .12s ease, opacity .12s ease;
   }
   .run:hover:not(:disabled) { transform: translateY(-1px); }
-  .run:disabled { opacity: .35; cursor: not-allowed; }
-  .stop {
-    height: 40px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-strong);
-    background: var(--canvas); font-size: 12px;
-  }
+  .run:disabled { opacity: .32; cursor: not-allowed; }
+  .stop { height: 40px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line-strong); font-size: 12px; }
   .stop:hover { border-color: var(--danger); color: var(--danger); }
   .small { font-size: 11px; }
   .hint { margin: 8px 2px 0; font-size: 10.5px; color: var(--ink-faint); text-align: right; }
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     .composer { padding: 0 16px 12px; }
     .target { display: none; }
+    .hint { display: none; }
   }
 </style>

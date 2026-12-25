@@ -1,10 +1,37 @@
 import * as api from './api';
+import type { LlmSettings, Repo } from './api';
 import { span, toRow, toolCount } from './events';
 import type { Conversation, RawEvent, Row } from './types';
 
 const byNewest = (a: Conversation, b: Conversation) => (b.created_at ?? '').localeCompare(a.created_at ?? '');
 
 const NAMES = 'harness.names';
+const LOG = (id: string) => `harness.log.${id}`;
+const LOG_LIMIT = 400;
+
+// transcripts live inside the sandbox: once it is reaped the server returns
+// nothing, so the last view of a run is kept here
+const readLog = (id: string): Row[] => {
+  try {
+    const rows = JSON.parse(localStorage.getItem(LOG(id)) ?? '[]') as Row[];
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeLog = (id: string, rows: Row[]) => {
+  try {
+    const trimmed = rows.slice(-LOG_LIMIT).map((row) => ({
+      ...row,
+      ...('text' in row && typeof row.text === 'string' ? { text: row.text.slice(0, 4000) } : {}),
+      ...('body' in row && typeof row.body === 'string' ? { body: row.body.slice(0, 4000) } : {})
+    }));
+    localStorage.setItem(LOG(id), JSON.stringify(trimmed));
+  } catch {
+    void 0;
+  }
+};
 
 const readNames = (): Record<string, string> => {
   try {
@@ -25,6 +52,11 @@ class Harness {
   diff = $state('');
   showFacts = $state(true);
   names = $state<Record<string, string>>(readNames());
+  llm = $state<LlmSettings>({});
+  cached = $state(false);
+  repos = $state<Repo[]>([]);
+  settingsOpen = $state(false);
+  diffOpen = $state(false);
 
   #events = new Map<string, RawEvent>();
   #socketOff: (() => void) | null = null;
@@ -52,6 +84,8 @@ class Harness {
 
   async boot() {
     await this.refresh();
+    void api.loadLlm().then((llm) => (this.llm = llm)).catch(() => void 0);
+    void api.loadRepos().then((repos) => (this.repos = repos)).catch(() => void 0);
     if (!this.activeId && this.conversations[0]) this.open(this.conversations[0].id);
     this.#poll = setInterval(() => void this.refresh(), 6000);
   }
@@ -93,7 +127,8 @@ class Harness {
     this.#socketOff?.();
     this.activeId = id;
     this.#events.clear();
-    this.rows = [];
+    this.rows = readLog(id);
+    this.cached = this.rows.length > 0;
     this.diff = '';
     this.error = null;
 
@@ -139,7 +174,13 @@ class Harness {
       if (row) rows.push(row);
     }
     rows.sort((a, b) => (a.at ?? '').localeCompare(b.at ?? ''));
-    this.rows = rows;
+    // the tape is a keyed list; an undefined or repeated key collapses the run
+    // into a single row, so every row gets a stable unique one
+    this.rows = rows.map((row, index) => ({ ...row, key: row.key || `${row.type}:${row.at ?? 'x'}:${index}` }));
+    if (rows.length) {
+      this.cached = false;
+      if (this.activeId) writeLog(this.activeId, rows);
+    }
   }
 
   async create(task: string, repository?: string, branch?: string) {
@@ -189,6 +230,11 @@ class Harness {
     if (this.activeId === id) this.activeId = null;
     await this.refresh();
     if (!this.activeId && this.conversations[0]) this.open(this.conversations[0].id);
+  }
+
+  async saveLlm(patch: LlmSettings) {
+    await api.saveLlm(patch);
+    this.llm = { ...this.llm, ...patch };
   }
 
   async loadDiff() {
