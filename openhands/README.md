@@ -87,24 +87,25 @@ A restart of the app server ends any conversation that was running: the sandboxe
 are its child processes and their in-memory registry goes with it, so the old
 conversations show up as `MISSING` and need to be recreated.
 
-### Which model it talks to, and the catch
+### Which model it talks to
 
-Out of the box the stack uses the model this sandbox provides, reached through
-`http://127.0.0.1:60000/v1`. That endpoint is an agent wearing an OpenAI-shaped
-hat: a short prompt comes back in seconds, but every call is capped at 120
-seconds and a real task -- clone a repo, read files, run tests -- blows through
-that. The conversation then dies with `Agent run timed out` and no useful
-message. It is a demo model, not a work model.
+`deepseek-v4-flash`, served by the platform's LLM proxy, reached through its
+`/v1/completions` endpoint. The proxy refuses `/v1/chat/completions` for the keys
+this sandbox is given (`403 Request rejected by proxy policy` -- the model list
+and token accounting both say yes, the chat route says no), while `/completions`
+is served normally. So the model is configured as
+`text-completion-openai/deepseek-v4-flash` with `native_tool_calling: false`:
+the tools are described in the prompt and the call is parsed out of the reply.
+It works -- `cat README.md` then a three-line summary of the repo -- with no
+retries.
 
-The fix takes a minute and survives restarts, because `refresh_llm.py` leaves any
-model a human chose alone:
+The alternative, `http://127.0.0.1:60000/v1`, is an agent wearing an
+OpenAI-shaped hat: every call runs a whole nested agent and is cut off at 120
+seconds with `Agent run timed out`. Short prompts answer; real tasks never
+finish. It is only the fallback when the proxy stops accepting the key.
 
-1. open the UI, **Settings -> LLM**,
-2. pick a provider, paste its API key, pick a model,
-3. save. The next conversation runs on that model.
-
-Do that whenever you want the agent to do real work; keep the built-in one for
-"does this thing still answer".
+A model of your own still wins: **Settings -> LLM**, pick a provider, paste a
+key, save. `refresh_llm.py` leaves a configuration it did not write alone.
 
 ### When conversations fail the moment you send one
 

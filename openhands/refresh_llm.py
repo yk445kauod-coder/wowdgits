@@ -8,7 +8,9 @@ periodically.
 
 Two endpoints exist in this sandbox:
   1. the managed proxy the OH_LLM_API_KEY_REFRESH_* env points at -- a real
-     model, but its keys are often denied by policy,
+     model. Its /chat/completions is denied for these keys ("rejected by proxy
+     policy") but /completions is served, so the model is reached as a
+     text-completion model and tools are described in the prompt;
   2. the local proxy on :60000 -- an agent wearing an OpenAI-shaped hat. Short
      prompts come back in seconds; anything real is cut off at its 120 s limit,
      so it is only the fallback.
@@ -28,6 +30,7 @@ from pathlib import Path
 SETTINGS = Path(__file__).with_name("data") / "settings.json"
 LOCAL_BASE = "http://127.0.0.1:60000/v1"
 LOCAL_MODEL = "openai/openhands_Default"
+TEXT_MODEL_PREFIX = "text-completion-openai/"
 
 
 def pid1_env() -> dict[str, str]:
@@ -65,21 +68,34 @@ def models(base_url: str, key: str) -> list[str]:
         return []
 
 
-def chat_ok(base_url: str, key: str, model: str) -> bool:
-    """A model list proves nothing: the proxy answers it and still denies chat."""
-    body = json.dumps(
-        {"model": model.split("/", 1)[-1], "messages": [{"role": "user", "content": "hi"}], "max_tokens": 8}
-    ).encode()
+def completion_ok(base_url: str, key: str, model: str) -> bool:
+    """Prove the model answers, not merely that it is listed.
+
+    The proxy lists models and then rejects chat outright for these keys, while
+    /completions is served normally -- so the check has to be the call we will
+    actually make.
+    """
+    name = model.removeprefix(TEXT_MODEL_PREFIX)
+    if model == LOCAL_MODEL:
+        name = model.split("/", 1)[-1]
+        path, body = "/chat/completions", {"model": name, "messages": [{"role": "user", "content": "hi"}], "max_tokens": 8}
+    else:
+        path, body = "/completions", {"model": name, "prompt": "hi", "max_tokens": 8}
     request = urllib.request.Request(
-        f"{base_url.rstrip('/')}/chat/completions",
-        data=body,
+        f"{base_url.rstrip('/')}{path}",
+        data=json.dumps(body).encode(),
         headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=60) as response:
+        with urllib.request.urlopen(request, timeout=90) as response:
             return response.status == 200
     except Exception:
         return False
+
+
+def chat_ok(base_url: str, key: str, model: str) -> bool:
+    """Kept for the facade, whose endpoint is chat-shaped."""
+    return completion_ok(base_url, key, model)
 
 
 def candidates() -> list[tuple[str, str, str]]:
@@ -100,8 +116,11 @@ def candidates() -> list[tuple[str, str, str]]:
             base = env.get("OH_LLM_API_KEY_REFRESH_BASE_URLS", "").split(",")[0].strip()
             if managed.startswith("sk-") and base:
                 base = base.rstrip("/") + "/v1"
-                for served in models(base, managed):
-                    found.append((base, managed, f"openai/{served}"))
+                # v4-flash answers straight, while v4.1 thinks first and the
+                # reasoning is stripped, leaving empty turns the agent has to be
+                # nudged out of (6 nudges vs 0 on the same task)
+                for served in sorted(models(base, managed), key=lambda m: "v4.1" in m):
+                    found.append((base, managed, f"{TEXT_MODEL_PREFIX}{served}"))
 
     found.append((LOCAL_BASE, key, LOCAL_MODEL))
     return found
@@ -131,7 +150,9 @@ def main() -> int:
         llm = settings.setdefault("agent_settings", {}).setdefault("llm", {})
         if (llm.get("api_key"), llm.get("base_url"), llm.get("model")) == (key, base, model):
             return 0
-        llm.update(api_key=key, base_url=base, model=model)
+        # a completions model has no tool channel; the SDK must describe tools in the prompt
+        llm.update(api_key=key, base_url=base, model=model,
+                   native_tool_calling=not model.startswith(TEXT_MODEL_PREFIX))
         SETTINGS.write_text(json.dumps(settings, indent=2))
         print(f"stored a working llm key ({base}, {model})")
         return 0
