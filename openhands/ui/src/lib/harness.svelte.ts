@@ -7,7 +7,11 @@ const byNewest = (a: Conversation, b: Conversation) => (b.created_at ?? '').loca
 
 const raw = (err: unknown) => (err instanceof Error ? err.message : String(err));
 
-const gone = (err: unknown) => /sandbox not found|no sandbox|410\b/i.test(raw(err));
+const gone = (err: unknown) =>
+  /sandbox not found|no sandbox|conversation not found|410\b/i.test(raw(err));
+
+const transport = (err: unknown) =>
+  /sandbox unreachable|not answering|ECONNREFUSED|Failed to fetch|NetworkError/i.test(raw(err));
 
 const describe = (err: unknown): string => {
   const text = raw(err);
@@ -21,7 +25,9 @@ const describe = (err: unknown): string => {
 };
 
 const NAMES = 'harness.names';
-const LOG = (id: string) => `harness.log.${id}`;
+// v2: earlier builds cached transcripts keyed only by run id, so events from
+// the run that held the sandbox before could land in another run's copy
+const LOG = (id: string) => `harness.log.v4.${id}`;
 const LOG_LIMIT = 400;
 
 // transcripts live inside the sandbox: once it is reaped the server returns
@@ -78,6 +84,8 @@ class Harness {
   apiOk = $state(true);
   busy = $state(false);
   error = $state<string | null>(null);
+  // a banner about an unreachable sandbox is only true until the next event
+  #transport = false;
   diff = $state('');
   showFacts = $state(true);
   names = $state<Record<string, string>>(readNames());
@@ -304,34 +312,50 @@ class Harness {
     }
 
     this.link = 'connecting';
+    // events only belong to the run that asked for them: a socket can outlive a
+    // switch and a slow archive reply can land after one
+    const ingest = (event: RawEvent) => {
+      if (this.activeId !== conversation.id) return;
+      this.#ingest(event);
+    };
+
     // a fresh sandbox answers "not found" for the first seconds; only call a run
     // archived once a few tries and the archive both came up empty
     void (async () => {
       const tries = this.status === 'running' || this.status === 'waiting' ? 5 : 2;
+      let unreachable: unknown = null;
       for (let i = 0; i < tries; i++) {
         if (this.activeId !== conversation.id) return;
         try {
           const events = await api.loadEvents(conversation);
           if (events.length) {
-            events.forEach((event) => this.#ingest(event));
+            events.forEach(ingest);
             this.#flush();
             this.dead = false;
+            this.#clearTransport();
             return;
           }
         } catch (err) {
-          if (!gone(err)) {
+          // a reaped sandbox and one that stopped answering both leave the copy
+          // on disk as the only witness, so neither is worth giving up for
+          if (!gone(err) && !transport(err)) {
             this.error = describe(err);
             return;
           }
+          if (transport(err)) unreachable = err;
         }
         if (i < tries - 1) await new Promise((resolve) => setTimeout(resolve, 2500));
       }
       if (this.activeId !== conversation.id) return;
       const archived = await api.loadArchive(conversation.id).catch(() => [] as RawEvent[]);
       if (archived.length) {
-        archived.forEach((event) => this.#ingest(event));
+        archived.forEach(ingest);
         this.#flush();
         this.cached = true;
+        this.#clearTransport();
+      } else if (unreachable) {
+        this.error = describe(unreachable);
+        this.#transport = true;
       }
       // a run the server still calls running may simply be slow to answer
       if (!this.running) this.dead = true;
@@ -341,7 +365,8 @@ class Harness {
       conversation,
       (event) => {
         this.dead = false;
-        this.#ingest(event);
+        this.#clearTransport();
+        ingest(event);
         this.#scheduled ||= Promise.resolve().then(() => {
           this.#scheduled = null;
           this.#flush();
@@ -355,6 +380,12 @@ class Harness {
   }
 
   #scheduled: Promise<void> | null = null;
+
+  #clearTransport() {
+    if (!this.#transport) return;
+    this.#transport = false;
+    this.error = null;
+  }
 
   #ingest(event: RawEvent) {
     const key = String(event.id ?? `${event.kind}:${event.timestamp}`);
