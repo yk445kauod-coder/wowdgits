@@ -70,6 +70,7 @@ class Harness {
   ready = $state(false);
   repos = $state<Repo[]>([]);
   diffOpen = $state(false);
+  panel = $state<'run' | 'files' | 'term'>('run');
 
   #events = new Map<string, RawEvent>();
   #socketOff: (() => void) | null = null;

@@ -58,7 +58,7 @@
   {#if harness.active}
     <section>
       <span class="eyebrow">workspace</span>
-      <a class="link mono" href="/classic/conversations/{harness.active.id}" target="_blank" rel="noreferrer">files + vs code ↗</a>
+      <button class="link mono" onclick={() => (harness.panel = 'files')}>browse the workspace →</button>
     </section>
     <section class="danger">
       <button class="link mono" onclick={() => harness.remove(harness.active!.id)}>delete this run</button>

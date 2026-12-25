@@ -1,7 +1,7 @@
 import * as api from './api';
 import type { LlmSettings, Profile, Secret, SettingsScalars, Skill } from './api';
 
-export type Section = 'model' | 'profiles' | 'github' | 'secrets' | 'skills' | 'limits';
+export type Section = 'model' | 'profiles' | 'github' | 'mcp' | 'secrets' | 'skills' | 'limits';
 
 class SettingsStore {
   open = $state(false);
@@ -17,6 +17,10 @@ class SettingsStore {
 
   get llm(): LlmSettings {
     return this.scalars.agent_settings?.llm ?? {};
+  }
+
+  get mcp(): Record<string, unknown> {
+    return this.scalars.agent_settings?.mcp_config ?? {};
   }
 
   get githubTokenSet(): boolean {

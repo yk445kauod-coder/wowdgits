@@ -16,6 +16,7 @@ a private port.
 import asyncio
 import json
 import os
+import shlex
 import sqlite3
 import time
 from pathlib import Path
@@ -238,6 +239,157 @@ async def _archive_events(request: web.Request) -> web.Response:
     return web.json_response({'items': _archive(conversation_id)})
 
 
+LIST_SCRIPT = """
+import json, os, sys
+root = os.path.abspath(sys.argv[1])
+items = []
+try:
+    with os.scandir(root) as scan:
+        for entry in scan:
+            try:
+                stat = entry.stat(follow_symlinks=False)
+            except OSError:
+                continue
+            items.append({
+                'name': entry.name,
+                'dir': entry.is_dir(),
+                'size': stat.st_size,
+                'at': int(stat.st_mtime),
+            })
+except OSError as exc:
+    print(json.dumps({'path': root, 'error': str(exc)}))
+    raise SystemExit(0)
+items.sort(key=lambda item: (not item['dir'], item['name'].lower()))
+print(json.dumps({'path': root, 'items': items}))
+"""
+
+TEXT_SUFFIXES = {
+    '.py', '.js', '.ts', '.svelte', '.json', '.md', '.txt', '.yml', '.yaml', '.toml',
+    '.cfg', '.ini', '.css', '.html', '.sh', '.rs', '.go', '.java', '.c', '.h', '.sql',
+    '.csv', '.log', '.env', '.lock', '.gitignore', '.dockerfile', '',
+}
+READ_LIMIT = 512 * 1024
+
+
+_keys: dict[str, str] = {}
+_keys_at = 0.0
+
+
+async def _session_keys() -> dict[str, str]:
+    """Agent servers demand the sandbox's session key; only the app server has it."""
+    global _keys_at
+    if time.monotonic() - _keys_at < 10 and _keys:
+        return _keys
+    assert _session is not None
+    try:
+        async with _session.get(f'{APP_SERVER}/api/v1/sandboxes/search?limit=100') as res:
+            body = await res.json()
+    except Exception:
+        return _keys
+    fresh: dict[str, str] = {}
+    for sandbox in body.get('items') or []:
+        key = sandbox.get('session_api_key')
+        for exposed in sandbox.get('exposed_urls') or []:
+            if key and exposed.get('name') == 'AGENT_SERVER':
+                fresh[str(exposed.get('url', '')).rstrip('/')] = key
+    _keys.update(fresh)
+    _keys_at = time.monotonic()
+    return _keys
+
+
+def _agent_base(conversation_id: str) -> str | None:
+    mapping, _ = _refresh()
+    return mapping.get(conversation_id)
+
+
+async def _sandbox(conversation_id: str, method: str, path: str, request: web.Request, **kwargs):
+    base = _agent_base(conversation_id)
+    if not base:
+        return web.json_response({'detail': 'no sandbox recorded for this run'}, status=404)
+    assert _session is not None
+    headers = {k: v for k, v in request.headers.items() if k.lower() not in HOP_BY_HOP}
+    key = (await _session_keys()).get(base)
+    if key:
+        headers['X-Session-API-Key'] = key
+    try:
+        return await _session.request(method, f'{base}{path}', headers=headers, **kwargs)
+    except Exception as exc:
+        return web.json_response({'detail': f'sandbox unreachable: {exc}'}, status=502)
+
+
+async def _workspace_files(request: web.Request) -> web.Response:
+    conversation_id = request.match_info['conversation_id']
+    path = request.query.get('path') or '/workspace/project'
+    command = f"python3 - {shlex.quote(path)} <<'PY'\n{LIST_SCRIPT.strip()}\nPY"
+    upstream = await _sandbox(
+        conversation_id, 'POST', '/api/bash/execute_bash_command', request,
+        json={'command': command, 'timeout': 30},
+    )
+    if isinstance(upstream, web.Response):
+        return upstream
+    try:
+        body = await upstream.json()
+    finally:
+        upstream.release()
+    if body.get('exit_code') not in (0, None) or not body.get('stdout'):
+        return web.json_response({'detail': body.get('stderr') or 'could not list that path'}, status=400)
+    try:
+        return web.json_response(json.loads(body['stdout'].strip().splitlines()[-1]))
+    except (ValueError, IndexError):
+        return web.json_response({'detail': 'unreadable listing'}, status=502)
+
+
+async def _workspace_file(request: web.Request) -> web.Response:
+    conversation_id = request.match_info['conversation_id']
+    path = request.query.get('path') or ''
+    if not path.startswith('/'):
+        return web.json_response({'detail': 'absolute paths only'}, status=400)
+    suffix = Path(path).suffix.lower()
+    if suffix not in TEXT_SUFFIXES and Path(path).name.lower() not in ('makefile', 'dockerfile', 'license'):
+        return web.json_response({'detail': f'{suffix or "binary"} is not shown here'}, status=415)
+    upstream = await _sandbox(
+        conversation_id, 'GET', '/api/file/download', request, params={'path': path}
+    )
+    if isinstance(upstream, web.Response):
+        return upstream
+    try:
+        raw = await upstream.read()
+        status = upstream.status
+    finally:
+        upstream.release()
+    if status != 200:
+        return web.json_response({'detail': 'could not read that file'}, status=status)
+    text = raw[:READ_LIMIT].decode('utf-8', 'replace')
+    return web.json_response({
+        'path': path,
+        'text': text,
+        'truncated': len(raw) > READ_LIMIT,
+    })
+
+
+async def _workspace_bash(request: web.Request) -> web.Response:
+    conversation_id = request.match_info['conversation_id']
+    payload = await request.json()
+    command = str(payload.get('command') or '').strip()
+    if not command:
+        return web.json_response({'detail': 'empty command'}, status=400)
+    upstream = await _sandbox(
+        conversation_id, 'POST', '/api/bash/execute_bash_command', request,
+        json={'command': command, 'cwd': payload.get('cwd'), 'timeout': 120},
+    )
+    if isinstance(upstream, web.Response):
+        return upstream
+    try:
+        body = await upstream.json()
+    finally:
+        upstream.release()
+    return web.json_response({
+        'stdout': body.get('stdout') or '',
+        'stderr': body.get('stderr') or '',
+        'exit_code': body.get('exit_code'),
+    })
+
+
 async def _start_session(app: web.Application) -> None:
     global _session
     _session = ClientSession()
@@ -254,6 +406,9 @@ def make_app() -> web.Application:
     app.on_cleanup.append(_stop_session)
     app.router.add_get('/sockets/events/{conversation_id}', _socket)
     app.router.add_get('/api/archive/conversations/{conversation_id}/events', _archive_events)
+    app.router.add_get('/api/workspace/{conversation_id}/files', _workspace_files)
+    app.router.add_get('/api/workspace/{conversation_id}/file', _workspace_file)
+    app.router.add_post('/api/workspace/{conversation_id}/bash', _workspace_bash)
     app.router.add_route('*', '/{tail:.*}', _proxy)
     return app
 

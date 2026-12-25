@@ -2,6 +2,7 @@
   import { settings, type Section } from '../lib/settings.svelte';
   import GitHubPanel from './settings/GitHubPanel.svelte';
   import LimitsPanel from './settings/LimitsPanel.svelte';
+  import McpPanel from './settings/McpPanel.svelte';
   import ModelPanel from './settings/ModelPanel.svelte';
   import ProfilesPanel from './settings/ProfilesPanel.svelte';
   import SecretsPanel from './settings/SecretsPanel.svelte';
@@ -11,6 +12,7 @@
     { id: 'model', label: 'Model', blurb: 'model, endpoint, key' },
     { id: 'profiles', label: 'Profiles', blurb: 'saved models' },
     { id: 'github', label: 'GitHub', blurb: 'token, repositories' },
+    { id: 'mcp', label: 'MCP', blurb: 'tool servers' },
     { id: 'secrets', label: 'Secrets', blurb: 'tokens the sandbox gets' },
     { id: 'skills', label: 'Skills', blurb: 'what the agent can load' },
     { id: 'limits', label: 'Limits', blurb: 'budget, git identity' }
@@ -55,6 +57,8 @@
           <ProfilesPanel />
         {:else if settings.section === 'github'}
           <GitHubPanel />
+        {:else if settings.section === 'mcp'}
+          <McpPanel />
         {:else if settings.section === 'secrets'}
           <SecretsPanel />
         {:else if settings.section === 'skills'}

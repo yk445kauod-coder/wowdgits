@@ -128,6 +128,38 @@ export const loadRepos = async (): Promise<Repo[]> => {
   }
 };
 
+export type DirEntry = { name: string; dir: boolean; size: number; at: number };
+
+export const listDir = async (conversationId: string, path: string): Promise<{ path: string; items: DirEntry[] }> =>
+  json<{ path: string; items: DirEntry[] }>(
+    await fetch(`/api/workspace/${conversationId}/files?path=${encodeURIComponent(path)}`, {
+      headers: { Accept: 'application/json' }
+    })
+  );
+
+export const readFile = async (
+  conversationId: string,
+  path: string
+): Promise<{ text: string; truncated: boolean }> =>
+  json<{ text: string; truncated: boolean }>(
+    await fetch(`/api/workspace/${conversationId}/file?path=${encodeURIComponent(path)}`, {
+      headers: { Accept: 'application/json' }
+    })
+  );
+
+export const runBash = async (
+  conversationId: string,
+  command: string,
+  cwd?: string
+): Promise<{ stdout: string; stderr: string; exit_code: number | null }> =>
+  json<{ stdout: string; stderr: string; exit_code: number | null }>(
+    await fetch(`/api/workspace/${conversationId}/bash`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ command, cwd: cwd ?? null })
+    })
+  );
+
 export const watchEvents = (
   conversation: Conversation,
   onEvent: (event: RawEvent) => void,
@@ -180,7 +212,7 @@ export type SettingsScalars = {
   git_user_email?: string | null;
   disabled_skills?: string[] | null;
   provider_tokens_set?: Record<string, string | null> | null;
-  agent_settings?: { llm?: LlmSettings } | null;
+  agent_settings?: { llm?: LlmSettings; mcp_config?: Record<string, unknown> | null } | null;
   v1_enabled?: boolean | null;
 };
 
