@@ -7,8 +7,14 @@ instead of anything readable. boot.sh runs this first; supervise.sh re-runs it
 periodically.
 
 Two endpoints exist in this sandbox:
-  1. the local proxy (SESSION_API_KEY, model openhands_Default) -- cheap,
-  2. the managed proxy the OH_LLM_API_KEY_REFRESH_* env points at -- egress.
+  1. the managed proxy the OH_LLM_API_KEY_REFRESH_* env points at -- a real
+     model, but its keys are often denied by policy,
+  2. the local proxy on :60000 -- an agent wearing an OpenAI-shaped hat. Short
+     prompts come back in seconds; anything real is cut off at its 120 s limit,
+     so it is only the fallback.
+
+A key chosen by hand in the UI wins over both: the point of this script is to
+keep the stack from breaking on its own, not to overrule its owner.
 
     ./refresh_llm.py        # quiet on success
 """
@@ -27,6 +33,10 @@ LOCAL_MODEL = "openai/openhands_Default"
 def pid1_env() -> dict[str, str]:
     raw = open("/proc/1/environ", "rb").read().decode("utf-8", "replace").split("\0")
     return dict(line.split("=", 1) for line in raw if "=" in line)
+
+
+def merged_env() -> dict[str, str]:
+    return {**pid1_env(), **os.environ}
 
 
 def session_key() -> str:
@@ -55,6 +65,23 @@ def models(base_url: str, key: str) -> list[str]:
         return []
 
 
+def chat_ok(base_url: str, key: str, model: str) -> bool:
+    """A model list proves nothing: the proxy answers it and still denies chat."""
+    body = json.dumps(
+        {"model": model.split("/", 1)[-1], "messages": [{"role": "user", "content": "hi"}], "max_tokens": 8}
+    ).encode()
+    request = urllib.request.Request(
+        f"{base_url.rstrip('/')}/chat/completions",
+        data=body,
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=60) as response:
+            return response.status == 200
+    except Exception:
+        return False
+
+
 def candidates() -> list[tuple[str, str, str]]:
     """(base_url, api_key, model) options, most preferred first."""
     found: list[tuple[str, str, str]] = []
@@ -62,22 +89,30 @@ def candidates() -> list[tuple[str, str, str]]:
     if not key:
         return found
 
-    found.append((LOCAL_BASE, key, LOCAL_MODEL))
-
-    url = os.environ.get("OH_LLM_API_KEY_REFRESH_URL", "")
+    env = merged_env()
+    url = env.get("OH_LLM_API_KEY_REFRESH_URL", "")
     if url:
         status, body = get(url, {"X-Session-API-Key": key, "Accept": "application/json"})
         if status == 200:
             managed = body.strip()
             if managed.startswith("{"):
                 managed = json.loads(managed).get("api_key", "")
-            base = os.environ.get("OH_LLM_API_KEY_REFRESH_BASE_URLS", "").split(",")[0].strip()
+            base = env.get("OH_LLM_API_KEY_REFRESH_BASE_URLS", "").split(",")[0].strip()
             if managed.startswith("sk-") and base:
                 base = base.rstrip("/") + "/v1"
-                served = models(base, managed)
-                if served:
-                    found.append((base, managed, f"openai/{served[0]}"))
+                for served in models(base, managed):
+                    found.append((base, managed, f"openai/{served}"))
+
+    found.append((LOCAL_BASE, key, LOCAL_MODEL))
     return found
+
+
+def ours(llm: dict) -> bool:
+    base = (llm.get("base_url") or "").rstrip("/")
+    if base == LOCAL_BASE:
+        return True
+    known = merged_env().get("OH_LLM_API_KEY_REFRESH_BASE_URLS", "")
+    return bool(base) and base.startswith(tuple(b.strip().rstrip("/") for b in known.split(",") if b.strip()))
 
 
 def main() -> int:
@@ -85,10 +120,14 @@ def main() -> int:
         print(f"{SETTINGS} does not exist yet; nothing to update", file=sys.stderr)
         return 0
 
+    settings = json.loads(SETTINGS.read_text())
+    stored = settings.get("agent_settings", {}).get("llm", {})
+    if stored.get("api_key") and not ours(stored):
+        return 0  # a human picked this model; leave it alone
+
     for base, key, model in candidates():
-        if not models(base, key):
+        if not chat_ok(base, key, model):
             continue
-        settings = json.loads(SETTINGS.read_text())
         llm = settings.setdefault("agent_settings", {}).setdefault("llm", {})
         if (llm.get("api_key"), llm.get("base_url"), llm.get("model")) == (key, base, model):
             return 0
