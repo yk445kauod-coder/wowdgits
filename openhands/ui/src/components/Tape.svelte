@@ -16,12 +16,33 @@
 </script>
 
 <div class="tape scroll" bind:this={box} onscroll={onScroll}>
-  {#if harness.rows.length}
+  {#if harness.starting}
+    <div class="empty">
+      <h1>Starting.</h1>
+      <p class="mono note">{harness.starting}</p>
+    </div>
+  {:else if harness.rows.length}
     <div class="column">
       {#each harness.rows as row (row.key)}
         <RowView {row} />
       {/each}
-      {#if harness.cached}
+      {#if harness.dead}
+        <div class="gone">
+          <p class="gone-title">
+            {harness.status === 'finished' ? 'This run finished.' : "This run's sandbox was shut down."}
+          </p>
+          <p class="gone-body">
+            {harness.status === 'finished'
+              ? 'Its sandbox was released, so files and the shell are gone — the transcript above is the record.'
+              : 'The transcript above is the archived copy.'}
+            To keep working, start a new run — the repository is remembered.
+          </p>
+          <div class="gone-actions">
+            <button class="go" onclick={() => harness.startDraft(harness.active?.selected_repository ?? '')}>start a new run</button>
+            <button class="ghost" onclick={() => harness.reopen()}>try to reconnect</button>
+          </div>
+        </div>
+      {:else if harness.cached}
         <p class="cached mono">cached transcript — the sandbox is gone, this is the last view</p>
       {/if}
       {#if harness.running}
@@ -33,7 +54,23 @@
   {:else if harness.activeId}
     <div class="empty">
       <h1>{harness.running ? 'Starting…' : 'No transcript.'}</h1>
-      <p>{harness.running ? 'The sandbox is coming up; the first events land in a moment.' : 'This run recorded no events, or the sandbox was reaped before it could.'}</p>
+      {#if harness.dead}
+        <p>This run's sandbox was shut down and it recorded no events.</p>
+        <div class="gone-actions center">
+          <button class="go" onclick={() => harness.startDraft(harness.active?.selected_repository ?? '')}>start a new run</button>
+        </div>
+      {:else}
+        <p>{harness.running ? 'The sandbox is coming up; the first events land in a moment.' : 'This run has not recorded anything yet.'}</p>
+      {/if}
+    </div>
+  {:else if harness.draft}
+    <div class="empty">
+      <h1>New run.</h1>
+      <p>Say what should happen. Name a repository below if the work needs one.</p>
+      <dl class="keys mono">
+        <div><dt>⏎</dt><dd>start</dd></div>
+        <div><dt>⌘K</dt><dd>commands</dd></div>
+      </dl>
     </div>
   {:else if !harness.ready}
     <div class="empty"><p class="mono boot">reading runs…</p></div>
@@ -67,5 +104,18 @@
   .finished { letter-spacing: 0.06em; }
   .cached { margin: 0 0 14px; font-size: 10.5px; color: var(--beak); }
   .boot { font-size: 11px; color: var(--ink-faint); }
+  .note { margin-top: 10px; font-size: 12px; color: var(--ink-faint); }
+  .gone {
+    margin: 18px 0 0; padding: 14px 16px; border: 1px solid var(--line-strong);
+    border-radius: 9px; background: var(--panel);
+  }
+  .gone-title { margin: 0 0 5px; font-size: 13px; font-weight: 700; color: var(--ink); }
+  .gone-body { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); }
+  .gone-actions { display: flex; gap: 9px; margin-top: 12px; }
+  .gone-actions.center { justify-content: center; }
+  .go { padding: 8px 15px; font-size: 12.5px; font-weight: 700; border-radius: 7px; background: var(--accent); color: #1a0a03; }
+  .go:hover { filter: brightness(1.06); }
+  .ghost { padding: 8px 14px; font-size: 12px; color: var(--ink-soft); border: 1px solid var(--line-strong); border-radius: 7px; }
+  .ghost:hover { color: var(--ink); }
   @media (max-width: 900px) { .column, .empty { padding: 0 16px; } }
 </style>

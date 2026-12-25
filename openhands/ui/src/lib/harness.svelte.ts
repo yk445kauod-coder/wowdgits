@@ -5,6 +5,21 @@ import type { Conversation, RawEvent, Row } from './types';
 
 const byNewest = (a: Conversation, b: Conversation) => (b.created_at ?? '').localeCompare(a.created_at ?? '');
 
+const raw = (err: unknown) => (err instanceof Error ? err.message : String(err));
+
+const gone = (err: unknown) => /sandbox not found|no sandbox|410\b/i.test(raw(err));
+
+const describe = (err: unknown): string => {
+  const text = raw(err);
+  if (gone(err)) return "this run's sandbox is gone. the transcript is archived; start a new run to keep working.";
+  if (/sandbox unreachable|not answering|ECONNREFUSED|Failed to fetch|NetworkError/i.test(text))
+    return "the sandbox isn't answering. it may still be starting — try again in a moment.";
+  if (/never came up|failed to start|did not start/i.test(text)) return 'the sandbox did not start. check the model key, then try again.';
+  const status = text.match(/^(\d{3})\b/);
+  if (status) return `the harness answered ${status[1]}. nothing was lost — try again.`;
+  return text;
+};
+
 const NAMES = 'harness.names';
 const LOG = (id: string) => `harness.log.${id}`;
 const LOG_LIMIT = 400;
@@ -71,6 +86,10 @@ class Harness {
   repos = $state<Repo[]>([]);
   diffOpen = $state(false);
   panel = $state<'run' | 'files' | 'term'>('run');
+  draft = $state(false);
+  dead = $state(false);
+  starting = $state<string | null>(null);
+  draftRepo = $state('');
 
   #events = new Map<string, RawEvent>();
   #socketOff: (() => void) | null = null;
@@ -116,7 +135,7 @@ class Harness {
       try {
         this.open((withHistory ?? this.conversations[0]).id);
       } catch (err) {
-        this.error = err instanceof Error ? err.message : String(err);
+        this.error = describe(err);
       }
     }
     this.ready = true;
@@ -136,13 +155,9 @@ class Harness {
       this.apiOk = true;
       this.ready = true;
       if (this.activeId && list.length > 0 && !list.some((c) => c.id === this.activeId)) {
-        this.activeId = null;
-        this.rows = [];
-        this.#events.clear();
-        this.#socketOff?.();
+        // deleted elsewhere: land on a new chat, not on somebody else's run
+        this.startDraft();
       }
-      // a brand new run can miss one list page; snap back to the newest instead of idling
-      if (!this.activeId && list[0] && this.ready) this.open(list[0].id);
       const live = list.find((c) => c.id === this.activeId);
       if (live?.execution_status && this.status !== live.execution_status.toLowerCase()) {
         const previous = this.status;
@@ -151,7 +166,7 @@ class Harness {
       }
     } catch (err) {
       this.apiOk = false;
-      this.error = err instanceof Error ? err.message : String(err);
+      this.error = describe(err);
     }
     this.#sync();
   }
@@ -161,8 +176,32 @@ class Harness {
     this.#sync();
   }
 
-  open(id: string) {
-    if (this.activeId === id) return;
+  startDraft(repo = '') {
+    this.#socketOff?.();
+    this.#socketOff = null;
+    this.activeId = null;
+    this.active = null;
+    this.rows = [];
+    this.#events.clear();
+    this.cached = false;
+    this.diff = '';
+    this.error = null;
+    this.dead = false;
+    this.draft = true;
+    this.draftRepo = repo;
+    this.link = 'closed';
+    this.status = 'new';
+    this.running = false;
+  }
+
+  reopen() {
+    if (this.activeId) this.open(this.activeId, true);
+  }
+
+  open(id: string, force = false) {
+    if (this.activeId === id && !force) return;
+    this.draft = false;
+    this.dead = false;
     this.#socketOff?.();
     this.activeId = id;
     this.status = 'new';
@@ -177,19 +216,43 @@ class Harness {
     if (!conversation) return;
 
     this.link = 'connecting';
-    void api
-      .loadEvents(conversation)
-      .catch(() => [] as RawEvent[])
-      .then((events) => (events.length ? events : api.loadArchive(conversation.id).catch(() => [] as RawEvent[])))
-      .then((events) => {
-        events.forEach((e) => this.#ingest(e));
+    // a fresh sandbox answers "not found" for the first seconds; only call a run
+    // archived once a few tries and the archive both came up empty
+    void (async () => {
+      const tries = this.status === 'running' || this.status === 'waiting' ? 5 : 2;
+      for (let i = 0; i < tries; i++) {
+        if (this.activeId !== conversation.id) return;
+        try {
+          const events = await api.loadEvents(conversation);
+          if (events.length) {
+            events.forEach((event) => this.#ingest(event));
+            this.#flush();
+            this.dead = false;
+            return;
+          }
+        } catch (err) {
+          if (!gone(err)) {
+            this.error = describe(err);
+            return;
+          }
+        }
+        if (i < tries - 1) await new Promise((resolve) => setTimeout(resolve, 2500));
+      }
+      if (this.activeId !== conversation.id) return;
+      const archived = await api.loadArchive(conversation.id).catch(() => [] as RawEvent[]);
+      if (archived.length) {
+        archived.forEach((event) => this.#ingest(event));
         this.#flush();
-      })
-      .catch(() => void 0);
+        this.cached = true;
+      }
+      // a run the server still calls running may simply be slow to answer
+      if (!this.running) this.dead = true;
+    })();
 
     this.#socketOff = api.watchEvents(
       conversation,
       (event) => {
+        this.dead = false;
         this.#ingest(event);
         this.#scheduled ||= Promise.resolve().then(() => {
           this.#scheduled = null;
@@ -236,16 +299,21 @@ class Harness {
   async create(task: string, repository?: string, branch?: string) {
     this.busy = true;
     this.error = null;
+    this.starting = 'creating the conversation…';
     try {
-      const id = await api.startConversation({ task, repository, branch });
+      const id = await api.startConversation({ task, repository, branch }, (note) => (this.starting = note));
       this.names = { ...this.names, [id]: task.replace(/\s+/g, ' ').slice(0, 72) };
       localStorage.setItem(NAMES, JSON.stringify(this.names));
+      this.starting = 'connecting to the sandbox…';
       await this.refresh();
-      this.open(id);
+      this.open(id, true);
+      this.draftRepo = '';
       await this.refresh();
     } catch (err) {
-      this.error = err instanceof Error ? err.message : String(err);
+      this.error = describe(err);
+      this.draft = true;
     } finally {
+      this.starting = null;
       this.busy = false;
     }
   }
@@ -258,7 +326,12 @@ class Harness {
       await api.sendMessage(conversation, text);
       this.#patchActive({ ...conversation, execution_status: 'running' });
     } catch (err) {
-      this.error = err instanceof Error ? err.message : String(err);
+      if (gone(err)) {
+        this.dead = true;
+        this.error = null;
+      } else {
+        this.error = describe(err);
+      }
     }
   }
 
@@ -269,17 +342,26 @@ class Harness {
       await api.interrupt(conversation);
       this.#patchActive({ ...conversation, execution_status: 'paused' });
     } catch (err) {
-      this.error = err instanceof Error ? err.message : String(err);
+      this.error = describe(err);
     }
   }
 
   async remove(id: string) {
     const conversation = this.conversations.find((c) => c.id === id);
     if (!conversation) return;
-    await api.removeConversation(conversation);
-    if (this.activeId === id) this.activeId = null;
+    try {
+      await api.removeConversation(conversation);
+    } catch (err) {
+      this.error = describe(err);
+      return;
+    }
+    try {
+      localStorage.removeItem(LOG(id));
+    } catch {
+      void 0;
+    }
+    if (this.activeId === id) this.startDraft();
     await this.refresh();
-    if (!this.activeId && this.conversations[0]) this.open(this.conversations[0].id);
   }
 
   async loadDiff() {

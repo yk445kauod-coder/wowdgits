@@ -19,9 +19,11 @@
   // state directly, so mirror what it needs into local state on a tick
   let active = $state(false);
   let running = $state(false);
+  let dead = $state(false);
   const pull = () => {
     active = Boolean(harness.activeId);
     running = harness.running;
+    dead = harness.dead;
   };
   onMount(() => {
     pull();
@@ -33,6 +35,11 @@
     if (focusToken) field?.focus();
   });
 
+  // picking a repository in the rail starts a draft already pointed at it
+  $effect(() => {
+    if (harness.draftRepo) repo = harness.draftRepo;
+  });
+
   const grow = () => {
     if (!field) return;
     field.style.height = 'auto';
@@ -41,12 +48,12 @@
 
   const submit = async () => {
     const value = text.trim();
-    if (!value || harness.busy) return;
+    if (!value || harness.busy || harness.dead) return;
     text = '';
     queueMicrotask(grow);
     const fresh = !harness.active;
     if (harness.active) await harness.send(value);
-    else await harness.create(value, (repo || fallback).trim() || undefined, branch.trim() || undefined);
+    else await harness.create(value, repo.trim() || undefined, branch.trim() || undefined);
     if (fresh) repo = '';
   };
 
@@ -67,7 +74,14 @@
       {keydown}
       rows="1"
       dir="auto"
-      placeholder={active ? 'Say what to do next…' : 'What should the harness build?'}
+      placeholder={dead
+        ? harness.status === 'finished'
+          ? 'This run finished — start a new run to continue.'
+          : 'This run is over — start a new run to keep working.'
+        : active
+          ? 'Say what to do next…'
+          : 'What should the harness build?'}
+      disabled={dead}
       aria-label="Instruction"
     ></textarea>
     <div class="controls">
@@ -81,7 +95,11 @@
         <input class="target mono narrow" bind:value={branch} placeholder="branch" aria-label="Branch" />
       {/if}
       <span class="spacer"></span>
-      {#if running}
+      {#if dead}
+        <button class="stop" onclick={() => harness.startDraft(harness.active?.selected_repository ?? '')}>
+          <span class="mono">new run</span>
+        </button>
+      {:else if running}
         <button class="stop" onclick={() => harness.stop()}><span class="mono">■ stop</span></button>
       {:else}
         <button class="run" onclick={submit} disabled={!text.trim() || harness.busy} aria-label="Run">

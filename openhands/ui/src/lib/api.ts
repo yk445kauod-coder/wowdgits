@@ -30,11 +30,10 @@ export const loadArchive = async (conversationId: string): Promise<RawEvent[]> =
   return body.items ?? [];
 };
 
-export const startConversation = async (opts: {
-  task: string;
-  repository?: string;
-  branch?: string;
-}): Promise<string> => {
+export const startConversation = async (
+  opts: { task: string; repository?: string; branch?: string },
+  onProgress?: (note: string) => void
+): Promise<string> => {
   const started = await json<{ id: string }>(
     await fetch('/api/v1/app-conversations', {
       method: 'POST',
@@ -50,7 +49,10 @@ export const startConversation = async (opts: {
 
   type StartTask = { app_conversation_id?: string; status?: string; detail?: string };
 
+  onProgress?.(opts.repository ? `cloning ${opts.repository}…` : 'starting the sandbox…');
+
   for (let i = 0; i < 120; i++) {
+    if (i === 8) onProgress?.('still bringing the sandbox up…');
     const body = await json<StartTask[] | { items?: StartTask[] }>(
       await fetch(`/api/v1/app-conversations/start-tasks?ids=${started.id}`, { headers: { Accept: 'application/json' } })
     );

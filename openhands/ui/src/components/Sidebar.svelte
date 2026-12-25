@@ -64,7 +64,7 @@
 <aside class="side">
   <div class="top">
     <span class="eyebrow">sessions</span>
-    <button class="new" onclick={onNew} aria-label="New run" title="New run">+</button>
+    <button class="new" onclick={onNew} aria-label="New chat" title="New chat">+</button>
   </div>
 
   <label class="search">

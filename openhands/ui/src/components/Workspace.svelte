@@ -82,6 +82,10 @@
 <div class="work">
   {#if !harness.activeId}
     <p class="soft empty">open a run to browse its workspace.</p>
+  {:else if harness.dead}
+    <p class="soft empty">
+      this run's sandbox was released, so its files and shell are gone. the transcript still has every command it ran.
+    </p>
   {:else if harness.panel === 'files'}
     <div class="bar">
       <button class="crumb mono" onclick={() => void load(parent(path))} title="Up one level">↑</button>

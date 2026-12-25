@@ -56,15 +56,21 @@
 <div class="shell">
   <Header onPalette={() => (palette = true)} />
   <div class="body">
-    <Sidebar onNew={() => newRun()} onPickRepo={(repo) => newRun(repo)} />
+    <Sidebar onNew={() => harness.startDraft()} onPickRepo={(repo) => harness.startDraft(repo)} />
     <main class="stage">
       {#if harness.error}
-        <p class="error mono">{harness.error}</p>
+        <div class="error">
+          <p>{harness.error}</p>
+          <div class="error-actions">
+            <button class="mono" onclick={() => harness.reopen()}>retry</button>
+            <button class="mono" onclick={() => (harness.error = null)}>dismiss</button>
+          </div>
+        </div>
       {/if}
       <Tape />
       <Composer {focusToken} />
     </main>
-    {#if harness.showFacts}
+    {#if harness.showFacts && !harness.draft}
       <aside class="side">
         <nav class="tabs">
           {#each [['run', 'run'], ['files', 'files'], ['term', 'shell']] as [id, label] (id)}
@@ -96,8 +102,12 @@
   .tab.on { color: var(--accent); }
   .tab:hover { color: var(--ink); }
   .error {
-    margin: 10px 40px 0; padding: 9px 12px; font-size: 12px;
-    border: 1px solid #5b2020; color: var(--danger); background: #170b0b; border-radius: 6px;
+    display: flex; align-items: center; gap: 14px; margin: 10px 40px 0; padding: 9px 12px;
+    font-size: 12.5px; border: 1px solid #5b2020; color: var(--danger); background: #170b0b; border-radius: 6px;
   }
+  .error p { margin: 0; flex: 1; }
+  .error-actions { display: flex; gap: 12px; }
+  .error-actions button { font-size: 10.5px; color: var(--ink-faint); }
+  .error-actions button:hover { color: var(--danger); }
   @media (max-width: 900px) { .error { margin: 8px 16px 0; } }
 </style>
