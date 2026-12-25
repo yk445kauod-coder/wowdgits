@@ -16,7 +16,13 @@ Two independent patches, both idempotent so this can run on every start:
    77 skills alone push the system prompt past the LLM proxy's instruction
    budget, so conversations fail with "System instructions are too long".
 
-4. The conversation URL handed to the browser keeps the sandbox's loopback port,
+4. The model is served as a plain completion endpoint, so it sometimes writes
+   the tool call in its own markup ("<|DSML|`=terminal>...") instead of in
+   tool_calls. The agent then sees an ordinary assistant message and the run
+   stops as "finished" with the call rendered as text. rescue_text_tool_calls
+   turns those blocks back into tool calls before the agent reads the response.
+
+5. The conversation URL handed to the browser keeps the sandbox's loopback port,
    which no client outside this container can reach. When OH_AGENT_PUBLIC_URL is
    set, the port is replaced by the public proxy's so proxy.py can forward the
    agent-server calls and the event socket.
@@ -27,6 +33,17 @@ import sys
 from pathlib import Path
 
 PACKAGES = Path('lib/python3.12/site-packages')
+
+HERE = Path(__file__).resolve().parent
+
+# files copied verbatim into the venv (idempotent: only written when they differ)
+COPIES = [
+    (
+        HERE / 'vendor_patch' / 'text_tool_calls.py',
+        PACKAGES / 'openhands' / 'sdk' / 'llm' / 'utils' / 'text_tool_calls.py',
+        'rescue text-encoded tool calls',
+    ),
+]
 
 PATCHES = [
     (
@@ -74,12 +91,39 @@ PATCHES = [
                 conversation_url += f'/api/conversations/{app_conversation_info.id.hex}'""",
         'conversation URL points at the published agent proxy',
     ),
+    (
+        PACKAGES / 'openhands/sdk/llm/llm.py',
+        'from openhands.sdk.llm.utils.model_info import get_litellm_model_info\n',
+        'from openhands.sdk.llm.utils.model_info import get_litellm_model_info\n'
+        'from openhands.sdk.llm.utils.text_tool_calls import rescue_text_tool_calls\n',
+        'llm.py imports the tool-call rescue',
+    ),
+    (
+        PACKAGES / 'openhands/sdk/llm/llm.py',
+        """        raw_resp: ModelResponse | None = None
+        if use_mock_tools:""",
+        """        raw_resp: ModelResponse | None = None
+        # a completion-only endpoint can answer with the tool call in its own
+        # markup; recover it so the turn does not end as a plain message
+        resp = rescue_text_tool_calls(resp, cc_tools)
+        if use_mock_tools:""",
+        'every chat response is scanned for text tool calls',
+    ),
 ]
 
 
 def main() -> int:
     root = Path(sys.prefix)
     status = 0
+    for source_path, target, label in COPIES:
+        target = root / target
+        wanted = source_path.read_text()
+        if target.exists() and target.read_text() == wanted:
+            print(f'ok: {label}')
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(wanted)
+        print(f'copied: {label}')
     for relative, before, after, label in PATCHES:
         path = root / relative
         source = path.read_text()
