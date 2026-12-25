@@ -16,6 +16,8 @@ const observationText = (observation: Record<string, unknown>): string => {
 };
 
 export const toRow = (event: RawEvent): Row | null => {
+  // the model streams a delta per token; the finished message is the row
+  if (String(event.kind ?? '').includes('Delta')) return null;
   const id = String(event.id ?? `${event.kind}-${event.timestamp ?? Math.random()}`);
   const at = event.timestamp;
 

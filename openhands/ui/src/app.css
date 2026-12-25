@@ -92,3 +92,35 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
 }
 .primary:hover:not(:disabled) { filter: brightness(1.08); }
 .primary:disabled { opacity: .45; cursor: not-allowed; }
+
+/* markdown the agent writes */
+.prose { font-size: 13.5px; line-height: 1.65; color: var(--ink); overflow-wrap: anywhere; }
+.prose > *:first-child { margin-top: 0; }
+.prose > *:last-child { margin-bottom: 0; }
+.prose p { margin: 0 0 9px; }
+.prose h1, .prose h2, .prose h3, .prose h4, .prose h5, .prose h6 {
+  margin: 14px 0 6px; font-weight: 700; line-height: 1.3; color: var(--cream);
+}
+.prose h1 { font-size: 17px; }
+.prose h2 { font-size: 15.5px; }
+.prose h3 { font-size: 14.5px; }
+.prose h4, .prose h5, .prose h6 { font-size: 13.5px; }
+.prose ul, .prose ol { margin: 0 0 9px; padding-inline-start: 20px; }
+.prose li { margin: 2px 0; }
+.prose code {
+  font-family: var(--mono); font-size: 12px; padding: 1px 5px;
+  background: var(--raise); border: 1px solid var(--line); border-radius: 4px;
+}
+.prose pre {
+  margin: 8px 0; padding: 10px 12px; overflow: auto;
+  background: var(--raise); border: 1px solid var(--line); border-radius: 6px;
+}
+.prose pre code { padding: 0; border: 0; background: none; font-size: 12px; }
+.prose blockquote {
+  margin: 8px 0; padding-inline-start: 10px;
+  border-inline-start: 2px solid var(--line); color: var(--ink-soft);
+}
+.prose a { color: var(--accent); text-decoration: none; }
+.prose a:hover { text-decoration: underline; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+.prose strong { color: var(--cream); font-weight: 700; }

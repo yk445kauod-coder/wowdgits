@@ -33,6 +33,7 @@ _latest: list[str] = []
 _cached_at = 0.0
 
 UI_DIST = HERE / 'ui' / 'dist'
+REAL_DIST = HERE / 'frontend' / 'build'
 # paths that belong to the app server even though they are not under /api
 SERVER_PATHS = ('/alive', '/health', '/ready', '/server_info', '/openapi.json', '/docs', '/redoc')
 
@@ -103,20 +104,27 @@ def _headers(request: web.Request) -> dict[str, str]:
     return {k: v for k, v in request.headers.items() if k.lower() not in HOP_BY_HOP}
 
 
-def _static(request: web.Request) -> web.FileResponse | None:
-    path = request.path
-    if path.startswith('/legacy'):
+def _serve(root: Path, path: str) -> web.FileResponse | None:
+    """A file under root, or the SPA entry for a client-side route."""
+    if not root.exists():
         return None
+    candidate = (root / path.lstrip('/')).resolve()
+    if root.resolve() in candidate.parents and candidate.is_file():
+        return web.FileResponse(candidate)
+    return web.FileResponse(root / 'index.html')
+
+
+def _static(request: web.Request) -> web.StreamResponse | None:
+    path = request.path
     if path.startswith(('/api', '/sockets')) or path.startswith(SERVER_PATHS):
         return None
     if request.method not in ('GET', 'HEAD'):
         return None
-    if not UI_DIST.exists():
-        return None
-    candidate = (UI_DIST / path.lstrip('/')).resolve()
-    if UI_DIST.resolve() in candidate.parents and candidate.is_file():
-        return web.FileResponse(candidate)
-    return web.FileResponse(UI_DIST / 'index.html')
+    if path.startswith('/legacy'):
+        return web.HTTPFound('/' + path[len('/legacy'):].lstrip('/'))
+    if path.startswith('/harness'):
+        return _serve(UI_DIST, path[len('/harness'):] or '/')
+    return _serve(REAL_DIST, path)
 
 
 async def _proxy(request: web.Request) -> web.StreamResponse:
@@ -125,8 +133,6 @@ async def _proxy(request: web.Request) -> web.StreamResponse:
         return static
 
     path = request.path
-    if path.startswith('/legacy'):
-        path = path[len('/legacy'):] or '/'
     base = APP_SERVER if path != request.path else _target(request.path)
     url = f'{base}{path}'
     if request.query_string:

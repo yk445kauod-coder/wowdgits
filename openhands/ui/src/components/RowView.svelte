@@ -1,5 +1,6 @@
 <script lang="ts">
   import { clock, oneLine } from '../lib/format';
+  import { markdown } from '../lib/markdown';
   import type { Row } from '../lib/types';
 
   let { row }: { row: Row } = $props();
@@ -13,12 +14,12 @@
 {#if row.type === 'prompt'}
   <article class="prompt">
     <div class="who eyebrow">you {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
-    <p dir="auto">{row.text}</p>
+    <div class="prose" dir="auto">{@html markdown(row.text)}</div>
   </article>
 {:else if row.type === 'say'}
   <article class="say">
     <div class="who eyebrow">agent {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
-    <div class="body" dir="auto">{row.text}</div>
+    <div class="prose" dir="auto">{@html markdown(row.text)}</div>
   </article>
 {:else if row.type === 'tool'}
   <article class="tool">
