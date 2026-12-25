@@ -109,7 +109,7 @@ key, save. `refresh_llm.py` leaves a configuration it did not write alone.
 
 ### The interface
 
-`/` is **Hairless harness**: a Svelte 5 page in `ui/` that reads the same
+`/` is **Hairless — the agentic coding harness**: a Svelte 5 page in `ui/` that reads the same
 websocket and REST endpoints as the stock UI. One column of record -- the prompt
 you sent, each tool call as a receipt whose output hangs under it, the line the
 run finished on -- plus a thin list of runs on the left and the run's facts
