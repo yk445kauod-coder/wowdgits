@@ -15,8 +15,14 @@ Two independent patches, both idempotent so this can run on every start:
 3. The app server always loads the public skill catalogue into the sandbox; the
    77 skills alone push the system prompt past the LLM proxy's instruction
    budget, so conversations fail with "System instructions are too long".
+
+4. The conversation URL handed to the browser keeps the sandbox's loopback port,
+   which no client outside this container can reach. When OH_AGENT_PUBLIC_URL is
+   set, the port is replaced by the public proxy's so proxy.py can forward the
+   agent-server calls and the event socket.
 """
 
+import os
 import sys
 from pathlib import Path
 
@@ -48,6 +54,25 @@ PATCHES = [
                 # budget; a deployment can opt back in when the model allows it.
                 load_public=False,""",
         'public skill catalog stays off by default',
+    ),
+    (
+        PACKAGES / 'openhands/app_server/app_conversation/live_status_app_conversation_service.py',
+        'import logging\n',
+        'import logging\nimport os\n',
+        'agent proxy patch: os import',
+    ),
+    (
+        PACKAGES / 'openhands/app_server/app_conversation/live_status_app_conversation_service.py',
+        """            if conversation_url:
+                conversation_url += f'/api/conversations/{app_conversation_info.id.hex}'""",
+        """            if conversation_url:
+                public_url = os.getenv('OH_AGENT_PUBLIC_URL')
+                if public_url:
+                    # The browser can only reach the published port; proxy.py
+                    # forwards this back to the sandbox's loopback port.
+                    conversation_url = public_url.rstrip('/')
+                conversation_url += f'/api/conversations/{app_conversation_info.id.hex}'""",
+        'conversation URL points at the published agent proxy',
     ),
 ]
 

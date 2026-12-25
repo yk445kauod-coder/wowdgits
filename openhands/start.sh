@@ -16,6 +16,7 @@ ROOT="$(pwd)"
 REPO="$ROOT/vendor/OpenHands"
 VENV="$ROOT/.venv"
 PORT="${OH_PORT:-12000}"
+INTERNAL_PORT="${OH_INTERNAL_PORT:-12003}"
 BUILD="$REPO/frontend/build"
 
 if [ ! -f "$BUILD/index.html" ]; then
@@ -38,11 +39,27 @@ export PATH="$VENV/bin:$PATH"
 export HOME="${HOME:-/home/openhands}"
 export RUNTIME=local
 export OH_PORT="$PORT"
+export OH_APP_SERVER="http://127.0.0.1:$INTERNAL_PORT"
+# Portless on purpose: the UI keeps this port when it swaps in the page
+# hostname, and the published URL is https on 443, not 12000.
+export OH_AGENT_PUBLIC_URL="${OH_AGENT_PUBLIC_URL:-http://localhost}"
 export OH_PERSISTENCE_DIR="${OH_DATA_DIR:-$ROOT/data}"
 export OH_LOG_LEVEL="${OH_LOG_LEVEL:-INFO}"
 export OH_TELEMETRY_CONSENT=false
 
 "$VENV/bin/python" "$ROOT/patch_venv.py"
 
-exec "$VENV/bin/python" -m uvicorn openhands.app_server.app:app \
-  --host 0.0.0.0 --port "$PORT" --log-level info
+# The app server listens on a private port; proxy.py owns the published one and
+# forwards the per-conversation agent sockets, which the browser opens against
+# the page's port number.
+"$VENV/bin/python" -m uvicorn openhands.app_server.app:app \
+  --host 127.0.0.1 --port "$INTERNAL_PORT" --log-level info &
+APP_PID=$!
+trap 'kill "$APP_PID" 2>/dev/null' EXIT INT TERM
+
+for _ in $(seq 1 60); do
+  curl -sf "http://127.0.0.1:$INTERNAL_PORT/api/v1/web-client/config" >/dev/null 2>&1 && break
+  sleep 1
+done
+
+exec "$VENV/bin/python" "$ROOT/proxy.py"

@@ -5,7 +5,8 @@ running next to the mini/oppi playground:
 
 | port | what |
 | --- | --- |
-| 12000 | OpenHands UI + API (`work-1` host) |
+| 12000 | OpenHands UI + API (`work-1` host), served by `proxy.py` |
+| 12003 | the app server itself, loopback only |
 | 12001 | mini-swe-agent / oppi host (`work-2` host), see `../mini` |
 | 60000 | the environment's LLM proxy the agents call |
 | 8001+ | per-conversation agent servers, spawned by the app server |
@@ -17,7 +18,8 @@ running next to the mini/oppi playground:
 ```
 openhands/
   start.sh            launcher (env sanitising, frontend staging, uvicorn)
-  patch_venv.py       local fixes for two upstream bugs (idempotent)
+  proxy.py            published-port proxy for the per-conversation agent servers
+  patch_venv.py       local fixes for upstream bugs (idempotent)
   data/               persistence: openhands.db, settings.json, .keys  (gitignored)
   frontend/build/     SPA copied out of the vendored checkout on start (gitignored)
   vendor/OpenHands/   upstream source at tag 1.11.0 (gitignored)
@@ -62,6 +64,26 @@ curl -X POST localhost:12000/api/v1/settings/profiles/default/activate
 The API key is the sandbox session key in `$LLM_API_KEY` / the value mini's host
 picks up; without it the proxy answers 401.
 
+## Why there is a proxy in front
+
+Every conversation runs its own agent server on a random loopback port, and the UI
+talks to that server directly: it takes the conversation's `conversation_url`, swaps
+in the browser's hostname, keeps the port, and opens
+`wss://<page host>:<agent port>/sockets/events/<id>`. Only two ports of this container
+are published, on 443 behind the workspace host — so from a browser every connection
+to `:8005` and friends is refused, and the UI showed "Disconnected" / "Network Error"
+while conversations created over the API worked fine.
+
+`proxy.py` fixes that: the app server runs on loopback 12003, the proxy owns the
+published port, and it forwards `/sockets/events/<id>`, `/api/conversations/<id>/…`
+and `/api/git/*` to the loopback port of the conversation they name, resolved from
+`data/openhands.db`. The URL handed to the browser is portless on purpose
+(`OH_AGENT_PUBLIC_URL=http://localhost`): the UI appends the port it finds in the
+URL, and an empty port means "whatever the page uses", i.e. 443.
+
+Trade-off: `http://127.0.0.1:12000` no longer works in a local browser, because the
+UI will send the agent traffic to port 80. Browse the published URL instead.
+
 ## Two things start.sh has to work around
 
 The container is itself an OpenHands runtime, so it exports `OH_*` variables that
@@ -104,3 +126,6 @@ Three upstream bugs keep a fresh install from completing a single conversation:
 - `POST /api/v1/app-conversations/stream-start` (what the UI uses) streams task states.
 - `/api/v1/web-client/config` reports `app_mode: oss` and `auth_url: null`, so the UI
   opens without a login.
+- Through the published URL, a headless Chromium run of the real page: home → New
+  Conversation → type → Enter produced the agent reply (`PROXY-FIX-OK`) with the
+  connection dot green and no failed requests.
