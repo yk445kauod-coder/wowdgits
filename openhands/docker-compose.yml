@@ -1,19 +1,39 @@
+# A permanent home for the same OpenHands, for a machine that stays up.
+#
+# The sandbox this repo is developed in cannot do this: it has no init system and
+# stops when idle. A server with Docker can, and `restart: always` covers reboots,
+# crashes and OOM kills without anything else watching it.
+#
+#   OH_LLM_API_KEY=... docker compose up -d
+#
+# Put the variables in a .env file next to this one to avoid shell history.
+
 services:
   openhands:
-    build: .
+    image: docker.all-hands.dev/all-hands-ai/openhands:1.11
     restart: always
+    pull_policy: always
     ports:
-      - "12000:12000"
-    volumes:
-      - openhands-data:/app/data
+      - "3000:3000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
-      # Everything an agent needs to think with. Point these at your own provider;
-      # the sandbox this repo was developed in used an internal LLM proxy instead.
-      OH_LLM_MODEL: ${OH_LLM_MODEL:-openai/gpt-4.1-mini}
-      OH_LLM_API_KEY: ${OH_LLM_API_KEY:?set OH_LLM_API_KEY, e.g. in a .env file}
-      OH_LLM_BASE_URL: ${OH_LLM_BASE_URL:-}
-      OH_PUBLIC_URL: ${OH_PUBLIC_URL:-http://localhost:12000}
-      OH_KEEPWARM_SECONDS: "0"
+      # Each conversation runs in its own runtime container, which is why the
+      # docker socket below is mounted.
+      SANDBOX_RUNTIME_CONTAINER_IMAGE: docker.all-hands.dev/all-hands-ai/runtime:1.11-nikolaik
+      LOG_ALL_EVENTS: "true"
+      LLM_MODEL: ${OH_LLM_MODEL:-anthropic/claude-sonnet-4-5-20250929}
+      LLM_API_KEY: ${OH_LLM_API_KEY:?put OH_LLM_API_KEY in .env or the environment}
+      LLM_BASE_URL: ${OH_LLM_BASE_URL:-}
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - openhands-state:/.openhands
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3000/', timeout=4)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
 
 volumes:
-  openhands-data:
+  openhands-state:

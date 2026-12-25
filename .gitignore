@@ -20,3 +20,4 @@ openhands/.python/
 openhands/data/
 openhands/frontend/
 openhands/logs/
+openhands/.env

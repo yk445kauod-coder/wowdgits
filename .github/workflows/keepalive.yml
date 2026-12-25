@@ -1,0 +1,63 @@
+# Pokes the self-hosted OpenHands from *outside* the sandbox it runs in.
+#
+# That sandbox is stopped when idle and has no init system, so nothing inside it
+# can notice that it is down. A request from the outside is the only way to keep
+# it warm if the platform wakes on request, and the only way to learn that it did
+# not come back. State lives in an issue: opened on the first failed ping and
+# closed on the first good one.
+#
+# Point it somewhere else by setting a repository variable named OPENHANDS_URL
+# (Settings -> Secrets and variables -> Actions -> Variables).
+
+name: Keep the stack awake
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TARGET: ${{ vars.OPENHANDS_URL || 'https://work-1-rhgbjllryhisvrsc.prod-runtime.all-hands.dev' }}
+      TITLE: Self-hosted OpenHands is not answering
+    steps:
+      - name: Ping
+        id: ping
+        run: |
+          code=$(curl -s -o /dev/null -m 25 -w '%{http_code}' "$TARGET/" || echo 000)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "$TARGET -> $code"
+
+      - name: Open an issue while it is down
+        if: steps.ping.outputs.code != '200'
+        run: |
+          open=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$open" ]; then
+            echo "already tracked in #$open"
+            exit 0
+          fi
+          body=$(printf '%s\n\n%s\n\n%s\n\n%s\n' \
+            "The ping to \`$TARGET\` returned \`${{ steps.ping.outputs.code }}\`." \
+            "If the sandbox was stopped: opening any session in it runs \`openhands/boot.sh\` via \`.openhands/setup.sh\` and the stack is back in about six seconds." \
+            "If that URL no longer exists, the sandbox was recreated and the stack needs a permanent home: \`openhands/docker-compose.yml\` deploys the same thing with \`restart: always\`." \
+            "_Opened automatically by .github/workflows/keepalive.yml; it closes itself on the first successful ping._")
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body "$body"
+
+      - name: Close it once it answers again
+        if: steps.ping.outputs.code == '200'
+        run: |
+          for n in $(gh issue list --repo "$GITHUB_REPOSITORY" --state open --search "\"$TITLE\" in:title" --json number --jq '.[].number'); do
+            gh issue close "$n" --repo "$GITHUB_REPOSITORY" --comment "Answering again (\`${{ steps.ping.outputs.code }}\`)."
+          done

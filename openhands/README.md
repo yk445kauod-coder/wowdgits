@@ -117,14 +117,20 @@ stopped. What actually keeps this instance alive:
 
 Layer 3 is the honest limit: nothing in this sandbox runs at boot, so the stack
 comes back the next time a session, a shell or the repo setup hook runs. If you
-want it up with nobody touching it, run it outside — `Dockerfile` and
-`docker-compose.yml` here do that, `docker compose up -d` with an LLM key:
+want it up with nobody touching it — and up even when this sandbox is gone — run
+it on a machine that stays up. `docker-compose.yml` here is the stock OpenHands
+image with `restart: always`:
 
 ```
 cd openhands
-git clone --depth 1 --branch 1.11.0 https://github.com/OpenHands/OpenHands vendor/OpenHands
-OH_LLM_API_KEY=... docker compose up -d
+printf 'OH_LLM_API_KEY=%s\n' sk-... > .env
+docker compose up -d
 ```
+
+`.github/workflows/keepalive.yml` covers the gap in between: every 15 minutes
+GitHub pings the sandbox URL, which keeps it warm if the platform wakes a stopped
+runtime on request, and opens an issue when the URL is really gone -- the one
+case nobody inside the sandbox can report.
 
 ## Why there is a proxy in front
 
