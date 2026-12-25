@@ -43,6 +43,10 @@ else
   exit 1
 fi
 
+# A sandbox restart also kills the per-sandbox LLM key, and every conversation
+# then fails with an auth error rather than a clear message.
+"$ROOT/.venv/bin/python" "$ROOT/refresh_llm.py" >>"$LOG" 2>&1
+
 "$ROOT/supervise.sh" start >>"$LOG" 2>&1
 install_shell_hooks
 

@@ -87,6 +87,21 @@ A restart of the app server ends any conversation that was running: the sandboxe
 are its child processes and their in-memory registry goes with it, so the old
 conversations show up as `MISSING` and need to be recreated.
 
+### When conversations fail the moment you send one
+
+The LLM key is minted per sandbox: after a restart the stored one is dead, and
+every prompt comes back as an error with nothing useful in it. `boot.sh` fixes
+this on the way up, and `supervise.sh` re-runs it every 30 minutes, but you can
+do it by hand:
+
+```
+./refresh_llm.py      # picks whichever endpoint still authenticates
+./smoke.py            # proof: creates a conversation and reads the answer back
+```
+
+`smoke.py` talks to the public URL, so a pass means the whole path works -- proxy,
+app server, sandbox, LLM key. Run it after anything you are unsure about.
+
 ## Surviving the sandbox
 
 The sandbox is not a server: it has no init system (pid 1 is the agent server
@@ -98,6 +113,7 @@ stopped. What actually keeps this instance alive:
 | 1 | `supervise.sh` + health watchdog + keep-warm pings | a process dying, or the stack wedging |
 | 2 | `boot.sh` (repairs the venv, then starts the stack in ~6 s) | a sandbox restart |
 | 3 | `AGENTS.md`, `.openhands/setup.sh`, `~/.bashrc` + `/etc/profile.d` hooks | a *new session* after a restart, without anyone remembering |
+| 4 | `refresh_llm.py` (boot, then every 30 min) | the per-sandbox LLM key expiring |
 
 Layer 3 is the honest limit: nothing in this sandbox runs at boot, so the stack
 comes back the next time a session, a shell or the repo setup hook runs. If you

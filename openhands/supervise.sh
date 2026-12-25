@@ -31,12 +31,25 @@ keep_warm() {
   done
 }
 
+# Keys expire while the stack runs; a stale one turns every prompt into an auth
+# error, so keep it fresh.
+keep_llm_fresh() {
+  local interval="${OH_LLM_REFRESH_SECONDS:-1800}"
+  [ -x "$ROOT/.venv/bin/python" ] || return 1
+  while true; do
+    sleep "$interval"
+    "$ROOT/.venv/bin/python" "$ROOT/refresh_llm.py" || true
+  done
+}
+
 loop() {
   trap 'kill "$CHILD" 2>/dev/null; exit 0' INT TERM
   CHILD=
   keep_warm &
   WARM=$!
-  trap 'kill "$CHILD" "$WARM" 2>/dev/null; exit 0' INT TERM
+  keep_llm_fresh &
+  LLM=$!
+  trap 'kill "$CHILD" "$WARM" "$LLM" 2>/dev/null; exit 0' INT TERM
   while true; do
     echo "[$(date -Is)] starting stack"
     "$ROOT/start.sh" &
