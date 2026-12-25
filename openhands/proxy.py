@@ -11,6 +11,11 @@ This proxy listens on the public port and forwards the agent-server traffic it
 recognises to the right loopback port, resolving the conversation id through the
 app server's own database. Everything else goes to the app server, which runs on
 a private port.
+
+The web client asks for transcripts at ``/api/v1/conversation/<id>/events/search``
+while the agent server serves ``/api/conversations/<id>/events/search``; the app
+server only forwards that path when ``conversation_url`` is reachable, so the
+proxy rewrites it itself and injects the sandbox's session key.
 """
 
 import asyncio
@@ -21,7 +26,7 @@ import sqlite3
 import time
 from pathlib import Path
 
-from aiohttp import ClientSession, WSMsgType, web
+from aiohttp import ClientSession, ClientTimeout, WSMsgType, web
 
 HERE = Path(__file__).resolve().parent
 APP_SERVER = os.getenv('OH_APP_SERVER', 'http://127.0.0.1:12003')
@@ -56,7 +61,8 @@ def _lookup() -> tuple[dict[str, str], list[str]]:
         return {}, []
     try:
         rows = conn.execute(
-            'select app_conversation_id, agent_server_url from app_conversation_start_task '
+            'select app_conversation_id, agent_server_url '
+            'from app_conversation_start_task '
             'where app_conversation_id is not null and agent_server_url is not null '
             'order by created_at desc'
         ).fetchall()
@@ -77,11 +83,43 @@ def _refresh() -> tuple[dict[str, str], list[str]]:
     global _cached_at, _latest
     now = time.monotonic()
     if now - _cached_at > CACHE_TTL:
+        mapping, order = _lookup()
         _cache.clear()
-        _cache.update(_lookup()[0])
-        _latest = _lookup()[1]
+        _cache.update(mapping)
+        _latest = order
         _cached_at = now
     return _cache, _latest
+
+
+async def _live(conversation_id: str) -> bool:
+    """Whether the recorded agent server still holds this conversation.
+
+    Ports get reused: a reaped run's URL can point at a newer sandbox, which
+    answers "conversation not found" over HTTP and, on a socket, streams the run
+    it is actually holding. Ask it before forwarding anything.
+    """
+    base = _agent_base(conversation_id)
+    if not base:
+        return False
+    key = (await _session_keys()).get(base)
+    headers = {'X-Session-API-Key': key} if key else {}
+    assert _session is not None
+    try:
+        async with _session.get(
+            f'{base}/api/conversations?ids={conversation_id}',
+            headers=headers,
+            timeout=ClientTimeout(total=4),
+        ) as res:
+            if res.status != 200:
+                return False
+            body = await res.json()
+    except Exception:
+        return False
+    items = (body if isinstance(body, list) else body.get('items')) or []
+    return any(
+        isinstance(item, dict) and str(item.get('id', '')).replace('-', '') == conversation_id
+        for item in items
+    )
 
 
 def _conversation_id(path: str) -> str | None:
@@ -146,13 +184,48 @@ def _static(request: web.Request) -> web.StreamResponse | None:
     return _serve(UI_DIST, path)
 
 
+async def _conversation_api(request: web.Request) -> web.StreamResponse:
+    """`/api/v1/conversation/<id>/<tail>` -> the sandbox's `/api/conversations/<id>/<tail>`."""
+    conversation_id = request.match_info['conversation_id']
+    tail = request.match_info['tail']
+    if not await _live(conversation_id):
+        return web.json_response({'detail': "this run's sandbox is gone"}, status=410)
+    body = await request.read()
+    upstream = await _sandbox(
+        conversation_id,
+        request.method,
+        f'/api/conversations/{conversation_id}/{tail}',
+        request,
+        data=body or None,
+        allow_redirects=False,
+    )
+    if isinstance(upstream, web.Response):
+        return upstream
+    response = web.StreamResponse(
+        status=upstream.status,
+        headers={k: v for k, v in upstream.headers.items() if k.lower() not in HOP_BY_HOP},
+    )
+    await response.prepare(request)
+    try:
+        async for chunk in upstream.content.iter_any():
+            await response.write(chunk)
+        await response.write_eof()
+    finally:
+        upstream.release()
+    return response
+
+
 async def _proxy(request: web.Request) -> web.StreamResponse:
     static = _static(request)
     if static is not None:
         return static
 
     path = request.path
-    base = APP_SERVER if path != request.path else _target(request.path)
+    base = _target(path)
+    if base != APP_SERVER:
+        conversation_id = _conversation_id(path)
+        if conversation_id and not await _live(conversation_id):
+            return web.json_response({'detail': "this run's sandbox is gone"}, status=410)
     url = f'{base}{path}'
     if request.query_string:
         url = f'{url}?{request.query_string}'
@@ -182,6 +255,11 @@ async def _proxy(request: web.Request) -> web.StreamResponse:
 
 async def _socket(request: web.Request) -> web.WebSocketResponse:
     conversation_id = request.match_info['conversation_id']
+    if not await _live(conversation_id):
+        socket = web.WebSocketResponse()
+        await socket.prepare(request)
+        await socket.close(code=1008, message=b'sandbox gone')
+        return socket
     base = _target(request.path)
     scheme = 'wss' if base.startswith('https') else 'ws'
     url = f'{scheme}://{base.split("://", 1)[1]}{request.path}'
@@ -405,6 +483,9 @@ def make_app() -> web.Application:
     app.on_startup.append(_start_session)
     app.on_cleanup.append(_stop_session)
     app.router.add_get('/sockets/events/{conversation_id}', _socket)
+    app.router.add_route(
+        '*', '/api/v1/conversation/{conversation_id}/{tail:.*}', _conversation_api
+    )
     app.router.add_get('/api/archive/conversations/{conversation_id}/events', _archive_events)
     app.router.add_get('/api/workspace/{conversation_id}/files', _workspace_files)
     app.router.add_get('/api/workspace/{conversation_id}/file', _workspace_file)
