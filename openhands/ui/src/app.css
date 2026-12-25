@@ -1,3 +1,11 @@
+html, body { height: 100dvh; overscroll-behavior-y: none; }
+html { -webkit-text-size-adjust: 100%; }
+button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+
+@media (max-width: 900px) {
+  input, textarea, select { font-size: 16px !important; }
+}
+
 :root {
   --bg: #08080b;
   --panel: #0f0f14;

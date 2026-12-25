@@ -3,7 +3,12 @@
   import { harness } from '../lib/harness.svelte';
   import { settings } from '../lib/settings.svelte';
 
-  let { onNew, onPickRepo }: { onNew: () => void; onPickRepo: (repo: string) => void } = $props();
+  let {
+    onNew,
+    onPickRepo,
+    open = false,
+    onClose
+  }: { onNew: () => void; onPickRepo: (repo: string) => void; open?: boolean; onClose?: () => void } = $props();
 
   let query = $state('');
   let reposOpen = $state(false);
@@ -61,10 +66,13 @@
   );
 </script>
 
-<aside class="side">
+<aside class="side" class:open>
   <div class="top">
     <span class="eyebrow">sessions</span>
-    <button class="new" onclick={onNew} aria-label="New chat" title="New chat">+</button>
+    <div class="acts">
+      <button class="new" onclick={onNew} aria-label="New chat" title="New chat">+</button>
+      <button class="new shut" onclick={() => onClose?.()} aria-label="Close sessions">×</button>
+    </div>
   </div>
 
   <label class="search">
@@ -129,6 +137,8 @@
 
 <style>
   .side { width: var(--rail); flex: none; border-right: 1px solid var(--line); display: flex; flex-direction: column; background: var(--bg); min-height: 0; }
+  .acts { display: flex; gap: 6px; align-items: center; }
+  .new.shut { display: none; }
   .top { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 8px; }
   .new {
     width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--line-strong);
@@ -172,5 +182,17 @@
   .foot { border-top: 1px solid var(--line); padding: 9px 14px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
   .link { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; color: var(--ink-faint); text-decoration: none; }
   .link:hover, .link.on { color: var(--ink); }
-  @media (max-width: 900px) { .side { display: none; } }
+  @media (max-width: 900px) {
+    .side {
+      position: fixed; z-index: 40; top: 0; bottom: 0; left: 0; width: min(86vw, 330px);
+      border-right: 1px solid var(--line-strong); transform: translateX(-102%);
+      transition: transform .22s cubic-bezier(.32, .72, 0, 1); box-shadow: 0 0 60px rgba(0, 0, 0, .6);
+      padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+    }
+    .side.open { transform: translateX(0); }
+    .new.shut { display: grid; font-size: 17px; }
+    .item { padding: 12px 10px; }
+    .title { font-size: 13.5px; }
+    .search input { font-size: 16px; }
+  }
 </style>

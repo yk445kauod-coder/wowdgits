@@ -22,6 +22,18 @@
       <div><dt>tools</dt><dd>{harness.facts.tools}</dd></div>
       <div><dt>span</dt><dd>{harness.facts.span || '—'}</dd></div>
       <div><dt>started</dt><dd>{harness.active ? ago(harness.active.created_at) : '—'}</dd></div>
+      {#if harness.active?.metrics}
+        <div>
+          <dt>tokens</dt>
+          <dd>
+            {((harness.active.metrics.accumulated_token_usage?.prompt_tokens ?? 0) +
+              (harness.active.metrics.accumulated_token_usage?.completion_tokens ?? 0)).toLocaleString()}
+          </dd>
+        </div>
+        {#if harness.active.metrics.accumulated_cost}
+          <div><dt>cost</dt><dd>${harness.active.metrics.accumulated_cost.toFixed(4)}</dd></div>
+        {/if}
+      {/if}
     </dl>
   </section>
 
@@ -61,6 +73,10 @@
       <span class="eyebrow">workspace</span>
       <button class="link mono" onclick={() => (harness.panel = 'files')}>browse the workspace →</button>
     </section>
+    <section>
+      <span class="eyebrow">transcript</span>
+      <button class="link mono" onclick={() => harness.exportTranscript()}>download as markdown</button>
+    </section>
     <section class="danger">
       <button class="link mono" onclick={() => harness.remove(harness.active!.id)}>delete this run</button>
     </section>
@@ -83,5 +99,9 @@
   .link:hover { text-decoration: underline; }
   .danger .link { color: var(--ink-faint); }
   .danger .link:hover { color: var(--danger); }
-  @media (max-width: 1180px) { .facts { display: none; } }
+  @media (max-width: 900px) {
+    .facts { width: 100%; border-left: 0; padding: 12px 16px 28px; }
+    section { margin-bottom: 18px; }
+    .link { font-size: 12px; padding: 6px 0; }
+  }
 </style>

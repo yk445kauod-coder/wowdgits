@@ -1,6 +1,7 @@
 <script lang="ts">
   import { harness } from '../lib/harness.svelte';
   import RowView from './RowView.svelte';
+  import Thinking from './Thinking.svelte';
 
   let box = $state<HTMLDivElement | null>(null);
   let pinned = $state(true);
@@ -11,13 +12,18 @@
   };
 
   $effect(() => {
-    if (pinned && harness.rows.length && box) box.scrollTop = box.scrollHeight;
+    void harness.rows.length;
+    if (!pinned || !box) return;
+    requestAnimationFrame(() => {
+      if (box && pinned) box.scrollTop = box.scrollHeight;
+    });
   });
 </script>
 
 <div class="tape scroll" bind:this={box} onscroll={onScroll}>
   {#if harness.starting}
-    <div class="empty">
+    <div class="empty hero">
+      <Thinking size={96} />
       <h1>Starting.</h1>
       <p class="mono note">{harness.starting}</p>
     </div>
@@ -47,7 +53,7 @@
         <p class="cached mono">cached transcript — the sandbox is gone, this is the last view</p>
       {/if}
       {#if harness.running}
-        <p class="working mono"><span class="dot busy"></span> working…</p>
+        <div class="working"><Thinking size={32} /></div>
       {:else}
         <p class="finished mono">{harness.status}</p>
       {/if}
@@ -65,7 +71,8 @@
       {/if}
     </div>
   {:else if harness.draft}
-    <div class="empty">
+    <div class="empty hero">
+      <Thinking size={128} idle />
       <h1>New run.</h1>
       <p>Say what should happen. Name a repository below if the work needs one.</p>
       <dl class="keys mono">
@@ -102,6 +109,8 @@
   .keys dt { font-size: 12px; color: var(--accent); }
   .keys dd { margin: 0; font-size: 10px; color: var(--ink-faint); letter-spacing: 0.08em; text-transform: uppercase; }
   .working, .finished { display: flex; align-items: center; gap: 8px; font-size: 11px; color: var(--ink-faint); margin: 14px 0 0 4px; }
+  .hero :global(.think) { margin-bottom: 14px; }
+  .hero h1 { margin-top: 4px; }
   .finished { letter-spacing: 0.06em; }
   .cached { margin: 0 0 14px; font-size: 10.5px; color: var(--beak); }
   .boot { font-size: 11px; color: var(--ink-faint); }
@@ -118,5 +127,14 @@
   .go:hover { filter: brightness(1.06); }
   .ghost { padding: 8px 14px; font-size: 12px; color: var(--ink-soft); border: 1px solid var(--line-strong); border-radius: 7px; }
   .ghost:hover { color: var(--ink); }
-  @media (max-width: 900px) { .column, .empty { padding: 0 16px; } }
+  @media (max-width: 900px) {
+    .tape { padding: 14px 0 10px; }
+    .column, .empty { padding: 0 14px; }
+    .empty { margin-top: 6vh; }
+    .empty h1 { font-size: 30px; }
+    .empty p { font-size: 14px; }
+    .keys { gap: 20px; }
+    .gone-actions { flex-wrap: wrap; }
+    .go, .ghost { flex: 1 1 auto; min-height: 42px; }
+  }
 </style>

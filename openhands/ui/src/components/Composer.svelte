@@ -158,8 +158,13 @@
   .small { font-size: 11px; }
   .hint { margin: 8px 2px 0; font-size: 10.5px; color: var(--ink-faint); text-align: right; }
   @media (max-width: 900px) {
-    .composer { padding: 0 16px 12px; }
-    .target { display: none; }
+    .composer { padding: 0 12px calc(10px + env(safe-area-inset-bottom)); }
+    .box { border-radius: 12px; padding: 11px 10px 8px 13px; }
+    textarea { font-size: 16px; max-height: 38dvh; }
+    .target { display: block; width: 100%; height: 36px; font-size: 13px; }
+    .controls { flex-wrap: wrap; }
+    .run { width: 44px; height: 44px; border-radius: 10px; }
+    .stop { height: 44px; }
     .hint { display: none; }
   }
 </style>

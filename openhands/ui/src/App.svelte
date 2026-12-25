@@ -54,9 +54,21 @@
 <svelte:window onkeydown={onKey} />
 
 <div class="shell">
-  <Header onPalette={() => (palette = true)} />
+  <Header
+    onPalette={() => (palette = true)}
+    onMenu={() => (harness.rail = !harness.rail)}
+    onPanel={() => (harness.sheet = !harness.sheet)}
+  />
   <div class="body">
-    <Sidebar onNew={() => harness.startDraft()} onPickRepo={(repo) => harness.startDraft(repo)} />
+    <Sidebar
+      open={harness.rail}
+      onClose={() => (harness.rail = false)}
+      onNew={() => harness.startDraft()}
+      onPickRepo={(repo) => harness.startDraft(repo)}
+    />
+    {#if harness.rail}
+      <button class="scrim" aria-label="Close sessions" onclick={() => (harness.rail = false)}></button>
+    {/if}
     <main class="stage">
       {#if harness.error}
         <div class="error">
@@ -71,11 +83,13 @@
       <Composer {focusToken} />
     </main>
     {#if harness.showFacts && !harness.draft}
-      <aside class="side">
+      <aside class="side" class:sheet={harness.sheet}>
         <nav class="tabs">
+          <span class="grip"></span>
           {#each [['run', 'run'], ['files', 'files'], ['term', 'shell']] as [id, label] (id)}
             <button class="tab mono" class:on={harness.panel === id} onclick={() => (harness.panel = id)}>{label}</button>
           {/each}
+          <button class="tab close mono" onclick={() => (harness.sheet = false)}>close</button>
         </nav>
         {#if harness.panel === 'run'}
           <Facts />
@@ -97,6 +111,9 @@
   .body { flex: 1; min-height: 0; display: flex; }
   .stage { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
   .side { display: flex; flex-direction: column; min-height: 0; }
+  .scrim { display: none; }
+  .grip { display: none; }
+  .tab.close { display: none; margin-left: auto; }
   .tabs { display: flex; gap: 14px; padding: 12px 16px 8px; border-left: 1px solid var(--line); }
   .tab { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
   .tab.on { color: var(--accent); }
@@ -109,5 +126,27 @@
   .error-actions { display: flex; gap: 12px; }
   .error-actions button { font-size: 10.5px; color: var(--ink-faint); }
   .error-actions button:hover { color: var(--danger); }
-  @media (max-width: 900px) { .error { margin: 8px 16px 0; } }
+  @media (max-width: 900px) {
+    .error { margin: 8px 12px 0; font-size: 12px; }
+    .scrim {
+      display: block; position: fixed; inset: 0; z-index: 35;
+      background: rgba(4, 4, 8, .62); backdrop-filter: blur(2px);
+    }
+    .side {
+      position: fixed; z-index: 45; left: 0; right: 0; bottom: 0; top: auto;
+      height: min(78dvh, 620px); background: var(--panel);
+      border-top: 1px solid var(--line-strong); border-radius: 16px 16px 0 0;
+      transform: translateY(103%); transition: transform .24s cubic-bezier(.32, .72, 0, 1);
+      box-shadow: 0 -20px 60px rgba(0, 0, 0, .55);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .side.sheet { transform: translateY(0); }
+    .tabs { position: relative; gap: 18px; padding: 16px 16px 10px; border-left: 0; align-items: center; }
+    .tab { font-size: 11px; padding: 6px 0; }
+    .tab.close { display: block; }
+    .grip {
+      display: block; position: absolute; top: 6px; left: 50%; transform: translateX(-50%);
+      width: 38px; height: 4px; border-radius: 3px; background: var(--line-strong);
+    }
+  }
 </style>

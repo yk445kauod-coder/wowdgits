@@ -9,6 +9,10 @@ export type Conversation = {
   selected_branch?: string | null;
   llm_model?: string | null;
   session_api_key?: string | null;
+  metrics?: {
+    accumulated_cost?: number;
+    accumulated_token_usage?: { prompt_tokens?: number; completion_tokens?: number };
+  } | null;
 };
 
 export type RawEvent = {

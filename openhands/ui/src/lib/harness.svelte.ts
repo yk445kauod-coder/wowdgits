@@ -91,6 +91,8 @@ class Harness {
   starting = $state<string | null>(null);
   draftRepo = $state('');
   draftPrompt = $state('');
+  rail = $state(false);
+  sheet = $state(false);
 
   #events = new Map<string, RawEvent>();
   #socketOff: (() => void) | null = null;
@@ -178,6 +180,8 @@ class Harness {
   }
 
   startDraft(repo = '') {
+    this.rail = false;
+    this.sheet = false;
     this.#socketOff?.();
     this.#socketOff = null;
     this.activeId = null;
@@ -221,12 +225,42 @@ class Harness {
     return this.status === 'finished' || (this.dead && this.status === 'new');
   }
 
+  exportTranscript() {
+    const conversation = this.active;
+    const name = (conversation && (this.names[conversation.id] ?? conversation.title)) || 'run';
+    const lines = [`# ${name}`, ''];
+    if (conversation) {
+      lines.push(
+        `- run: ${conversation.id}`,
+        `- repo: ${conversation.selected_repository ?? 'none'}`,
+        `- model: ${(conversation.llm_model ?? '').replace('text-completion-openai/', '') || 'unset'}`,
+        `- started: ${conversation.created_at}`,
+        ''
+      );
+    }
+    for (const row of this.rows) {
+      if (row.type === 'prompt') lines.push(`## you · ${row.at ?? ''}`, '', row.text, '');
+      else if (row.type === 'say') lines.push(`## agent · ${row.at ?? ''}`, '', row.text, '');
+      else if (row.type === 'tool') lines.push(`### ${row.name} ${row.ok === false ? '(failed)' : ''}`, '', '```', row.body || row.detail, '```', '');
+      else if (row.type === 'output') lines.push('```', row.text, '```', '');
+      else if (row.type === 'note') lines.push(`> ${row.text}`, '');
+    }
+    const blob = new Blob([lines.join('\n')], { type: 'text/markdown' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${name.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'run'}.md`;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
   reopen() {
     if (this.activeId) this.open(this.activeId, true);
   }
 
   open(id: string, force = false) {
     if (this.activeId === id && !force) return;
+    this.rail = false;
     this.draft = false;
     this.dead = false;
     this.#socketOff?.();

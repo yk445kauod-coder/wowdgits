@@ -3,7 +3,11 @@
   import { settings } from '../lib/settings.svelte';
   import Logo from './Logo.svelte';
 
-  let { onPalette }: { onPalette: () => void } = $props();
+  let {
+    onPalette,
+    onMenu,
+    onPanel
+  }: { onPalette: () => void; onMenu: () => void; onPanel: () => void } = $props();
 
   const dotClass = $derived(
     !harness.apiOk ? 'bad' : harness.running ? 'busy' : harness.status === 'finished' ? 'live' : ''
@@ -15,6 +19,10 @@
 </script>
 
 <header class="top hair">
+  <button class="burger" onclick={onMenu} aria-label="Sessions" aria-expanded={harness.rail}>
+    <span></span><span></span><span></span>
+  </button>
+
   <div class="brand">
     <Logo size={38} />
     <div class="word">
@@ -29,25 +37,43 @@
       <span class="mono">{label}</span>
     </span>
     {#if model}
-      <button class="pill mono" title="model — click to change" onclick={() => settings.show('model')}>{model}</button>
+      <button class="pill mono wide" title="model — click to change" onclick={() => settings.show('model')}>{model}</button>
     {/if}
     {#if harness.active?.selected_repository}
-      <span class="pill mono" title="repository">{harness.active.selected_repository.split('/').slice(-1)[0]}</span>
+      <span class="pill mono wide" title="repository">{harness.active.selected_repository.split('/').slice(-1)[0]}</span>
     {/if}
-    <button class="pill key" onclick={onPalette} aria-label="Commands"><span class="mono">⌘K</span></button>
+    <button class="pill key wide" onclick={onPalette} aria-label="Commands"><span class="mono">⌘K</span></button>
+    <button class="pill key panel" onclick={onPanel} aria-label="Run panel" aria-expanded={harness.sheet}>
+      <span class="mono">⋯</span>
+    </button>
   </div>
 </header>
 
 <style>
-  .top { display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 0 20px 0 18px; }
-  .brand { display: flex; align-items: center; gap: 12px; }
-  .word { display: flex; flex-direction: column; line-height: 1.05; }
+  .top {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    height: 64px; padding: 0 20px 0 18px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .word { display: flex; flex-direction: column; line-height: 1.05; min-width: 0; }
   .name { font-weight: 800; font-size: 21px; letter-spacing: -0.02em; color: var(--cream); }
   .tag { font-size: 9.5px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--ink-faint); margin-top: 3px; }
   .meta { display: flex; align-items: center; gap: 8px; }
   .key:hover { border-color: var(--accent); color: var(--accent); }
+  .burger, .panel { display: none; }
+
   @media (max-width: 900px) {
-    .meta .pill:not(:first-child):not(.key) { display: none; }
+    .top { height: 56px; padding: 0 12px; }
+    .name { font-size: 18px; }
     .tag { display: none; }
+    .wide { display: none; }
+    .burger {
+      display: grid; gap: 4px; width: 40px; height: 40px; place-content: center;
+      border-radius: 8px; border: 1px solid var(--line); background: var(--panel);
+    }
+    .burger span { display: block; width: 16px; height: 1.5px; background: var(--ink-soft); border-radius: 2px; }
+    .burger:hover span { background: var(--cream); }
+    .pill.key { min-width: 40px; height: 34px; justify-content: center; }
+    .panel { display: inline-flex; }
   }
 </style>
