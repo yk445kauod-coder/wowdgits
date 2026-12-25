@@ -107,6 +107,26 @@ finish. It is only the fallback when the proxy stops accepting the key.
 A model of your own still wins: **Settings -> LLM**, pick a provider, paste a
 key, save. `refresh_llm.py` leaves a configuration it did not write alone.
 
+### The interface
+
+`/` is **Hairless harness**: a Svelte 5 page in `ui/` that reads the same
+websocket and REST endpoints as the stock UI. One column of record -- the prompt
+you sent, each tool call as a receipt whose output hangs under it, the line the
+run finished on -- plus a thin list of runs on the left and the run's facts
+(model, repo, event count, span, diff) on the right. `cmd-K` is the command
+palette, `enter` runs, `escape` interrupts, `x`-style raw JSON is a click on the
+receipt header.
+
+```
+npm --prefix openhands/ui install     # once
+npm --prefix openhands/ui run build   # writes openhands/ui/dist, served by proxy.py
+```
+
+The proxy serves `ui/dist` for anything that is not `/api`, `/sockets` or an app
+server path, and keeps the stock UI at `/legacy` for the settings pages the
+harness has not taken over. The built bundle is committed so a clone serves the
+page without a Node toolchain.
+
 ### When conversations fail the moment you send one
 
 The LLM key is minted per sandbox: after a restart the stored one is dead, and
