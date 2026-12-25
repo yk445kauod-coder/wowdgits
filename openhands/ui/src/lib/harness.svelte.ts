@@ -90,6 +90,7 @@ class Harness {
   dead = $state(false);
   starting = $state<string | null>(null);
   draftRepo = $state('');
+  draftPrompt = $state('');
 
   #events = new Map<string, RawEvent>();
   #socketOff: (() => void) | null = null;
@@ -192,6 +193,32 @@ class Harness {
     this.link = 'closed';
     this.status = 'new';
     this.running = false;
+  }
+
+  // a released sandbox cannot be resumed, so the next run is told where this
+  // one stopped instead of pretending the conversation continues
+  continueRun() {
+    const prompts = this.rows.filter((row) => row.type === 'prompt').map((row) => row.text);
+    const replies = this.rows.filter((row) => row.type === 'say').map((row) => row.text);
+    const tools = this.rows.filter((row) => row.type === 'tool').map((row) => row.name);
+    const last = (list: string[]) => (list.length ? list[list.length - 1].replace(/\s+/g, ' ').trim().slice(0, 600) : '');
+
+    const parts = ['Continue the work from an earlier run of this repository.'];
+    const asked = last(prompts);
+    const answered = last(replies);
+    if (asked) parts.push(`The earlier task was: "${asked}"`);
+    if (answered) parts.push(`The last thing the agent said was: "${answered}"`);
+    if (tools.length) parts.push(`It had already used: ${[...new Set(tools)].slice(0, 12).join(', ')}.`);
+    parts.push('Check the current state of the files first, then carry on from there. Do not start over.');
+
+    this.startDraft(this.active?.selected_repository ?? '');
+    this.draftPrompt = parts.join('\n\n');
+  }
+
+  // a run whose sandbox is gone but which has a transcript ran to the end;
+  // the app server reports those as "new" after it restarts
+  get done() {
+    return this.status === 'finished' || (this.dead && this.status === 'new');
   }
 
   reopen() {

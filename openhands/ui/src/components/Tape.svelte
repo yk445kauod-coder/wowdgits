@@ -29,16 +29,17 @@
       {#if harness.dead}
         <div class="gone">
           <p class="gone-title">
-            {harness.status === 'finished' ? 'This run finished.' : "This run's sandbox was shut down."}
+            {harness.done ? 'This run finished.' : "This run's sandbox was shut down."}
           </p>
           <p class="gone-body">
-            {harness.status === 'finished'
+            {harness.done
               ? 'Its sandbox was released, so files and the shell are gone — the transcript above is the record.'
               : 'The transcript above is the archived copy.'}
             To keep working, start a new run — the repository is remembered.
           </p>
           <div class="gone-actions">
-            <button class="go" onclick={() => harness.startDraft(harness.active?.selected_repository ?? '')}>start a new run</button>
+            <button class="go" onclick={() => harness.continueRun()}>continue from here</button>
+            <button class="ghost" onclick={() => harness.startDraft(harness.active?.selected_repository ?? '')}>start fresh</button>
             <button class="ghost" onclick={() => harness.reopen()}>try to reconnect</button>
           </div>
         </div>

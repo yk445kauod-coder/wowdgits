@@ -16,7 +16,7 @@
 
 <header class="top hair">
   <div class="brand">
-    <Logo size={34} />
+    <Logo size={38} />
     <div class="word">
       <span class="name">Hairless</span>
       <span class="tag mono">the agentic coding harness</span>

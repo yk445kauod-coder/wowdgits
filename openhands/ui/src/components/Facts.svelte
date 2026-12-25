@@ -16,7 +16,7 @@
   <section>
     <span class="eyebrow">run</span>
     <dl class="mono">
-      <div><dt>status</dt><dd>{harness.status}</dd></div>
+      <div><dt>status</dt><dd>{harness.dead && harness.status === 'new' ? 'archived' : harness.status}</dd></div>
       {#if harness.dead}<div><dt>sandbox</dt><dd>released</dd></div>{/if}
       <div><dt>events</dt><dd>{harness.facts.events}</dd></div>
       <div><dt>tools</dt><dd>{harness.facts.tools}</dd></div>

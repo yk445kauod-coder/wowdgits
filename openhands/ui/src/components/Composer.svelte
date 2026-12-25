@@ -40,6 +40,17 @@
     if (harness.draftRepo) repo = harness.draftRepo;
   });
 
+  // "continue from here" writes the handoff into the box, ready to edit
+  $effect(() => {
+    if (!harness.draftPrompt) return;
+    text = harness.draftPrompt;
+    harness.draftPrompt = '';
+    queueMicrotask(() => {
+      grow();
+      field?.focus();
+    });
+  });
+
   const grow = () => {
     if (!field) return;
     field.style.height = 'auto';
@@ -75,7 +86,7 @@
       rows="1"
       dir="auto"
       placeholder={dead
-        ? harness.status === 'finished'
+        ? harness.done
           ? 'This run finished — start a new run to continue.'
           : 'This run is over — start a new run to keep working.'
         : active
