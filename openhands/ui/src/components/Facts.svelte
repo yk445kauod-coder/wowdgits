@@ -1,0 +1,78 @@
+<script lang="ts">
+  import { ago } from '../lib/format';
+  import { harness } from '../lib/harness.svelte';
+
+  const diffStat = $derived.by(() => {
+    const lines = harness.diff.split('\n');
+    const plus = lines.filter((l) => l.startsWith('+') && !l.startsWith('+++')).length;
+    const minus = lines.filter((l) => l.startsWith('-') && !l.startsWith('---')).length;
+    const files = lines.filter((l) => l.startsWith('diff --git')).map((l) => l.split(' b/')[1]?.trim() ?? '');
+    return { plus, minus, files };
+  });
+</script>
+
+<aside class="facts">
+  <section>
+    <span class="eyebrow">run</span>
+    <dl class="mono">
+      <div><dt>status</dt><dd>{harness.status}</dd></div>
+      <div><dt>events</dt><dd>{harness.facts.events}</dd></div>
+      <div><dt>tools</dt><dd>{harness.facts.tools}</dd></div>
+      <div><dt>span</dt><dd>{harness.facts.span || '—'}</dd></div>
+      <div><dt>started</dt><dd>{harness.active ? ago(harness.active.created_at) : '—'}</dd></div>
+    </dl>
+  </section>
+
+  <section>
+    <span class="eyebrow">repo</span>
+    <p class="value mono">{harness.active?.selected_repository ?? 'not attached'}</p>
+    <p class="value mono faint">{harness.active?.selected_branch ?? 'default branch'}</p>
+  </section>
+
+  <section>
+    <span class="eyebrow">model</span>
+    <p class="value mono">{harness.active?.llm_model?.replace('text-completion-openai/', '') ?? 'set in settings'}</p>
+    <a class="link mono" href="/legacy/settings" target="_blank" rel="noreferrer">change ↗</a>
+  </section>
+
+  <section>
+    <span class="eyebrow">changes</span>
+    {#if diffStat.files.length}
+      <p class="value mono">{diffStat.files.length} files <span class="ok">+{diffStat.plus}</span> <span class="no">−{diffStat.minus}</span></p>
+      <ul class="files mono">
+        {#each diffStat.files.slice(0, 8) as file (file)}
+          <li title={file}>{file}</li>
+        {/each}
+      </ul>
+    {:else}
+      <p class="value mono faint">clean</p>
+    {/if}
+    <button class="link mono" onclick={() => harness.loadDiff()}>refresh</button>
+  </section>
+
+  {#if harness.active}
+    <section class="danger">
+      <button class="link mono" onclick={() => harness.remove(harness.active!.id)}>delete this run</button>
+    </section>
+  {/if}
+</aside>
+
+<style>
+  .facts { width: var(--facts); flex: none; border-left: 1px solid var(--line); padding: 16px 18px; overflow-y: auto; background: var(--canvas); }
+  section { margin-bottom: 22px; }
+  dl { margin: 8px 0 0; font-size: 12px; }
+  dl div { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px dotted var(--line); }
+  dt { color: var(--ink-faint); }
+  dd { margin: 0; color: var(--ink); }
+  .value { margin: 7px 0 2px; font-size: 12.5px; overflow-wrap: anywhere; }
+  .ok { color: var(--success); }
+  .no { color: var(--danger); }
+  .files { list-style: none; margin: 8px 0 0; padding: 0; font-size: 11.5px; color: var(--ink-soft); }
+  .files li { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 1px 0; }
+  .link { display: inline-block; margin-top: 8px; font-size: 11px; color: var(--primary); text-decoration: none; }
+  .link:hover { text-decoration: underline; }
+  .danger { margin-top: auto; }
+  .danger .link { color: var(--ink-faint); }
+  .danger .link:hover { color: var(--danger); }
+  @media (max-width: 1180px) { .facts { display: none; } }
+</style>

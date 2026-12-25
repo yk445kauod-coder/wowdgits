@@ -21,3 +21,8 @@ openhands/data/
 openhands/frontend/
 openhands/logs/
 openhands/.env
+
+# the harness UI is built from openhands/ui; keep the built page so the proxy can
+# serve it on a fresh clone (npm run build regenerates it)
+!openhands/ui/dist/
+!openhands/ui/dist/**

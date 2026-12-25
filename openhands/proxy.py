@@ -32,6 +32,10 @@ _session: ClientSession | None = None
 _latest: list[str] = []
 _cached_at = 0.0
 
+UI_DIST = HERE / 'ui' / 'dist'
+# paths that belong to the app server even though they are not under /api
+SERVER_PATHS = ('/alive', '/health', '/ready', '/server_info', '/openapi.json', '/docs', '/redoc')
+
 HOP_BY_HOP = {
     'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
     'te', 'trailer', 'transfer-encoding', 'upgrade', 'host', 'content-length',
@@ -99,9 +103,32 @@ def _headers(request: web.Request) -> dict[str, str]:
     return {k: v for k, v in request.headers.items() if k.lower() not in HOP_BY_HOP}
 
 
+def _static(request: web.Request) -> web.FileResponse | None:
+    path = request.path
+    if path.startswith('/legacy'):
+        return None
+    if path.startswith(('/api', '/sockets')) or path.startswith(SERVER_PATHS):
+        return None
+    if request.method not in ('GET', 'HEAD'):
+        return None
+    if not UI_DIST.exists():
+        return None
+    candidate = (UI_DIST / path.lstrip('/')).resolve()
+    if UI_DIST.resolve() in candidate.parents and candidate.is_file():
+        return web.FileResponse(candidate)
+    return web.FileResponse(UI_DIST / 'index.html')
+
+
 async def _proxy(request: web.Request) -> web.StreamResponse:
-    base = _target(request.path)
-    url = f'{base}{request.path}'
+    static = _static(request)
+    if static is not None:
+        return static
+
+    path = request.path
+    if path.startswith('/legacy'):
+        path = path[len('/legacy'):] or '/'
+    base = APP_SERVER if path != request.path else _target(request.path)
+    url = f'{base}{path}'
     if request.query_string:
         url = f'{url}?{request.query_string}'
     body = await request.read()
