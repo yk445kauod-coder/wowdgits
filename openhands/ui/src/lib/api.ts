@@ -171,6 +171,26 @@ export const runBash = async (
     })
   );
 
+export type SandboxApp = { port: number; pid: number; cwd: string; command: string };
+export type AppList = { apps: SandboxApp[]; sandbox: string; preview: string };
+
+export const listApps = async (conversationId: string): Promise<AppList> =>
+  json<AppList>(
+    await fetch(`/api/workspace/${conversationId}/apps`, { headers: { Accept: 'application/json' } })
+  );
+
+export const openApp = async (
+  conversationId: string,
+  port: number
+): Promise<{ origin: string; port: number }> =>
+  json<{ origin: string; port: number }>(
+    await fetch(`/api/workspace/${conversationId}/apps/open`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ port })
+    })
+  );
+
 export const watchEvents = (
   conversation: Conversation,
   onEvent: (event: RawEvent) => void,

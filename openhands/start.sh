@@ -84,12 +84,24 @@ start_proxy() {
   PROXY_PID=$!
 }
 
+# The second published port hosts whatever app a sandbox is running, mounted at
+# the root of that origin so absolute asset paths and websockets keep working.
+start_preview() {
+  OH_PREVIEW_PORT="${OH_PREVIEW_PORT:-12001}" "$VENV/bin/python" "$ROOT/preview.py" &
+  PREVIEW_PID=$!
+}
+
 APP_PID=
 PROXY_PID=
-trap 'kill $APP_PID $PROXY_PID 2>/dev/null; exit 0' EXIT INT TERM
+PREVIEW_PID=
+trap 'kill $APP_PID $PROXY_PID $PREVIEW_PID 2>/dev/null; exit 0' EXIT INT TERM
 
 start_app_server || exit 1
 start_proxy
+start_preview
+# helpers, skills and MCP servers the agent should always find; waits for the app
+# server itself, so it can run beside the stack instead of delaying it
+("$VENV/bin/python" "$ROOT/capabilities.py" >> "$ROOT/logs/capabilities.log" 2>&1 &)
 
 # The app server losing its sandbox registry is unavoidable when it dies, but a
 # proxy crash is cheap to repair, so each half is restarted on its own.
@@ -99,6 +111,10 @@ while true; do
   if ! kill -0 "$PROXY_PID" 2>/dev/null; then
     echo "proxy exited, restarting it" >&2
     start_proxy
+  fi
+  if ! kill -0 "$PREVIEW_PID" 2>/dev/null; then
+    echo "preview exited, restarting it" >&2
+    start_preview
   fi
   if ! kill -0 "$APP_PID" 2>/dev/null; then
     app_failures=$((app_failures + 1))

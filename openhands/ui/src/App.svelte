@@ -10,6 +10,7 @@
   import Settings from './components/Settings.svelte';
   import Tape from './components/Tape.svelte';
   import Workspace from './components/Workspace.svelte';
+  import Apps from './components/Apps.svelte';
   import { harness } from './lib/harness.svelte';
   import { settings } from './lib/settings.svelte';
 
@@ -90,13 +91,15 @@
       <aside class="side" class:sheet={harness.sheet}>
         <nav class="tabs">
           <span class="grip"></span>
-          {#each [['run', 'run'], ['files', 'files'], ['term', 'shell']] as const as [id, label] (id)}
+          {#each [['run', 'run'], ['files', 'files'], ['term', 'shell'], ['apps', 'apps']] as const as [id, label] (id)}
             <button class="tab mono" class:on={harness.panel === id} onclick={() => (harness.panel = id)}>{label}</button>
           {/each}
           <button class="tab close mono" onclick={() => (harness.sheet = false)}>close</button>
         </nav>
         {#if harness.panel === 'run'}
           <Facts />
+        {:else if harness.panel === 'apps'}
+          <Apps />
         {:else}
           <Workspace />
         {/if}

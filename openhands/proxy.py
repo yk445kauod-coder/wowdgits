@@ -26,7 +26,10 @@ import sqlite3
 import time
 from pathlib import Path
 
+import aiohttp
 from aiohttp import ClientSession, ClientTimeout, WSMsgType, web
+
+import apps
 
 HERE = Path(__file__).resolve().parent
 APP_SERVER = os.getenv('OH_APP_SERVER', 'http://127.0.0.1:12003')
@@ -39,6 +42,7 @@ _session: ClientSession | None = None
 _latest: list[str] = []
 _cached_at = 0.0
 
+PREVIEW_PORT = int(os.getenv('OH_PREVIEW_PORT', '12001'))
 UI_DIST = HERE / 'ui' / 'dist'
 SANDBOXES = Path(os.getenv('OH_SANDBOX_DIR', '/tmp/openhands-sandboxes'))
 REAL_DIST = HERE / 'frontend' / 'build'
@@ -445,6 +449,82 @@ async def _workspace_file(request: web.Request) -> web.Response:
     })
 
 
+def _preview_origin(request: web.Request) -> str:
+    """Where the second public port is reachable from the browser.
+
+    Both published ports share a host name apart from ``work-1-``/``work-2-``,
+    so the preview origin is the same host with that label swapped. A deployment
+    with a dedicated domain can set OH_PREVIEW_ORIGIN instead.
+    """
+    configured = os.getenv('OH_PREVIEW_ORIGIN', '').strip()
+    if configured:
+        return configured.rstrip('/')
+    host = request.headers.get('X-Forwarded-Host') or request.host
+    bare = host.split(':')[0]
+    # the platform terminates TLS in front of us, so a public host is https even
+    # when the hop that reached us was plain http (an http iframe would be blocked
+    # as mixed content inside the harness page)
+    scheme = request.headers.get('X-Forwarded-Proto') or request.scheme
+    local = bare in {'localhost', '127.0.0.1', '::1'} or bare.startswith('10.') or bare.startswith('192.168.')
+    if not local:
+        scheme = 'https'
+    if bare.startswith('work-1-'):
+        return f'{scheme}://work-2-{bare[len("work-1-"):]}'
+    if bare.startswith('work-2-'):
+        return f'{scheme}://{bare}'
+    return f'{scheme}://{bare}:{PREVIEW_PORT}'
+
+
+async def _preview_config(request: web.Request) -> web.Response:
+    """What the preview port is serving right now.
+
+    The preview service owns that answer: it is the one that knows whether the
+    foreground port still has a living process behind it.
+    """
+    foreground = None
+    try:
+        async with ClientSession(timeout=ClientTimeout(total=4)) as session:
+            async with session.get(f'http://127.0.0.1:{PREVIEW_PORT}/__apps') as response:
+                foreground = (await response.json()).get('foreground')
+    except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+        foreground = None
+    return web.json_response({
+        'origin': _preview_origin(request),
+        'port': PREVIEW_PORT,
+        'foreground': foreground,
+    })
+
+
+async def _workspace_apps(request: web.Request) -> web.Response:
+    conversation_id = request.match_info['conversation_id']
+    found = apps.for_conversation(conversation_id)
+    return web.json_response({
+        'apps': found,
+        'sandbox': apps.sandbox_of(conversation_id),
+        'preview': _preview_origin(request),
+    })
+
+
+async def _workspace_open_app(request: web.Request) -> web.Response:
+    conversation_id = request.match_info['conversation_id']
+    payload = await request.json()
+    port = int(payload.get('port') or 0)
+    found = [app for app in apps.for_conversation(conversation_id) if app['port'] == port]
+    if not found:
+        return web.json_response({'detail': 'that run is not listening on that port'}, status=404)
+    assert _session is not None
+    try:
+        async with _session.get(
+            f'http://127.0.0.1:{PREVIEW_PORT}/__apps/open',
+            params={'port': port, 'json': '1'},
+            timeout=ClientTimeout(total=5),
+        ) as res:
+            body = await res.json()
+    except Exception as exc:
+        return web.json_response({'detail': f'preview service is not answering: {exc}'}, status=502)
+    return web.json_response({**body, 'origin': _preview_origin(request)})
+
+
 async def _workspace_bash(request: web.Request) -> web.Response:
     conversation_id = request.match_info['conversation_id']
     payload = await request.json()
@@ -490,6 +570,9 @@ def make_app() -> web.Application:
     app.router.add_get('/api/workspace/{conversation_id}/files', _workspace_files)
     app.router.add_get('/api/workspace/{conversation_id}/file', _workspace_file)
     app.router.add_post('/api/workspace/{conversation_id}/bash', _workspace_bash)
+    app.router.add_get('/api/workspace/{conversation_id}/apps', _workspace_apps)
+    app.router.add_post('/api/workspace/{conversation_id}/apps/open', _workspace_open_app)
+    app.router.add_get('/api/preview', _preview_config)
     app.router.add_route('*', '/{tail:.*}', _proxy)
     return app
 

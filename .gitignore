@@ -20,6 +20,8 @@ openhands/.python/
 openhands/data/
 openhands/frontend/
 openhands/logs/
+openhands/__pycache__/
+openhands/**/__pycache__/
 openhands/.env
 
 # the harness UI is built from openhands/ui; keep the built page so the proxy can

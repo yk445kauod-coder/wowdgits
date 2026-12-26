@@ -93,7 +93,7 @@ class Harness {
   ready = $state(false);
   repos = $state<Repo[]>([]);
   diffOpen = $state(false);
-  panel = $state<'run' | 'files' | 'term'>('run');
+  panel = $state<'run' | 'files' | 'term' | 'apps'>('run');
   draft = $state(false);
   dead = $state(false);
   starting = $state<string | null>(null);
