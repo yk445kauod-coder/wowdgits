@@ -18,6 +18,21 @@
     return out;
   });
 
+  const examples = [
+    {
+      label: 'read a repo',
+      task: 'Read this repository: the README, the manifest and the test setup. Tell me what it does, what state it is in, and whether you would run it in production. Change nothing.'
+    },
+    {
+      label: 'ship a page',
+      task: 'Make a landing page for a Cairo coffee roaster in /workspace/project/coffee: one page, warm palette, real copy. Serve it on 4150, check it with curl, and publish it.'
+    },
+    {
+      label: 'fix tests',
+      task: 'Run the tests in this repository, find what fails, fix the cause, and show me the diff you made.'
+    }
+  ];
+
   let box = $state<HTMLDivElement | null>(null);
   // not reactive on purpose: this only guards auto-scroll, and a reactive read
   // would rebuild the observer on every scroll
@@ -52,6 +67,17 @@
     };
   });
 </script>
+
+{#snippet picks()}
+  <div class="picks">
+    {#each examples as example (example.label)}
+      <button class="pick" onclick={() => harness.suggest(example.task)}>
+        <span class="pick-label mono">{example.label}</span>
+        <span class="pick-task">{example.task}</span>
+      </button>
+    {/each}
+  </div>
+{/snippet}
 
 <div class="tape scroll" bind:this={box} onscroll={onScroll}>
   {#if harness.starting}
@@ -109,10 +135,11 @@
       {/if}
     </div>
   {:else if harness.draft}
-    <div class="empty hero">
-      <Thinking size={128} idle />
+    <div class="empty hero first">
+      <Thinking size={104} idle />
       <h1>New run.</h1>
       <p>Say what should happen. Name a repository below if the work needs one.</p>
+      {@render picks()}
       <dl class="keys mono">
         <div><dt>⏎</dt><dd>start</dd></div>
         <div><dt>⌘K</dt><dd>commands</dd></div>
@@ -121,14 +148,17 @@
   {:else if !harness.ready}
     <div class="empty"><p class="mono boot">reading runs…</p></div>
   {:else}
-    <div class="empty">
-      <h1>Nothing running.</h1>
-      <p>Say what should happen, name a repository, and let the agent do the work.</p>
+    <div class="empty first">
+      <Thinking size={104} idle />
+      <h1>Delegate the work.</h1>
+      <p>It works in a sandbox, says what it is doing while it works, and leaves the files behind.</p>
+      {@render picks()}
       <dl class="keys mono">
         <div><dt>⌘K</dt><dd>commands</dd></div>
         <div><dt>⏎</dt><dd>run</dd></div>
         <div><dt>esc</dt><dd>stop</dd></div>
       </dl>
+      <a class="about mono" href="/welcome">what is this? →</a>
     </div>
   {/if}
 </div>
@@ -142,6 +172,22 @@
     margin: 0 0 12px; color: var(--cream); line-height: 1.05;
   }
   .empty p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+  .first { max-width: 700px; margin-top: 5vh; }
+  .picks { display: flex; flex-direction: column; gap: 8px; margin: 26px 0 0; }
+  .pick {
+    display: flex; align-items: baseline; gap: 12px; padding: 11px 14px; text-align: left;
+    border: 1px solid var(--line); border-radius: 9px; background: var(--panel); cursor: pointer;
+    transition: border-color .12s ease, background .12s ease;
+  }
+  .pick:hover { border-color: var(--line-strong); background: var(--panel-2); }
+  .pick-label {
+    flex: 0 0 92px; font-size: 9.5px; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent); padding-top: 2px;
+  }
+  .pick-task { flex: 1; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+  .pick:hover .pick-task { color: var(--ink); }
+  .about { display: inline-block; margin-top: 22px; font-size: 10.5px; letter-spacing: 0.08em; color: var(--ink-faint); text-decoration: none; }
+  .about:hover { color: var(--accent); }
   .keys { display: flex; justify-content: center; gap: 26px; margin: 30px 0 0; }
   .keys div { display: flex; flex-direction: column; gap: 3px; }
   .keys dt { font-size: 12px; color: var(--accent); }

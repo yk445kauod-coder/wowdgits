@@ -246,6 +246,13 @@ class Harness {
     this.draftPrompt = parts.join('\n\n');
   }
 
+  // an example on the first screen: put the words in the box so they can be
+  // edited before anything starts
+  suggest(text: string) {
+    if (!this.draft) this.startDraft(this.active?.selected_repository ?? '');
+    this.draftPrompt = text;
+  }
+
   // a run whose sandbox is gone but which has a transcript ran to the end;
   // the app server reports those as "new" after it restarts
   get done() {
@@ -395,7 +402,9 @@ class Harness {
         this.link = status;
       }
     );
-    void this.loadDiff();
+    // only a run that is still executing has a tree worth diffing; asking for
+    // an archived one answers 422 and fills the console with noise
+    if (this.running) void this.loadDiff();
   }
 
   #scheduled: Promise<void> | null = null;
@@ -527,7 +536,13 @@ class Harness {
 
   async loadDiff() {
     const conversation = this.active;
-    if (!conversation) return;
+    // a released sandbox cannot answer for a diff; asking only leaves a 422 in
+    // the console and a panel that looks broken
+    const live = conversation?.sandbox_status && conversation.sandbox_status !== 'MISSING';
+    if (!conversation || this.dead || !live || !conversation.selected_repository) {
+      this.diff = '';
+      return;
+    }
     try {
       this.diff = await api.loadDiff(conversation);
     } catch {

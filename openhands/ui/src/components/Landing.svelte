@@ -41,6 +41,14 @@
   ];
 </script>
 
+<svelte:head>
+  <title>Hairless — a harness for delegated work</title>
+  <meta
+    name="description"
+    content="A bare harness for coding agents: one transcript, the files they touch, the shell they use, your own model keys."
+  />
+</svelte:head>
+
 <div class="page">
   <header class="bar">
     <a class="brand" href="/welcome">
@@ -50,6 +58,7 @@
     <nav>
       <a href="#features">features</a>
       <a href="#how">how it works</a>
+      <a href="#limits">limits</a>
       <a href="/classic">classic ui</a>
     </nav>
     <a class="cta small" href="/">open the harness →</a>
@@ -82,14 +91,12 @@
             <span>run · arsto</span>
             <span class="live"><b></b>running</span>
           </div>
-          <div class="card-body mono">
-            <p class="you">› find why the loader test fails</p>
-            <p class="step">▸ read <em>src/loader.ts</em></p>
-            <p class="out">14 | const t = await load()<br />15 | expect(t).toEqual(&#123; ok: true &#125;)</p>
-            <p class="step">▸ bash <em>npm test -- loader</em></p>
-            <p class="out">✓ loader resolves after retry <span class="ok">(1 passed)</span></p>
-            <p class="say">The cache was keyed by path before the retry. I keyed it after.</p>
-            <div class="orb"><Thinking size={32} /></div>
+          <div class="card-body">
+            <p class="you mono">› find why the loader test fails</p>
+            <p class="said">Looking at the loader test first. The retry path is the suspect.</p>
+            <p class="step mono">⚙ 2 steps · fileeditor ×1 · terminal ×1 · 3.4s</p>
+            <p class="said">The cache was keyed by path before the retry. I keyed it after, and the test passes now.</p>
+            <div class="orb"><Thinking size={28} /></div>
           </div>
         </div>
         <div class="glow" aria-hidden="true"></div>
@@ -124,6 +131,36 @@
       </ol>
       <a class="cta" href="/">start a run</a>
     </section>
+    <section class="why">
+      <p class="eyebrow">why this one</p>
+      <h2>Not a smarter agent. A harness you can watch.</h2>
+      <div class="rows">
+        <article>
+          <h3>than a black box</h3>
+          <p>Every step is a line in a transcript: what it read, what it ran, what came back. When it is wrong you can see where.</p>
+        </article>
+        <article>
+          <h3>than a browser tab</h3>
+          <p>The sandbox is yours, the model key is yours, and the files stay on the machine you control. Nothing is uploaded to a dashboard.</p>
+        </article>
+        <article>
+          <h3>than a notebook</h3>
+          <p>It writes real files and runs real commands. The diff is the artefact, not a suggestion box you paste somewhere else.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="limits">
+      <p class="eyebrow">what it does not do yet</p>
+      <h2>Say this out loud, or it is marketing.</h2>
+      <ul>
+        <li>one agent per run — no teams, no parallel workers</li>
+        <li>no pull requests; you take the diff and push it yourself</li>
+        <li>no per-command approval prompts — the sandbox is the boundary</li>
+        <li>a finished sandbox is gone; continuing means a fresh run with the context written in</li>
+        <li>the built-in model is a fallback; a real job wants your own key</li>
+      </ul>
+    </section>
   </main>
 
   <footer>
@@ -136,6 +173,7 @@
       <a href="/">harness</a>
       <a href="/classic">classic</a>
       <a href="#features">features</a>
+      <a href="#limits">limits</a>
     </div>
   </footer>
 </div>
@@ -204,12 +242,18 @@
   .card-body p { margin: 0; }
   .you { color: var(--cream); }
   .step { color: var(--accent); }
-  .step em { color: var(--ink-soft); font-style: normal; }
-  .out { color: var(--ink-faint); font-size: 11px; line-height: 1.5; padding-left: 12px; border-left: 1px solid var(--line); }
-  .ok { color: var(--success); }
-  .say { color: var(--ink); padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
   .orb { padding-top: 2px; }
 
+  .said { margin: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); font-size: 12.5px; line-height: 1.55; color: var(--ink); }
+  .card-body .step { font-size: 10.5px; letter-spacing: 0.02em; }
+  .why, .limits { padding: clamp(28px, 6vh, 64px) 0; border-top: 1px solid var(--line); }
+  .rows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .rows article { padding: 18px 20px; border-left: 1px solid var(--line-strong); }
+  .rows h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: 0.02em; color: var(--accent); }
+  .rows p { margin: 0; font-size: 13px; line-height: 1.55; color: var(--ink-soft); }
+  .limits ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 9px; max-width: 46em; }
+  .limits li { position: relative; padding-left: 20px; font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+  .limits li::before { content: '×'; position: absolute; left: 0; color: var(--beak); }
   .features { padding: clamp(28px, 6vh, 64px) 0; border-top: 1px solid var(--line); }
   h2 { font-size: clamp(24px, 3.4vw, 38px); letter-spacing: -0.03em; margin: 0 0 26px; color: var(--cream); line-height: 1.1; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
@@ -241,6 +285,8 @@
     .art { order: 2; }
     .grid { grid-template-columns: 1fr; }
     .how ol { grid-template-columns: 1fr; }
+    .rows { grid-template-columns: 1fr; }
+    .rows article { border-left: 0; border-top: 1px solid var(--line-strong); padding: 16px 0 0; }
     .cta { width: 100%; }
     .acts { flex-direction: column; }
     .ghost { width: 100%; justify-content: center; }
