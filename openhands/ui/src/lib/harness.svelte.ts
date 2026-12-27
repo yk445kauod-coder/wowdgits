@@ -111,6 +111,9 @@ class Harness {
   active = $state<Conversation | null>(null);
   status = $state('new');
   running = $state(false);
+  // wall clock of the newest event: a run can sit for minutes waiting on the
+  // model, and a spinner alone cannot tell that apart from a wedged harness
+  lastAt = $state(0);
 
   #sync() {
     this.active = this.conversations.find((c) => c.id === this.activeId) ?? null;
@@ -196,6 +199,7 @@ class Harness {
     this.active = null;
     this.rows = [];
     this.#events.clear();
+    this.lastAt = 0;
     this.cached = false;
     this.diff = '';
     this.error = null;
@@ -388,6 +392,7 @@ class Harness {
   }
 
   #ingest(event: RawEvent) {
+    this.lastAt = Date.now();
     const key = String(event.id ?? `${event.kind}:${event.timestamp}`);
     this.#events.set(key, event);
   }

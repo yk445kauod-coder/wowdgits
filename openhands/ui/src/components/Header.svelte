@@ -9,11 +9,30 @@
     onPanel
   }: { onPalette: () => void; onMenu: () => void; onPanel: () => void } = $props();
 
+  let now = $state(Date.now());
+  $effect(() => {
+    const tick = setInterval(() => (now = Date.now()), 5000);
+    return () => clearInterval(tick);
+  });
+
+  const quiet = $derived(harness.running && harness.lastAt ? Math.round((now - harness.lastAt) / 1000) : 0);
+  const stalled = $derived(quiet > 75);
   const dotClass = $derived(
-    !harness.apiOk ? 'bad' : harness.running ? 'busy' : harness.status === 'finished' ? 'live' : ''
+    !harness.apiOk ? 'bad' : stalled ? 'slow' : harness.running ? 'busy' : harness.status === 'finished' ? 'live' : ''
   );
   const label = $derived(
-    !harness.apiOk ? 'offline' : harness.running ? 'running' : harness.link === 'closed' ? 'idle' : harness.status
+    !harness.apiOk
+      ? 'offline'
+      : stalled
+        ? `waiting · ${quiet > 120 ? Math.round(quiet / 60) + 'm' : quiet + 's'}`
+        : harness.running
+          ? 'running'
+          : harness.link === 'closed'
+            ? 'idle'
+            : harness.status
+  );
+  const connection = $derived(
+    stalled ? 'no events for a while — the model provider is slow, the run is still alive' : 'connection'
   );
   const model = $derived((harness.active?.llm_model ?? settings.llm.model ?? '').replace('text-completion-openai/', ''));
 </script>
@@ -32,7 +51,7 @@
   </div>
 
   <div class="meta">
-    <span class="pill" title="connection">
+    <span class="pill" class:slow={stalled} title={connection}>
       <span class="dot {dotClass}"></span>
       <span class="mono">{label}</span>
     </span>

@@ -79,6 +79,8 @@ button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visib
 .dot.live { background: var(--success); box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.12); animation: pulse 2.4s ease-in-out infinite; }
 .dot.busy { background: var(--accent); box-shadow: 0 0 0 3px rgba(255, 90, 31, 0.16); animation: pulse 1.4s ease-in-out infinite; }
 .dot.bad { background: var(--danger); }
+.dot.slow { background: var(--warn, #eab308); box-shadow: 0 0 0 3px rgba(234, 179, 8, 0.14); animation: pulse 3s ease-in-out infinite; }
+.pill.slow { border-color: rgba(234, 179, 8, 0.45); color: var(--warn, #eab308); }
 
 @keyframes pulse { 0%, 100% { opacity: 1 } 50% { opacity: 0.4 } }
 @media (prefers-reduced-motion: reduce) { .dot { animation: none !important; } }
