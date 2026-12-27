@@ -18,7 +18,7 @@
   const quiet = $derived(harness.running && harness.lastAt ? Math.round((now - harness.lastAt) / 1000) : 0);
   const stalled = $derived(quiet > 75);
   const dotClass = $derived(
-    !harness.apiOk ? 'bad' : stalled ? 'slow' : harness.running ? 'busy' : harness.status === 'finished' ? 'live' : ''
+    !harness.apiOk ? 'bad' : stalled ? 'slow' : harness.running ? 'busy' : harness.done ? 'live' : harness.status === 'error' ? 'bad' : ''
   );
   const label = $derived(
     !harness.apiOk
@@ -27,9 +27,11 @@
         ? `waiting · ${quiet > 120 ? Math.round(quiet / 60) + 'm' : quiet + 's'}`
         : harness.running
           ? 'running'
-          : harness.link === 'closed'
-            ? 'idle'
-            : harness.status
+          : harness.done
+            ? 'finished'
+            : harness.link === 'closed'
+              ? 'idle'
+              : harness.status
   );
   const connection = $derived(
     stalled ? 'no events for a while — the model provider is slow, the run is still alive' : 'connection'

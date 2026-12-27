@@ -314,6 +314,50 @@ def _archive(conversation_id: str) -> list[dict]:
     return found
 
 
+def _archive_status(conversation_id: str) -> str | None:
+    """Last status the run reported, read from the events left on disk.
+
+    The app server forgets a run once its sandbox is released, so the list comes
+    back with no status and every old run looks the same in the sidebar.
+    """
+    latest: tuple[str, str] = ('', '')
+    for events in SANDBOXES.glob(f'*/workspace/conversations/{conversation_id}/events'):
+        for file in events.glob('event-*.json'):
+            name = file.name
+            if name <= latest[0]:
+                continue
+            try:
+                event = json.loads(file.read_text())
+            except (OSError, ValueError):
+                continue
+            kind = str(event.get('kind') or '')
+            value = str(event.get('value') or '')
+            if kind == 'ConversationStateUpdateEvent' and event.get('key') == 'execution_status':
+                latest = (name, value)
+            elif kind == 'ActionEvent' and 'FinishAction' in str(event.get('action', {}).get('kind') or ''):
+                latest = (name, 'finished')
+            elif kind == 'AgentErrorEvent':
+                latest = (name, 'error')
+    return latest[1] or None
+
+
+async def _runs_search(request: web.Request) -> web.Response:
+    """The run list, with the status the archive remembers filled back in."""
+    query = request.query_string
+    async with ClientSession() as session:
+        async with session.get(f'{APP_SERVER}/api/v1/app-conversations/search?{query}') as response:
+            body = await response.json()
+    items = body.get('items', body) if isinstance(body, dict) else body
+    if isinstance(items, list):
+        for item in items:
+            if not isinstance(item, dict) or item.get('execution_status'):
+                continue
+            found = _archive_status(str(item.get('id') or ''))
+            if found:
+                item['execution_status'] = found
+    return web.json_response(body)
+
+
 async def _archive_events(request: web.Request) -> web.Response:
     conversation_id = request.match_info['conversation_id']
     if not conversation_id.isalnum():
@@ -566,6 +610,7 @@ def make_app() -> web.Application:
     app.router.add_route(
         '*', '/api/v1/conversation/{conversation_id}/{tail:.*}', _conversation_api
     )
+    app.router.add_get('/api/v1/app-conversations/search', _runs_search)
     app.router.add_get('/api/archive/conversations/{conversation_id}/events', _archive_events)
     app.router.add_get('/api/workspace/{conversation_id}/files', _workspace_files)
     app.router.add_get('/api/workspace/{conversation_id}/file', _workspace_file)

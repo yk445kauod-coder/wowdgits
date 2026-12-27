@@ -54,7 +54,10 @@ export const toRow = (event: RawEvent): Row | null => {
     };
   }
 
+  // the system prompt is setup, not a step: it reads as a wall of JSON in the tape
   if (event.kind === 'SystemPromptEvent' || event.kind === 'ConversationStateUpdateEvent') return null;
+  if (event.system_prompt) return null;
+  if (!event.kind) return null;
 
   const label = String(event.kind ?? 'event').replace(/Event$/, '').replace(/([a-z])([A-Z])/g, '$1 $2');
   return { type: 'raw', id, at, label, body: pretty(event) };

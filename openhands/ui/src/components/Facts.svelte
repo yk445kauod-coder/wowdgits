@@ -15,11 +15,7 @@
     renaming = false;
   };
 
-  const tokens = $derived.by(() => {
-    const usage = harness.active?.metrics?.accumulated_token_usage;
-    const total = (usage?.prompt_tokens ?? 0) + (usage?.completion_tokens ?? 0);
-    return total > 0 ? total.toLocaleString() : '';
-  });
+  const tokens = $derived(harness.tokens > 0 ? harness.tokens.toLocaleString() : '');
 
   const diffStat = $derived.by(() => {
     const lines = harness.diff.split('\n');
@@ -40,10 +36,10 @@
       <div><dt>tools</dt><dd>{harness.facts.tools}</dd></div>
       <div><dt>span</dt><dd>{harness.facts.span || '—'}</dd></div>
       <div><dt>started</dt><dd>{harness.active ? ago(harness.active.created_at) : '—'}</dd></div>
-      {#if harness.active?.metrics}
+      {#if tokens || harness.cost}
         <div><dt>tokens</dt><dd>{tokens || '—'}</dd></div>
-        {#if harness.active.metrics.accumulated_cost}
-          <div><dt>cost</dt><dd>${harness.active.metrics.accumulated_cost.toFixed(4)}</dd></div>
+        {#if harness.cost}
+          <div><dt>cost</dt><dd>${harness.cost.toFixed(4)}</dd></div>
         {/if}
       {/if}
     </dl>

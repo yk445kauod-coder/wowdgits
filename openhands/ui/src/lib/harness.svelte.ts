@@ -27,7 +27,7 @@ const describe = (err: unknown): string => {
 const NAMES = 'harness.names';
 // v2: earlier builds cached transcripts keyed only by run id, so events from
 // the run that held the sandbox before could land in another run's copy
-const LOG = (id: string) => `harness.log.v4.${id}`;
+const LOG = (id: string) => `harness.log.v5.${id}`;
 const LOG_LIMIT = 400;
 
 // transcripts live inside the sandbox: once it is reaped the server returns
@@ -114,6 +114,19 @@ class Harness {
   // wall clock of the newest event: a run can sit for minutes waiting on the
   // model, and a spinner alone cannot tell that apart from a wedged harness
   lastAt = $state(0);
+  // usage travels in the state update stream; a released sandbox leaves no other
+  // copy behind, which is why old runs used to show no tokens at all
+  usage = $state<{ prompt: number; completion: number; cost: number } | null>(null);
+
+  get tokens(): number {
+    if (this.usage) return this.usage.prompt + this.usage.completion;
+    const used = this.active?.metrics?.accumulated_token_usage;
+    return (used?.prompt_tokens ?? 0) + (used?.completion_tokens ?? 0);
+  }
+
+  get cost(): number {
+    return this.usage?.cost ?? this.active?.metrics?.accumulated_cost ?? 0;
+  }
 
   #sync() {
     this.active = this.conversations.find((c) => c.id === this.activeId) ?? null;
@@ -200,6 +213,7 @@ class Harness {
     this.rows = [];
     this.#events.clear();
     this.lastAt = 0;
+    this.usage = null;
     this.cached = false;
     this.diff = '';
     this.error = null;
@@ -397,11 +411,26 @@ class Harness {
     this.#events.set(key, event);
   }
 
+  #readUsage(value: unknown) {
+    const metrics = (value as { usage_to_metrics?: Record<string, unknown> })?.usage_to_metrics;
+    const agent = metrics?.agent as
+      | { accumulated_cost?: number; accumulated_token_usage?: { prompt_tokens?: number; completion_tokens?: number } }
+      | undefined;
+    const used = agent?.accumulated_token_usage;
+    if (!used) return;
+    this.usage = {
+      prompt: used.prompt_tokens ?? 0,
+      completion: used.completion_tokens ?? 0,
+      cost: agent?.accumulated_cost ?? 0
+    };
+  }
+
   #flush() {
     const rows: Row[] = [];
     for (const event of this.#events.values()) {
       const row = toRow(event);
       if (row) rows.push(row);
+      if (event.kind === 'ConversationStateUpdateEvent' && event.key === 'stats') this.#readUsage(event.value);
     }
     rows.sort((a, b) => (a.at ?? '').localeCompare(b.at ?? ''));
     // the tape is a keyed list; an undefined or repeated key collapses the run
