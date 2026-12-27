@@ -30,6 +30,17 @@ export const loadArchive = async (conversationId: string): Promise<RawEvent[]> =
   return body.items ?? [];
 };
 
+// the sandbox is also the deploy target and the chat is the point; both facts
+// belong in the run, not in a settings field the agent never reads
+export const RUNTIME_BRIEF = [
+  '[harness] Runtime notes for this sandbox (do not repeat them back):',
+  '- Long-lived servers must be detached: nohup <cmd> >/tmp/<name>.log 2>&1 & and bind 0.0.0.0, port 3000-9999.',
+  '- Publish with the shell command `expose <port>`; `expose --list` shows what is listening. No skill is needed to publish, and the preview also picks up a new server on its own.',
+  '- The browser tool is unreliable here: check a page with curl and by reading the HTML, and do not retry it.',
+  '- Talk to me in the chat as you work: one short sentence about what you are about to do, then what came back.',
+  '- Finish in prose: what you built, where it lives, what you checked yourself, and the port it is served on.'
+].join('\n');
+
 export const startConversation = async (
   opts: { task: string; repository?: string; branch?: string },
   onProgress?: (note: string) => void
@@ -39,7 +50,11 @@ export const startConversation = async (
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        initial_message: { role: 'user', content: [{ type: 'text', text: opts.task }], run: true },
+        initial_message: {
+          role: 'user',
+          content: [{ type: 'text', text: `${opts.task}\n\n${RUNTIME_BRIEF}` }],
+          run: true
+        },
         title: opts.task.replace(/\s+/g, ' ').slice(0, 72),
         ...(opts.repository ? { selected_repository: opts.repository } : {}),
         ...(opts.branch ? { selected_branch: opts.branch } : {})

@@ -219,12 +219,43 @@ async def _any(request: web.Request) -> web.StreamResponse:
     return await _forward(request)
 
 
+async def _auto_expose() -> None:
+    """Serve what the last run started, without waiting to be asked.
+
+    An agent that forgets to publish still made something; a person who opens
+    the preview should see it. A deliberate choice in the apps panel wins, and a
+    port that stopped answering hands the screen to the next live server.
+    """
+    while True:
+        await asyncio.sleep(4)
+        try:
+            if _foreground() is not None:
+                continue
+            live = apps.listening_apps()
+            if not live:
+                continue
+            newest = max(live, key=lambda app: (app.get('started') or 0, app['port']))
+            _save({'foreground': {
+                'port': newest['port'],
+                'sandbox': newest['sandbox'],
+                'cwd': newest.get('cwd'),
+                'command': newest.get('command'),
+                'auto': True,
+            }})
+        except Exception:
+            continue
+
+
 async def _start(app: web.Application) -> None:
     global _session
     _session = ClientSession()
+    app['auto_expose'] = asyncio.create_task(_auto_expose())
 
 
 async def _stop(app: web.Application) -> None:
+    task = app.get('auto_expose')
+    if task is not None:
+        task.cancel()
     if _session is not None:
         await _session.close()
 

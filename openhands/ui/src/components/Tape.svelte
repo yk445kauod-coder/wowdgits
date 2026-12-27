@@ -1,7 +1,22 @@
 <script lang="ts">
   import { harness } from '../lib/harness.svelte';
+  import type { Row } from '../lib/types';
   import RowView from './RowView.svelte';
+  import Steps from './Steps.svelte';
   import Thinking from './Thinking.svelte';
+
+  type Group = { key: string; rows: Row[] };
+
+  // consecutive tool calls read as one piece of work, not one box each
+  const groups = $derived.by(() => {
+    const out: Group[] = [];
+    for (const row of harness.rows) {
+      const last = out[out.length - 1];
+      if (row.type === 'tool' && last?.rows[0].type === 'tool') last.rows.push(row);
+      else out.push({ key: row.key ?? row.id, rows: [row] });
+    }
+    return out;
+  });
 
   let box = $state<HTMLDivElement | null>(null);
   // not reactive on purpose: this only guards auto-scroll, and a reactive read
@@ -47,8 +62,12 @@
     </div>
   {:else if harness.rows.length}
     <div class="column">
-      {#each harness.rows as row (row.key)}
-        <RowView {row} />
+      {#each groups as group (group.key)}
+        {#if group.rows[0].type === 'tool'}
+          <Steps rows={group.rows as Extract<Row, { type: 'tool' }>[]} />
+        {:else}
+          <RowView row={group.rows[0]} />
+        {/if}
       {/each}
       {#if harness.dead}
         <div class="gone">
@@ -72,8 +91,6 @@
       {/if}
       {#if harness.running}
         <div class="working"><Thinking size={32} /></div>
-      {:else}
-        <p class="finished mono">{harness.status}</p>
       {/if}
     </div>
   {:else if harness.activeId}

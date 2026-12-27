@@ -35,7 +35,17 @@ type RowBase = { id: string; at?: string; key?: string };
 export type Row =
   | (RowBase & { type: 'prompt'; text: string })
   | (RowBase & { type: 'say'; text: string })
-  | (RowBase & { type: 'tool'; name: string; detail: string; body: string; ok: boolean | null; actionId?: string })
+  | (RowBase & {
+      type: 'tool';
+      name: string;
+      detail: string;
+      body: string;
+      ok: boolean | null;
+      actionId?: string;
+      summary?: string;
+      output?: string;
+      endedAt?: string;
+    })
   | (RowBase & { type: 'output'; text: string; ok: boolean | null })
   | (RowBase & { type: 'note'; text: string })
   | (RowBase & { type: 'raw'; label: string; body: string });

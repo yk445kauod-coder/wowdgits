@@ -15,6 +15,89 @@ const observationText = (observation: Record<string, unknown>): string => {
   return text || (typeof value === 'string' ? value : pretty(observation));
 };
 
+const toolName = (event: RawEvent): string =>
+  String(event.action?.kind ?? event.tool_name ?? 'action').replace(/Action$/, '');
+
+const actionRow = (event: RawEvent): Row | null => {
+  const action = event.action;
+  if (!action) return null;
+  const id = String(event.id ?? `${event.kind}-${event.timestamp ?? Math.random()}`);
+  const name = toolName(event);
+  // the finish message is the agent talking, not another box to read
+  if (name.toLowerCase() === 'finish') {
+    const text = textOf(action.message);
+    return text ? { type: 'say', id, at: event.timestamp, text } : null;
+  }
+  const summary = typeof event.summary === 'string' ? event.summary.trim() : '';
+  return {
+    type: 'tool',
+    id,
+    at: event.timestamp,
+    name,
+    detail: actionDetail(action),
+    body: pretty(action),
+    ok: null,
+    actionId: id,
+    ...(summary ? { summary } : {})
+  };
+};
+
+// observations belong to the call that caused them; pairing them here is what
+// turns a wall of boxes into one line of work with its output behind it
+export const toRows = (events: RawEvent[]): Row[] => {
+  const rows: Row[] = [];
+  const calls = new Map<string, Extract<Row, { type: 'tool' }>>();
+  for (const event of events) {
+    if (event.kind === 'ActionEvent') {
+      const row = actionRow(event);
+      if (!row) continue;
+      // the model writes what it is about to do in ``thought``; showing it is
+      // what makes the run read as a conversation instead of a command log
+      const thought = textOf(event.thought);
+      if (thought) rows.push({ type: 'say', id: `${row.id}-thought`, at: event.timestamp, text: thought });
+      rows.push(row);
+      if (row.type === 'tool') calls.set(row.id, row);
+      continue;
+    }
+    if (event.kind === 'ObservationEvent' && event.observation) {
+      const observation = event.observation;
+      const ok = observation.is_error ? false : true;
+      const text = observationText(observation);
+      const target = calls.get(String(observation.action_id ?? ''));
+      if (target) {
+        target.output = text;
+        target.ok = ok;
+        target.endedAt = event.timestamp;
+      } else {
+        // a call the harness dropped still produced an answer; keep it with the
+        // last step that has none rather than as a loose line of text
+        const orphan = [...rows].reverse().find((row) => row.type === 'tool' && row.output === undefined);
+        if (orphan && orphan.type === 'tool') {
+          orphan.output = text;
+          orphan.ok = ok;
+          orphan.endedAt = event.timestamp;
+          continue;
+        }
+        rows.push({
+          type: 'output',
+          id: String(event.id ?? `output-${event.timestamp}`),
+          at: event.timestamp,
+          text,
+          ok
+        });
+      }
+      continue;
+    }
+    const row = toRow(event);
+    if (row) rows.push(row);
+  }
+  return rows;
+};
+
+// the runtime brief rides along with the task so the agent actually sees it;
+// the person's own words are what the transcript shows
+export const withoutBrief = (text: string): string => text.split('\n\n[harness] Runtime notes')[0].trim();
+
 export const toRow = (event: RawEvent): Row | null => {
   // the model streams a delta per token; the finished message is the row
   if (String(event.kind ?? '').includes('Delta')) return null;
@@ -25,23 +108,15 @@ export const toRow = (event: RawEvent): Row | null => {
     const role = event.llm_message?.role;
     const text = textOf(event.llm_message?.content);
     if (!text) return null;
-    if (role === 'user') return NUDGE.test(text) ? { type: 'note', id, at, text } : { type: 'prompt', id, at, text };
+    if (role === 'user') {
+      if (NUDGE.test(text)) return { type: 'note', id, at, text };
+      const said = withoutBrief(text);
+      return said ? { type: 'prompt', id, at, text: said } : null;
+    }
     return role === 'assistant' ? { type: 'say', id, at, text } : null;
   }
 
-  if (event.kind === 'ActionEvent' && event.action) {
-    const action = event.action;
-    const name = String(action.kind ?? event.tool_name ?? 'action').replace(/Action$/, '');
-    return {
-      type: 'tool',
-      id,
-      at,
-      name,
-      detail: actionDetail(action),
-      body: pretty(action),
-      ok: null
-    };
-  }
+  if (event.kind === 'ActionEvent' && event.action) return actionRow(event);
 
   if (event.kind === 'ObservationEvent' && event.observation) {
     const observation = event.observation;

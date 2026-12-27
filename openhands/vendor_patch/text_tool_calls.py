@@ -223,6 +223,10 @@ def _infer(arguments: dict[str, Any], specs: dict[str, set[str]]) -> str | None:
 _TRACE_LIMIT = 400
 _HOLLOW_BUDGET = 2
 _hollow_stalls = 0
+# an identical call repeated three times is a loop, not work: one run burned
+# 1.8M tokens answering the same rejected task_tracker call 43 times
+_REPEATS: dict[str, int] = {}
+_REPEAT_LIMIT = 3
 
 
 def _note_suspicious(resp: Any) -> None:
@@ -257,6 +261,44 @@ def _note_suspicious(resp: Any) -> None:
         target.write_text("\n".join(previous + [json.dumps(record, default=str)[:20000]]) + "\n")
     except Exception:
         pass
+
+
+def _loop_break(message: Any, calls: list[Any]) -> list[Any]:
+    """Stop a call the model keeps re-sending unchanged, and say why.
+
+    The observation is identical each time, so the turn is spent and the step
+    limit is all that ends it. Once the same call has gone out twice, the third
+    one is replaced by a plain correction the model has to answer differently.
+    """
+    if not calls:
+        return calls
+    signature = json.dumps(
+        sorted(
+            [
+                [
+                    str(_field(_field(call, "function") or {}, "name") or ""),
+                    str(_field(_field(call, "function") or {}, "arguments") or ""),
+                ]
+                for call in calls
+            ]
+        )
+    )
+    count = _REPEATS.get(signature, 0) + 1
+    if len(_REPEATS) > 16:
+        _REPEATS.clear()
+    _REPEATS[signature] = count
+    if count < _REPEAT_LIMIT:
+        return calls
+    _REPEATS.pop(signature, None)
+    previous = str(_field(message, "content") or "").strip()
+    note = (
+        "[harness] You have sent this exact tool call three times and it answered the same way. "
+        "Running it again cannot change the outcome. Change something concrete: fix the parameters, "
+        "use a different tool, or finish and explain what blocked you."
+    )
+    _set_field(message, "content", f"{previous}\n\n{note}".strip())
+    _set_field(message, "tool_calls", None)
+    return []
 
 
 def rescue_text_tool_calls(resp: Any, tools: Any) -> Any:
@@ -349,6 +391,7 @@ def rescue_text_tool_calls(resp: Any, tools: Any) -> Any:
                     ]
             _set_field(message, "content", prose)
         _settle(message, existing, specs, allowed)
+        _loop_break(message, list(_field(message, "tool_calls") or []))
         return resp
     except Exception:  # never let a rescue break the turn
         return resp

@@ -54,6 +54,18 @@ This container is also the deploy target, not just a scratch box.
   for hard plans, `memory` keeps facts across runs, `time` answers clock questions.
 """
 
+VOICE = """\
+You are talking to a person in a chat window, not writing a log.
+- Open with one or two sentences in plain words: what you understood the ask to
+  be, and the first thing you are about to do. No heading, no bullet list yet.
+- After a batch of tool calls, say in one sentence what came back and what is
+  next. A person should be able to follow the run without reading terminal output.
+- Ask a short question instead of guessing when the ambiguity would waste the run.
+- Finish with prose, not a checklist dump: what changed, where it lives, what you
+  verified with your own eyes, and the preview URL if you published something.
+  Say plainly if something is unfinished or untested.
+"""
+
 EXPOSE = r'''#!/bin/sh
 # expose - publish a server running in this container at the public preview URL.
 #   expose 3000        make port 3000 the app at the preview origin
@@ -227,13 +239,13 @@ def patch_settings() -> str:
     if (
         servers.get('fetch', {}).get('command') == 'uvx'
         and servers.get('memory')
-        and context.get('system_message_suffix') == SUFFIX
+        and context.get('system_message_suffix') == SUFFIX + '\n' + VOICE
         and context.get('load_user_skills')
     ):
         return 'ok: settings already carry the capability pack'
     _post('/api/v1/settings', {'agent_settings_diff': {
         'mcp_config': MCP_SERVERS,
-        'agent_context': {'load_user_skills': True, 'system_message_suffix': SUFFIX},
+        'agent_context': {'load_user_skills': True, 'system_message_suffix': SUFFIX + '\n' + VOICE},
     }})
     return 'patched: mcp servers + system suffix + user skills'
 

@@ -14,20 +14,23 @@
 
 {#if row.type === 'prompt'}
   <article class="prompt">
-    <div class="who eyebrow">you {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
+    <div class="who mono">you {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
     <div class="prose" dir="auto">{@html markdown(String(row.text ?? ''))}</div>
   </article>
 {:else if row.type === 'say'}
   <article class="say">
-    <div class="who eyebrow">agent {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
-    {#if said.text}
-      <div class="prose" dir="auto">{@html markdown(said.text)}</div>
-    {/if}
-    {#if said.stripped}
-      <p class="mangled mono">
-        {said.text ? 'tool call written as text — hidden' : 'the model wrote its tool call as text; nothing to show'}
-      </p>
-    {/if}
+    <div class="mark" aria-hidden="true">H</div>
+    <div class="speech">
+      <div class="who mono">hairless {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
+      {#if said.text}
+        <div class="prose" dir="auto">{@html markdown(said.text)}</div>
+      {/if}
+      {#if said.stripped}
+        <p class="mangled mono">
+          {said.text ? 'tool call written as text — hidden' : 'the model wrote its tool call as text; nothing to show'}
+        </p>
+      {/if}
+    </div>
   </article>
 {:else if row.type === 'tool'}
   <article class="tool">
@@ -59,7 +62,7 @@
 
 <style>
   article { margin: 0 0 2px; }
-  .who { margin-bottom: 7px; }
+  .who { margin-bottom: 6px; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-faint); }
 
   .prompt {
     background: var(--panel);
@@ -71,8 +74,16 @@
   }
   .prompt p { margin: 0; font-size: 18.5px; line-height: 1.45; font-weight: 600; letter-spacing: -0.015em; color: var(--cream); }
 
-  .say { padding: 2px 0 10px 18px; border-left: 1px solid var(--line); margin-left: 2px; }
-  .say .body { white-space: pre-wrap; color: var(--ink); font-size: 14.5px; line-height: 1.72; }
+  .say { display: flex; gap: 12px; margin: 20px 0 8px; }
+  .mark {
+    flex: none; width: 26px; height: 26px; border-radius: 7px; margin-top: 1px;
+    display: grid; place-items: center; font-size: 12px; font-weight: 800;
+    background: var(--accent); color: #1a0a03;
+  }
+  .speech { min-width: 0; flex: 1; }
+  .speech .prose { font-size: 15.5px; line-height: 1.68; color: var(--ink); }
+  .speech .prose :global(p) { margin: 0 0 10px; }
+  .speech .prose :global(p:last-child) { margin-bottom: 0; }
   .mangled { margin: 6px 0 0; font-size: 10.5px; color: var(--beak); }
 
   .tool { margin: 6px 0 4px 18px; }

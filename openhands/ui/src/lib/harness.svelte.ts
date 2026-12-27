@@ -1,6 +1,6 @@
 import * as api from './api';
 import type { Repo } from './api';
-import { span, toRow, toolCount } from './events';
+import { span, toRows, toolCount } from './events';
 import type { Conversation, RawEvent, Row } from './types';
 
 const byNewest = (a: Conversation, b: Conversation) => (b.created_at ?? '').localeCompare(a.created_at ?? '');
@@ -27,7 +27,7 @@ const describe = (err: unknown): string => {
 const NAMES = 'harness.names';
 // v2: earlier builds cached transcripts keyed only by run id, so events from
 // the run that held the sandbox before could land in another run's copy
-const LOG = (id: string) => `harness.log.v5.${id}`;
+const LOG = (id: string) => `harness.log.v7.${id}`;
 const LOG_LIMIT = 400;
 
 // transcripts live inside the sandbox: once it is reaped the server returns
@@ -426,12 +426,11 @@ class Harness {
   }
 
   #flush() {
-    const rows: Row[] = [];
-    for (const event of this.#events.values()) {
-      const row = toRow(event);
-      if (row) rows.push(row);
+    const events = [...this.#events.values()];
+    for (const event of events) {
       if (event.kind === 'ConversationStateUpdateEvent' && event.key === 'stats') this.#readUsage(event.value);
     }
+    const rows = toRows(events);
     rows.sort((a, b) => (a.at ?? '').localeCompare(b.at ?? ''));
     // the tape is a keyed list; an undefined or repeated key collapses the run
     // into a single row, so every row gets a stable unique one
