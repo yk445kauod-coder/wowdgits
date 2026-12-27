@@ -18,7 +18,7 @@
   const quiet = $derived(harness.running && harness.lastAt ? Math.round((now - harness.lastAt) / 1000) : 0);
   const stalled = $derived(quiet > 75);
   const dotClass = $derived(
-    !harness.apiOk ? 'bad' : harness.busy ? 'busy' : stalled ? 'slow' : harness.running ? 'busy' : harness.done ? 'live' : harness.status === 'error' ? 'bad' : ''
+    !harness.apiOk ? 'bad' : harness.busy ? 'busy' : stalled ? 'slow' : harness.waiting ? 'slow' : harness.running ? 'busy' : harness.done ? 'live' : harness.status === 'error' ? 'bad' : ''
   );
   const label = $derived(
     !harness.apiOk
@@ -27,6 +27,8 @@
         ? 'starting'
         : harness.draft
           ? 'new'
+        : harness.waiting
+        ? 'needs approval'
         : stalled
         ? `waiting · ${quiet > 120 ? Math.round(quiet / 60) + 'm' : quiet + 's'}`
         : harness.running

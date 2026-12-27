@@ -20,7 +20,7 @@ export const MODE_LABEL: Record<Mode, string> = {
 };
 
 export const MODE_HINT: Record<Mode, string> = {
-  ask: 'describe the change before making it',
+  ask: 'every action waits for your approval',
   plan: 'read only — come back with a plan',
   auto: 'edit and run without stopping'
 };

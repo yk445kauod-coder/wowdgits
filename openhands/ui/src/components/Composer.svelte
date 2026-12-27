@@ -181,6 +181,8 @@
   const submit = async () => {
     const value = text.trim();
     if (!value || harness.busy || harness.dead) return;
+    // an action is waiting on you: approve or reject it before adding more
+    if (harness.waiting) return;
     if (value.startsWith('!')) {
       text = '';
       queueMicrotask(grow);
@@ -284,6 +286,22 @@
           <span class="badge mono">file</span>
         </button>
       {/each}
+    </div>
+  {/if}
+  {#if harness.waiting}
+    <div class="gate" role="alertdialog" aria-label="Approval needed">
+      <div class="gate-text">
+        <span class="eyebrow mono">waiting for you · ask mode</span>
+        <p>
+          the agent wants to run
+          <code class="mono">{harness.pending?.name || 'an action'}</code>
+          {#if harness.pending?.detail}<span class="gate-detail">— {harness.pending.detail}</span>{/if}
+        </p>
+      </div>
+      <div class="gate-acts">
+        <button class="gate-yes mono" onclick={() => harness.answer(true)}>approve</button>
+        <button class="gate-no mono" onclick={() => harness.answer(false)}>reject</button>
+      </div>
     </div>
   {/if}
   <div class="box">
@@ -399,6 +417,30 @@
   .sep { opacity: .5; }
   .shortcut { font-size: 10.5px; color: var(--ink-faint); border: 1px solid var(--line); border-radius: 5px; padding: 2px 7px; }
   .shortcut:hover { color: var(--ink); border-color: var(--line-strong); }
+  .gate {
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    margin-bottom: 8px; padding: 12px 14px; border-radius: 10px;
+    background: color-mix(in srgb, var(--accent) 10%, var(--panel));
+    border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  }
+  .gate-text { min-width: 0; }
+  .gate-text p { margin: 5px 0 0; font-size: 13px; color: var(--ink); overflow-wrap: anywhere; }
+  .gate-text code { color: var(--accent); font-size: 12px; }
+  .gate-detail { color: var(--ink-soft); }
+  .gate-acts { display: flex; gap: 6px; flex: none; }
+  .gate-yes, .gate-no {
+    height: 34px; padding: 0 14px; border-radius: 8px; font-size: 11px; letter-spacing: .06em;
+    text-transform: uppercase; cursor: pointer; border: 1px solid var(--line-strong);
+    background: transparent; color: var(--ink);
+  }
+  .gate-yes { background: var(--accent); border-color: var(--accent); color: #0b0b0c; font-weight: 600; }
+  .gate-yes:hover { filter: brightness(1.08); }
+  .gate-no:hover { border-color: var(--ink); }
+  @media (max-width: 900px) {
+    .gate { flex-direction: column; align-items: stretch; }
+    .gate-acts { justify-content: flex-end; }
+    .gate-yes, .gate-no { height: 40px; }
+  }
   .box {
     background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px;
     padding: 13px 13px 10px 16px; transition: border-color .12s ease;

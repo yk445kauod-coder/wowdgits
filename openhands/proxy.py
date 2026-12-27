@@ -583,6 +583,45 @@ async def _workspace_bash(request: web.Request) -> web.Response:
     })
 
 
+async def _workspace_gate(request: web.Request) -> web.Response:
+    """Set the sandbox's confirmation policy: AlwaysConfirm gates every action."""
+    conversation_id = request.match_info['conversation_id']
+    payload = await request.json()
+    kind = payload.get('policy')
+    if kind not in {'AlwaysConfirm', 'NeverConfirm', 'ConfirmRisky'}:
+        return web.json_response({'detail': 'unknown confirmation policy'}, status=400)
+    upstream = await _sandbox(
+        conversation_id, 'POST', f'/api/conversations/{conversation_id}/confirmation_policy',
+        request, json={'policy': {'kind': kind}},
+    )
+    if isinstance(upstream, web.Response):
+        return upstream
+    try:
+        body = await upstream.json()
+    finally:
+        upstream.release()
+    return web.json_response(body, status=upstream.status)
+
+
+async def _workspace_confirm(request: web.Request) -> web.Response:
+    """Accept or reject whatever the run is waiting on."""
+    conversation_id = request.match_info['conversation_id']
+    payload = await request.json()
+    upstream = await _sandbox(
+        conversation_id, 'POST',
+        f'/api/conversations/{conversation_id}/events/respond_to_confirmation',
+        request,
+        json={'accept': bool(payload.get('accept')), 'reason': str(payload.get('reason') or 'the user rejected this action')},
+    )
+    if isinstance(upstream, web.Response):
+        return upstream
+    try:
+        body = await upstream.json()
+    finally:
+        upstream.release()
+    return web.json_response(body, status=upstream.status)
+
+
 async def _start_session(app: web.Application) -> None:
     global _session
     _session = ClientSession()
@@ -606,6 +645,8 @@ def make_app() -> web.Application:
     app.router.add_get('/api/workspace/{conversation_id}/files', _workspace_files)
     app.router.add_get('/api/workspace/{conversation_id}/file', _workspace_file)
     app.router.add_post('/api/workspace/{conversation_id}/bash', _workspace_bash)
+    app.router.add_post('/api/workspace/{conversation_id}/gate', _workspace_gate)
+    app.router.add_post('/api/workspace/{conversation_id}/confirm', _workspace_confirm)
     app.router.add_get('/api/workspace/{conversation_id}/apps', _workspace_apps)
     app.router.add_post('/api/workspace/{conversation_id}/apps/open', _workspace_open_app)
     app.router.add_get('/api/preview', _preview_config)

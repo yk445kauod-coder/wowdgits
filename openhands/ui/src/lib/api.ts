@@ -56,18 +56,17 @@ export const startConversation = async (
   opts: { task: string; repository?: string; branch?: string; mode?: WorkMode },
   onProgress?: (note: string) => void
 ): Promise<string> => {
+  const mode = opts.mode ?? 'auto';
+  const prompt = `${opts.task}\n\n${modeNote(mode)}\n\n${RUNTIME_BRIEF}`;
+  // ask mode is a real gate: the conversation is started idle, the sandbox is
+  // told to confirm every action, and only then is the first prompt sent
+  const gated = mode === 'ask';
   const started = await json<{ id: string }>(
     await fetch('/api/v1/app-conversations', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        initial_message: {
-          role: 'user',
-          content: [
-            { type: 'text', text: `${opts.task}\n\n${modeNote(opts.mode ?? 'auto')}\n\n${RUNTIME_BRIEF}` }
-          ],
-          run: true
-        },
+        initial_message: gated ? null : { role: 'user', content: [{ type: 'text', text: prompt }], run: true },
         title: opts.task.replace(/\s+/g, ' ').slice(0, 72),
         ...(opts.repository ? { selected_repository: opts.repository } : {}),
         ...(opts.branch ? { selected_branch: opts.branch } : {})
@@ -86,7 +85,13 @@ export const startConversation = async (
     );
     const tasks = Array.isArray(body) ? body : (body.items ?? []);
     const done = tasks.find((task) => task.app_conversation_id);
-    if (done?.app_conversation_id) return done.app_conversation_id;
+    if (done?.app_conversation_id) {
+      if (gated) {
+        await setGate(done.app_conversation_id, 'AlwaysConfirm');
+        await postMessage(done.app_conversation_id, prompt);
+      }
+      return done.app_conversation_id;
+    }
     const failed = tasks.find((task) => task.status === 'ERROR');
     if (failed) throw new Error(failed.detail || 'the sandbox failed to start');
     await new Promise((r) => setTimeout(r, 700));
@@ -94,20 +99,49 @@ export const startConversation = async (
   throw new Error('the sandbox never came up');
 };
 
+const postMessage = async (id: string, body: string): Promise<void> => {
+  await json(
+    await fetch(`/api/v1/app-conversations/${id}/send-message`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ role: 'user', content: [{ type: 'text', text: body }], run: true })
+    })
+  );
+};
+
 export const sendMessage = async (
   conversation: Conversation,
   text: string,
   mode: WorkMode = 'auto'
-): Promise<void> => {
+): Promise<void> => postMessage(conversation.id, `${text}\n\n${modeNote(mode)}`);
+
+/** Ask the sandbox to stop and wait before every action (or not). */
+export const setGate = async (conversationId: string, policy: 'AlwaysConfirm' | 'NeverConfirm'): Promise<void> => {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      await json(
+        await fetch(`/api/workspace/${conversationId}/gate`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ policy })
+        })
+      );
+      return;
+    } catch (err) {
+      const text = err instanceof Error ? err.message : String(err);
+      if (attempt >= 4 || !/^(404|409|425|502|503)\b/.test(text)) throw err;
+      await new Promise((r) => setTimeout(r, 800));
+    }
+  }
+};
+
+/** Accept or reject the action the run is waiting on. */
+export const answerGate = async (conversationId: string, accept: boolean, reason?: string): Promise<void> => {
   await json(
-    await fetch(`/api/v1/app-conversations/${conversation.id}/send-message`, {
+    await fetch(`/api/workspace/${conversationId}/confirm`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        role: 'user',
-        content: [{ type: 'text', text: `${text}\n\n${modeNote(mode)}` }],
-        run: true
-      })
+      body: JSON.stringify({ accept, reason })
     })
   );
 };
@@ -208,18 +242,28 @@ export const readFile = async (
     })
   );
 
+/** A run answers a beat before its sandbox does; a first miss is not a failure. */
 export const runBash = async (
   conversationId: string,
   command: string,
   cwd?: string
-): Promise<{ stdout: string; stderr: string; exit_code: number | null }> =>
-  json<{ stdout: string; stderr: string; exit_code: number | null }>(
-    await fetch(`/api/workspace/${conversationId}/bash`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ command, cwd: cwd ?? null })
-    })
-  );
+): Promise<{ stdout: string; stderr: string; exit_code: number | null }> => {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await json<{ stdout: string; stderr: string; exit_code: number | null }>(
+        await fetch(`/api/workspace/${conversationId}/bash`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ command, cwd: cwd ?? null })
+        })
+      );
+    } catch (err) {
+      const text = err instanceof Error ? err.message : String(err);
+      if (attempt >= 5 || !/^(404|409|425|502|503|504)\b/.test(text)) throw err;
+      await new Promise((r) => setTimeout(r, 800 + attempt * 600));
+    }
+  }
+};
 
 export type SandboxApp = { port: number; pid: number; cwd: string; command: string };
 export type AppList = { apps: SandboxApp[]; sandbox: string; preview: string };

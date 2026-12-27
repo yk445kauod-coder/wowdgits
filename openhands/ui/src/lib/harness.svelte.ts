@@ -602,9 +602,54 @@ PY`;
     }
   }
 
+  // a run in ask mode stops before each action and waits for an answer
+  get waiting() {
+    return this.status === 'waiting_for_confirmation';
+  }
+
+  get pending(): { name: string; detail: string } | null {
+    for (let i = this.rows.length - 1; i >= 0; i--) {
+      const row = this.rows[i];
+      if (row.type === 'tool') return { name: String(row.name || 'an action'), detail: String(row.detail || '') };
+    }
+    return null;
+  }
+
+  async answer(accept: boolean) {
+    const id = this.activeId;
+    if (!id) return;
+    this.error = null;
+    try {
+      this.status = accept ? 'running' : 'waiting';
+      await api.answerGate(id, accept);
+      void this.refresh();
+    } catch (err) {
+      this.status = 'waiting_for_confirmation';
+      this.error = describe(err);
+    }
+  }
+
+  // the mode is enforced, not only written into the prompt: ask gates the sandbox
+  async #enforceGate(mode: WorkMode) {
+    const id = this.activeId;
+    if (!id || this.dead) return;
+    try {
+      if (mode === 'ask') {
+        await api.setGate(id, 'AlwaysConfirm');
+      } else {
+        await api.setGate(id, 'NeverConfirm');
+        // leaving ask releases whatever was waiting on the gate
+        if (this.waiting) await api.answerGate(id, true);
+      }
+    } catch {
+      // a sandbox that is gone cannot be gated; the mode note still applies
+    }
+  }
+
   setMode(mode: WorkMode) {
     this.mode = mode;
     localStorage.setItem(MODE_KEY, mode);
+    void this.#enforceGate(mode);
   }
 
   async create(task: string, repository?: string, branch?: string) {
