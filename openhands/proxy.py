@@ -45,7 +45,6 @@ _cached_at = 0.0
 PREVIEW_PORT = int(os.getenv('OH_PREVIEW_PORT', '12001'))
 UI_DIST = HERE / 'ui' / 'dist'
 SANDBOXES = Path(os.getenv('OH_SANDBOX_DIR', '/tmp/openhands-sandboxes'))
-REAL_DIST = HERE / 'frontend' / 'build'
 # paths that belong to the app server even though they are not under /api
 SERVER_PATHS = ('/alive', '/health', '/ready', '/server_info', '/openapi.json', '/docs', '/redoc')
 
@@ -160,29 +159,14 @@ def _serve(root: Path, path: str) -> web.FileResponse | None:
     return web.FileResponse(root / 'index.html', headers={'Cache-Control': 'no-store'})
 
 
-def _classic(path: str) -> web.StreamResponse | None:
-    """The bundled OpenHands frontend, kept as the escape hatch under /classic."""
-    if not REAL_DIST.exists():
-        return None
-    candidate = (REAL_DIST / path.lstrip('/')).resolve()
-    if REAL_DIST.resolve() in candidate.parents and candidate.is_file() and candidate.suffix != '.html':
-        return web.FileResponse(candidate)
-    # its entry references /assets/... which now belongs to this shell
-    entry = (REAL_DIST / 'index.html').read_text()
-    entry = entry.replace('"/assets/', '"/classic/assets/').replace('"basename":"/"', '"basename":"/classic"')
-    return web.Response(text=entry, content_type='text/html', headers={'Cache-Control': 'no-store'})
-
-
 def _static(request: web.Request) -> web.StreamResponse | None:
     path = request.path
     if path.startswith(('/api', '/sockets')) or path.startswith(SERVER_PATHS):
         return None
     if request.method not in ('GET', 'HEAD'):
         return None
-    if path == '/legacy' or path.startswith('/legacy/'):
-        return web.HTTPFound('/classic' + path[len('/legacy'):])
-    if path == '/classic' or path.startswith('/classic/'):
-        return _classic(path[len('/classic'):])
+    if path == '/classic' or path.startswith('/classic/') or path == '/legacy' or path.startswith('/legacy/'):
+        return web.HTTPFound('/')
     if path.startswith('/harness'):
         return _serve(UI_DIST, path[len('/harness'):] or '/')
     return _serve(UI_DIST, path)
@@ -235,10 +219,17 @@ async def _proxy(request: web.Request) -> web.StreamResponse:
         url = f'{url}?{request.query_string}'
     body = await request.read()
 
+    headers = _headers(request)
+    if base != APP_SERVER:
+        # the sandbox's own endpoints (interrupt, pause) are gated by its session
+        # key; without it the run can be watched but never stopped
+        key = (await _session_keys()).get(base)
+        if key:
+            headers['X-Session-API-Key'] = key
     assert _session is not None
     try:
         upstream = await _session.request(
-            request.method, url, headers=_headers(request), data=body or None, allow_redirects=False
+            request.method, url, headers=headers, data=body or None, allow_redirects=False
         )
     except Exception as exc:  # sandbox gone, still starting, or port reused
         return web.json_response({'detail': f'agent server unreachable: {exc}'}, status=502)

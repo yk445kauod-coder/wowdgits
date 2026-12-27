@@ -131,7 +131,6 @@
       {settings.githubTokenSet ? 'github' : 'connect github'}
     </button>
     <button class="link mono" onclick={() => settings.show('model')}>settings</button>
-    <a class="link mono" href="/classic" target="_blank" rel="noreferrer">classic ↗</a>
   </div>
 </aside>
 

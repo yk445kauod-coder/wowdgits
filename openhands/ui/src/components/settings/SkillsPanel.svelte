@@ -6,7 +6,7 @@
 
 <p class="hint mono">
   skills are markdown packs the agent loads on demand. they ship inside the sandbox from
-  the repository's <span class="path">.openhands/skills</span>, so this list is what the
+  the repository's skills folder, so this list is what the
   server knows about — not what the current run can read.
 </p>
 
@@ -35,9 +35,8 @@
     <p class="mono">No skills registered with this server.</p>
     <p class="hint mono">
       Registering them needs a marketplace or a mounted skills directory; the agent still
-      reads <span class="path">.openhands/skills/</span> from the repo it is working in.
+      reads the repo's skills folder from inside the sandbox.
     </p>
-    <a class="link mono" href="/legacy/settings/skills" target="_blank" rel="noreferrer">manage skills in the legacy ui ↗</a>
   </div>
 {/if}
 

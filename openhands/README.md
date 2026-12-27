@@ -1,4 +1,4 @@
-# OpenHands, self-hosted
+# Hairless — a self-hosted coding-agent harness
 
 The upstream OpenHands web UI and app server (the real thing, not a reimplementation),
 running next to the mini/oppi playground:

@@ -1,5 +1,5 @@
 import * as api from './api';
-import type { Repo } from './api';
+import type { Repo, WorkMode } from './api';
 import { span, toRows, toolCount } from './events';
 import type { Conversation, RawEvent, Row } from './types';
 
@@ -25,6 +25,7 @@ const describe = (err: unknown): string => {
 };
 
 const NAMES = 'harness.names';
+const MODE_KEY = 'hairless.mode';
 // v2: earlier builds cached transcripts keyed only by run id, so events from
 // the run that held the sandbox before could land in another run's copy
 const LOG = (id: string) => `harness.log.v7.${id}`;
@@ -93,7 +94,8 @@ class Harness {
   ready = $state(false);
   repos = $state<Repo[]>([]);
   diffOpen = $state(false);
-  panel = $state<'run' | 'files' | 'term' | 'apps'>('run');
+  panel = $state<'run' | 'files' | 'term' | 'apps' | 'plan'>('run');
+  mode = $state<WorkMode>((localStorage.getItem(MODE_KEY) as WorkMode) || 'auto');
   draft = $state(false);
   dead = $state(false);
   starting = $state<string | null>(null);
@@ -318,6 +320,7 @@ class Harness {
     this.#sync();
     this.#events.clear();
     this.rows = readLog(id);
+    this.#readMode(this.rows);
     this.cached = this.rows.length > 0;
     this.diff = '';
     this.error = null;
@@ -446,6 +449,7 @@ class Harness {
     // the tape is a keyed list; an undefined or repeated key collapses the run
     // into a single row, so every row gets a stable unique one
     this.rows = rows.map((row, index) => ({ ...row, key: row.key || `${row.type}:${row.at ?? 'x'}:${index}` }));
+    this.#readMode(this.rows);
     // a reaped run reports no status; the transcript is the better witness
     const failed = rows.some(
       (row) => (row.type === 'raw' && /error/i.test(row.label)) || (row.type === 'note' && /error/i.test(row.text))
@@ -459,12 +463,31 @@ class Harness {
     }
   }
 
+  // the transcript says which mode each prompt was sent in, so a reopened run
+  // shows the mode it is actually using
+  #readMode(rows: Row[]) {
+    for (let i = rows.length - 1; i >= 0; i--) {
+      const row = rows[i];
+      if (row.type !== 'prompt') continue;
+      const found = row.text.match(/\[mode: (ask|plan|auto)\]/);
+      if (found) {
+        if (this.mode !== found[1]) this.setMode(found[1] as WorkMode);
+        return;
+      }
+    }
+  }
+
+  setMode(mode: WorkMode) {
+    this.mode = mode;
+    localStorage.setItem(MODE_KEY, mode);
+  }
+
   async create(task: string, repository?: string, branch?: string) {
     this.busy = true;
     this.error = null;
     this.starting = 'creating the conversation…';
     try {
-      const id = await api.startConversation({ task, repository, branch }, (note) => (this.starting = note));
+      const id = await api.startConversation({ task, repository, branch, mode: this.mode }, (note) => (this.starting = note));
       if (repository) {
         const attached = await api.repoAttached(id, repository);
         this.warning = attached
@@ -498,7 +521,7 @@ class Harness {
     if (!conversation) return;
     this.error = null;
     try {
-      await api.sendMessage(conversation, text);
+      await api.sendMessage(conversation, text, this.mode);
       this.#patchActive({ ...conversation, execution_status: 'running' });
     } catch (err) {
       if (gone(err)) {

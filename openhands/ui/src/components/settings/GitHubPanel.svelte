@@ -37,7 +37,7 @@
     {#if settings.githubTokenSet}
       <button class="ghost" onclick={disconnect} disabled={busy}>disconnect all providers</button>
     {/if}
-    <a class="link mono" href="https://github.com/settings/tokens/new?description=openhands-app&scopes=repo,user,workflow" target="_blank" rel="noreferrer">create a token ↗</a>
+    <a class="link mono" href="https://github.com/settings/tokens/new?description=hairless-app&scopes=repo,user,workflow" target="_blank" rel="noreferrer">create a token ↗</a>
   </div>
 
   {#if harness.repos.length}

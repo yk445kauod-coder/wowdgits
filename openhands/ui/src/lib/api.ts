@@ -42,8 +42,18 @@ export const RUNTIME_BRIEF = [
   '- Finish in prose: what you built, where it lives, what you checked yourself, and the port it is served on.'
 ].join('\n');
 
+export type WorkMode = 'ask' | 'plan' | 'auto';
+
+const MODE_NOTE: Record<WorkMode, string> = {
+  ask: '[mode: ask] Tell me what you are about to change before you change it, in one line, then do it.',
+  plan: '[mode: plan] Do not edit files, install anything, or run a command that changes state. Inspect only what the plan needs (at most a handful of reads), then answer with a short numbered implementation plan, name the files you would touch, and stop.',
+  auto: '[mode: auto] Make the edits and run the commands you need without asking. Keep each change small and say what changed as you go.'
+};
+
+export const modeNote = (mode: WorkMode): string => MODE_NOTE[mode];
+
 export const startConversation = async (
-  opts: { task: string; repository?: string; branch?: string },
+  opts: { task: string; repository?: string; branch?: string; mode?: WorkMode },
   onProgress?: (note: string) => void
 ): Promise<string> => {
   const started = await json<{ id: string }>(
@@ -53,7 +63,9 @@ export const startConversation = async (
       body: JSON.stringify({
         initial_message: {
           role: 'user',
-          content: [{ type: 'text', text: `${opts.task}\n\n${RUNTIME_BRIEF}` }],
+          content: [
+            { type: 'text', text: `${opts.task}\n\n${modeNote(opts.mode ?? 'auto')}\n\n${RUNTIME_BRIEF}` }
+          ],
           run: true
         },
         title: opts.task.replace(/\s+/g, ' ').slice(0, 72),
@@ -82,12 +94,20 @@ export const startConversation = async (
   throw new Error('the sandbox never came up');
 };
 
-export const sendMessage = async (conversation: Conversation, text: string): Promise<void> => {
+export const sendMessage = async (
+  conversation: Conversation,
+  text: string,
+  mode: WorkMode = 'auto'
+): Promise<void> => {
   await json(
     await fetch(`/api/v1/app-conversations/${conversation.id}/send-message`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ role: 'user', content: [{ type: 'text', text }], run: true })
+      body: JSON.stringify({
+        role: 'user',
+        content: [{ type: 'text', text: `${text}\n\n${modeNote(mode)}` }],
+        run: true
+      })
     })
   );
 };

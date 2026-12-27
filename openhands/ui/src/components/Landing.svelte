@@ -23,6 +23,16 @@
       icon: 'M6 4v10a4 4 0 004 4h6M6 4a2 2 0 100 4 2 2 0 000-4zM18 14a2 2 0 100 4 2 2 0 000-4z'
     },
     {
+      title: 'modes and slash commands',
+      body: 'Ask first, plan before touching a file, or run hands-off. Type / for plan, review, verify, init, btw, compact, context and the rest.',
+      icon: 'M5 7h14M9 12h10M13 17h6M4 7l1 1 2-2M4 12l1 1 2-2M8 17l1 1 2-2'
+    },
+    {
+      title: 'an artifact per run',
+      body: 'The plan it wrote, the steps it kept, the files it touched and the commands that failed — one pane, read from the transcript.',
+      icon: 'M6 3h9l4 4v14H6zM14 3v5h5M9 13h6M9 17h4'
+    },
+    {
       title: 'MCP when you need it',
       body: 'Attach tools over the Model Context Protocol; they appear in the run as ordinary steps.',
       icon: 'M8 8h8v8H8zM4 12h4M16 12h4M12 4v4M12 16v4'
@@ -59,7 +69,6 @@
       <a href="#features">features</a>
       <a href="#how">how it works</a>
       <a href="#limits">limits</a>
-      <a href="/classic">classic ui</a>
     </nav>
     <a class="cta small" href="/">open the harness →</a>
   </header>
@@ -67,7 +76,7 @@
   <main>
     <section class="hero">
       <div class="copy">
-        <p class="eyebrow">self-hosted · openhands engine</p>
+        <p class="eyebrow">self-hosted · open source engine</p>
         <h1>Delegate the work.<br />Watch it happen.</h1>
         <p class="lede">
           Hairless is a bare harness for coding agents: one transcript, the files they touch, the
@@ -75,7 +84,7 @@
         </p>
         <div class="acts">
           <a class="cta" href="/">open the harness</a>
-          <a class="ghost" href="/classic">the classic ui</a>
+          <a class="ghost" href="#how">how it works</a>
         </div>
         <ul class="meta mono">
           <li>runs in a sandbox</li>
@@ -168,10 +177,9 @@
       <img src="/brand/eagle-96.png" alt="" width="26" height="26" />
       <span>Hairless</span>
     </div>
-    <p class="mono">the agentic coding harness · built on openhands</p>
+    <p class="mono">hairless · the agentic coding harness</p>
     <div class="links">
       <a href="/">harness</a>
-      <a href="/classic">classic</a>
       <a href="#features">features</a>
       <a href="#limits">limits</a>
     </div>

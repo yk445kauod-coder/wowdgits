@@ -11,6 +11,9 @@
   import Tape from './components/Tape.svelte';
   import Workspace from './components/Workspace.svelte';
   import Apps from './components/Apps.svelte';
+  import Artifacts from './components/Artifacts.svelte';
+  import Shortcuts from './components/Shortcuts.svelte';
+  import { ui } from './lib/ui.svelte';
   import { harness } from './lib/harness.svelte';
   import { settings } from './lib/settings.svelte';
 
@@ -47,8 +50,15 @@
       void settings.show(settings.open ? undefined : 'model');
       return;
     }
-    if (event.key === 'Escape' && settings.open) {
-      settings.open = false;
+    if (event.key === 'Escape' && (settings.open || ui.keys || ui.runs)) {
+      if (settings.open) settings.open = false;
+      if (ui.keys) ui.keys = false;
+      if (ui.runs) ui.runs = false;
+      return;
+    }
+    if (event.key === '?' && ![(event.target as HTMLElement | null)?.tagName].some((t) => t === 'INPUT' || t === 'TEXTAREA')) {
+      event.preventDefault();
+      ui.keys = !ui.keys;
       return;
     }
     const typing = (event.target as HTMLElement | null)?.tagName;
@@ -91,13 +101,15 @@
       <aside class="side" class:sheet={harness.sheet}>
         <nav class="tabs">
           <span class="grip"></span>
-          {#each [['run', 'run'], ['files', 'files'], ['term', 'shell'], ['apps', 'apps']] as const as [id, label] (id)}
+          {#each [['run', 'run'], ['plan', 'plan'], ['files', 'files'], ['term', 'shell'], ['apps', 'apps']] as const as [id, label] (id)}
             <button class="tab mono" class:on={harness.panel === id} onclick={() => (harness.panel = id)}>{label}</button>
           {/each}
           <button class="tab close mono" onclick={() => (harness.sheet = false)}>close</button>
         </nav>
         {#if harness.panel === 'run'}
           <Facts />
+        {:else if harness.panel === 'plan'}
+          <Artifacts />
         {:else if harness.panel === 'apps'}
           <Apps />
         {:else}
@@ -112,6 +124,9 @@
 <NewRun bind:open={newRunOpen} repo={newRunRepo} />
 <Settings />
 <Diff />
+{#if ui.keys}
+  <Shortcuts />
+{/if}
 
 <style>
   .shell { display: flex; flex-direction: column; height: 100%; background: var(--bg); }

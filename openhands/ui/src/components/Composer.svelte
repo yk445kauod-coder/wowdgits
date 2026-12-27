@@ -1,6 +1,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { harness } from '../lib/harness.svelte';
+  import { settings } from '../lib/settings.svelte';
+  import { ui } from '../lib/ui.svelte';
+  import { COMMANDS, MODE_HINT, MODE_LABEL, suggestCommands, type Command } from '../lib/commands';
 
   let { focusToken = 0 }: { focusToken?: number } = $props();
 
@@ -10,6 +13,9 @@
   let repo = $state('');
   let branch = $state('');
   let field = $state<HTMLTextAreaElement | null>(null);
+  let picked = $state(0);
+  const menu = $derived(suggestCommands(text));
+  const top = $derived(menu.length ? Math.min(picked, menu.length - 1) : 0);
 
   // a write to state from an effect froze this component's template effects,
   // so the composer kept the pre-boot view; derive the default instead
@@ -57,6 +63,53 @@
     field.style.height = `${Math.min(field.scrollHeight, 220)}px`;
   };
 
+  const runCommand = (command: Command) => {
+    text = '';
+    if (command.mode) harness.setMode(command.mode);
+    if (command.text) {
+      text = command.text;
+      queueMicrotask(() => {
+        grow();
+        field?.focus();
+        field?.setSelectionRange(text.length, text.length);
+      });
+      return;
+    }
+    switch (command.action) {
+      case 'new':
+        harness.startDraft(harness.active?.selected_repository ?? '');
+        break;
+      case 'stop':
+        void harness.stop();
+        break;
+      case 'runs':
+        ui.runs = true;
+        break;
+      case 'keys':
+        ui.keys = true;
+        break;
+      case 'model':
+        void settings.show('model');
+        break;
+      case 'skills':
+        void settings.show('skills');
+        break;
+      case 'diff':
+        harness.diffOpen = true;
+        void harness.loadDiff();
+        break;
+      case 'files':
+      case 'term':
+      case 'apps':
+      case 'plan':
+      case 'facts':
+        harness.panel = command.action === 'facts' ? 'run' : 'plan';
+        break;
+      default:
+        break;
+    }
+  };
+
   const submit = async () => {
     const value = text.trim();
     if (!value || harness.busy || harness.dead) return;
@@ -69,6 +122,28 @@
   };
 
   const keydown = (event: KeyboardEvent) => {
+    if (menu.length) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        picked = (top + 1) % menu.length;
+        return;
+      }
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        picked = (top - 1 + menu.length) % menu.length;
+        return;
+      }
+      if (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey)) {
+        event.preventDefault();
+        runCommand(menu[top]);
+        return;
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        text = '';
+        return;
+      }
+    }
     if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       void submit();
@@ -77,6 +152,25 @@
 </script>
 
 <section class="composer">
+  {#if menu.length}
+    <div class="menu" role="listbox" aria-label="Commands">
+      {#each menu as command, index (command.name)}
+        <button
+          class="item"
+          class:on={index === top}
+          role="option"
+          aria-selected={index === top}
+          onclick={() => runCommand(command)}
+        >
+          <span class="name mono">/{command.name}</span>
+          <span class="hint-text">{command.hint}</span>
+          {#if command.mode}
+            <span class="badge mono">{MODE_LABEL[command.mode]}</span>
+          {/if}
+        </button>
+      {/each}
+    </div>
+  {/if}
   <div class="box">
     <textarea
       bind:this={field}
@@ -110,6 +204,18 @@
         </datalist>
         <input class="target mono narrow" bind:value={branch} placeholder="branch" aria-label="Branch" />
       {/if}
+      <div class="modes" role="group" aria-label="Work mode">
+        {#each ['ask', 'plan', 'auto'] as const as option (option)}
+          <button
+            class="mode mono"
+            class:on={harness.mode === option}
+            title={MODE_HINT[option]}
+            onclick={() => harness.setMode(option)}
+          >
+            {option}
+          </button>
+        {/each}
+      </div>
       <span class="spacer"></span>
       {#if dead}
         <button class="stop" onclick={() => harness.startDraft(harness.active?.selected_repository ?? '')}>
@@ -128,11 +234,52 @@
       {/if}
     </div>
   </div>
-  <p class="hint mono">⏎ run · ⇧⏎ newline · ⌘K commands · esc stop</p>
+  <div class="status mono">
+    <span class="dot" class:busy={running}></span>
+    <span>{MODE_HINT[harness.mode]}</span>
+    <span class="sep">·</span>
+    <span>{(harness.active?.llm_model ?? '').replace('text-completion-openai/', '') || 'default model'}</span>
+    {#if harness.tokens}
+      <span class="sep">·</span>
+      <span>{(harness.tokens / 1000).toFixed(1)}k tok</span>
+    {/if}
+    {#if harness.cost}
+      <span class="sep">·</span>
+      <span>${harness.cost.toFixed(3)}</span>
+    {/if}
+    <span class="spacer"></span>
+    <button class="shortcut mono" onclick={() => (ui.keys = true)}>? shortcuts</button>
+  </div>
+  <p class="hint mono">/ commands · ⏎ run · ⇧⏎ newline · ⌘K palette · esc stop</p>
 </section>
 
 <style>
   .composer { padding: 0 40px 18px; position: relative; }
+  .menu {
+    position: absolute; bottom: calc(100% - 4px); left: 40px; right: 40px; max-height: 300px;
+    overflow-y: auto; background: var(--panel); border: 1px solid var(--line-strong);
+    border-radius: 10px; padding: 6px; z-index: 20;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .45); scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+  .menu::-webkit-scrollbar { width: 6px; }
+  .menu::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 3px; }
+  .menu::-webkit-scrollbar-track { background: transparent; }
+  .item { display: flex; align-items: center; gap: 10px; width: 100%; padding: 7px 10px; border-radius: 7px; text-align: left; }
+  .item.on { background: var(--panel-2); }
+  .name { font-size: 12px; color: var(--accent); min-width: 96px; }
+  .hint-text { font-size: 12.5px; color: var(--ink-soft); flex: 1; }
+  .badge { font-size: 9.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-faint); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  .modes { display: flex; gap: 2px; border: 1px solid var(--line); border-radius: 7px; padding: 2px; }
+  .mode { font-size: 10.5px; padding: 3px 8px; border-radius: 5px; color: var(--ink-faint); }
+  .mode.on { background: var(--panel-2); color: var(--accent); }
+  .status { display: flex; align-items: center; gap: 8px; margin: 8px 2px 0; font-size: 10.5px; color: var(--ink-faint); }
+  .status .spacer { flex: 1; }
+  .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--ink-faint); }
+  .dot.busy { background: var(--accent); }
+  .sep { opacity: .5; }
+  .shortcut { font-size: 10.5px; color: var(--ink-faint); border: 1px solid var(--line); border-radius: 5px; padding: 2px 7px; }
+  .shortcut:hover { color: var(--ink); border-color: var(--line-strong); }
   .box {
     background: var(--panel); border: 1px solid var(--line-strong); border-radius: 10px;
     padding: 13px 13px 10px 16px; transition: border-color .12s ease;
@@ -176,5 +323,7 @@
     .run { width: 44px; height: 44px; border-radius: 10px; }
     .stop { height: 44px; }
     .hint { display: none; }
+    .menu { left: 12px; right: 12px; }
+    .status { display: none; }
   }
 </style>

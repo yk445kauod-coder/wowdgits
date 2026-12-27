@@ -1,6 +1,7 @@
 <script lang="ts">
   import { harness } from '../lib/harness.svelte';
   import { settings } from '../lib/settings.svelte';
+  import { ui } from '../lib/ui.svelte';
 
   let { open = $bindable(false), onNew, onFocus, onReload }: {
     open?: boolean;
@@ -23,13 +24,17 @@
       { label: 'Model profiles', hint: `${settings.profiles.length} saved`, run: () => void settings.show('profiles') },
       { label: 'Skills', hint: `${settings.skills.length} registered`, run: () => void settings.show('skills') },
       { label: 'Limits and budget', hint: 'budget, git identity', run: () => void settings.show('limits') },
+      { label: 'Plan mode', hint: 'read only, then a numbered plan', run: () => harness.setMode('plan') },
+      { label: 'Ask mode', hint: 'talk it through before editing', run: () => harness.setMode('ask') },
+      { label: 'Auto mode', hint: 'edit and run without stopping', run: () => harness.setMode('auto') },
+      { label: 'Artifacts', hint: 'plan, steps and touched files', run: () => (harness.panel = 'plan') },
+      { label: 'Keyboard shortcuts', hint: 'keys, modes and commands', run: () => (ui.keys = true) },
       { label: 'Changes', hint: 'open the diff for this run', run: () => (harness.diffOpen = true) },
       { label: 'Refresh changes', hint: 'pull the current diff', run: () => void harness.loadDiff() },
       { label: 'Toggle facts', hint: 'show or hide the right panel', run: () => (harness.showFacts = !harness.showFacts) },
       { label: 'Reload runs', hint: 're-read the conversation list', run: onReload },
       { label: 'Copy run id', hint: harness.activeId?.slice(0, 8) ?? 'no run', run: () => void navigator.clipboard?.writeText(harness.activeId ?? '') },
       { label: 'Export transcript', hint: 'download this run as markdown', run: () => harness.exportTranscript() },
-      { label: 'Files and VS Code', hint: 'open this run in the classic ui', run: () => window.open(`/classic/conversations/${harness.activeId}`, '_blank') },
       { label: 'About this harness', hint: 'the landing page', run: () => window.open('/welcome', '_blank') }
     ];
     if (harness.running) list.unshift({ label: 'Stop run', hint: 'interrupt the agent now', run: () => void harness.stop() });

@@ -35,7 +35,6 @@
             <span class="blurb mono">{item.blurb}</span>
           </button>
         {/each}
-        <a class="legacy mono" href="/classic/settings" target="_blank" rel="noreferrer">classic settings ↗</a>
       </nav>
 
       <div class="panel scroll">
@@ -97,7 +96,7 @@
   @media (max-width: 760px) {
     .sheet { grid-template-columns: 1fr; max-height: 92vh; }
     nav { flex-direction: row; overflow-x: auto; border-right: none; border-bottom: 1px solid var(--line); }
-    .brandline, .legacy { display: none; }
+    .brandline { display: none; }
     .navitem { border-left: none; border-bottom: 2px solid transparent; }
     .navitem.active { border-left: none; border-bottom-color: var(--accent); }
     .blurb { display: none; }
