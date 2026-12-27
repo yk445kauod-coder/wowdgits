@@ -97,7 +97,12 @@
     ></textarea>
     <div class="controls">
       {#if !active}
-        <input class="target mono" list="repos" bind:value={repo} placeholder={fallback || 'owner/repo'} aria-label="Repository" />
+        <input class="target mono" list="repos" bind:value={repo} placeholder="owner/repo" aria-label="Repository" />
+        {#if fallback && repo !== fallback}
+          <button class="reuse mono" onclick={() => (repo = fallback)} title="Use the last repository">
+            use {fallback.split('/').pop()}
+          </button>
+        {/if}
         <datalist id="repos">
           {#each harness.repos as r (r.full_name)}
             <option value={r.full_name}>{r.main_branch ?? ''}</option>
@@ -138,6 +143,11 @@
     font: inherit; font-size: 15.5px; line-height: 1.55; color: var(--ink); max-height: 220px;
   }
   textarea::placeholder { color: var(--ink-faint); }
+  .reuse {
+    font-size: 10px; letter-spacing: 0.04em; color: var(--accent); padding: 5px 8px;
+    border: 1px solid var(--line-strong); border-radius: 6px;
+  }
+  .reuse:hover { background: var(--panel-2); }
   .controls { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
   .spacer { flex: 1; }
   .target {

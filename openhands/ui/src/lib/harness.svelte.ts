@@ -248,8 +248,9 @@ class Harness {
 
   // an example on the first screen: put the words in the box so they can be
   // edited before anything starts
-  suggest(text: string) {
-    if (!this.draft) this.startDraft(this.active?.selected_repository ?? '');
+  suggest(text: string, withRepo = false) {
+    const last = this.conversations.find((c) => c.selected_repository)?.selected_repository ?? '';
+    this.startDraft(withRepo ? last : '');
     this.draftPrompt = text;
   }
 
@@ -469,6 +470,10 @@ class Harness {
         this.warning = attached
           ? null
           : `the checkout of ${repository} did not appear in this sandbox — the run is working in a scratch directory`;
+      } else if (/\bthis (repo|repository)\b|\bthe repositor(y|ies)\b|\brepository's\b/i.test(task)) {
+        // the task talks about a checkout nobody attached; say so before the
+        // agent starts reading empty directories and calls it a review
+        this.warning = 'no repository was attached, so this run works in an empty sandbox — start it again with a repository if the task is about one';
       } else {
         this.warning = null;
       }

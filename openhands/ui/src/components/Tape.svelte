@@ -21,14 +21,17 @@
   const examples = [
     {
       label: 'read a repo',
+      repo: true,
       task: 'Read this repository: the README, the manifest and the test setup. Tell me what it does, what state it is in, and whether you would run it in production. Change nothing.'
     },
     {
       label: 'ship a page',
+      repo: false,
       task: 'Make a landing page for a Cairo coffee roaster in /workspace/project/coffee: one page, warm palette, real copy. Serve it on 4150, check it with curl, and publish it.'
     },
     {
       label: 'fix tests',
+      repo: true,
       task: 'Run the tests in this repository, find what fails, fix the cause, and show me the diff you made.'
     }
   ];
@@ -71,7 +74,7 @@
 {#snippet picks()}
   <div class="picks">
     {#each examples as example (example.label)}
-      <button class="pick" onclick={() => harness.suggest(example.task)}>
+      <button class="pick" onclick={() => harness.suggest(example.task, example.repo)}>
         <span class="pick-label mono">{example.label}</span>
         <span class="pick-task">{example.task}</span>
       </button>
