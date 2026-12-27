@@ -19,11 +19,14 @@ health() { curl -sf -m 3 -o /dev/null "http://127.0.0.1:${OH_PORT:-12000}/"; }
 # whole stack with it. This is best effort: it only helps if the platform counts
 # traffic through its own gateway as activity.
 keep_warm() {
-  local interval="${OH_KEEPWARM_SECONDS:-300}" urls="${OH_PUBLIC_URL:-}"
+  local interval="${OH_KEEPWARM_SECONDS:-60}" urls="${OH_PUBLIC_URL:-}"
   [ "$interval" -gt 0 ] || return 1
   if [ -n "${RUNTIME_URL:-}" ]; then
     urls="$urls $RUNTIME_URL ${RUNTIME_URL/\/\/\//://work-1-}"
   fi
+  # the public host the person actually opens; wakes the sandbox if the
+  # platform paused it after a quiet spell
+  urls="$urls ${OH_PUBLIC_URL:-https://work-1-rhgbjllryhisvrsc.prod-runtime.all-hands.dev}"
   [ -n "${urls// /}" ] || return 1
   while true; do
     sleep "$interval"

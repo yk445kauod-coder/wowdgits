@@ -11,3 +11,17 @@
 - Verified e2e with puppeteer: create run, stop -> paused, message -> resumes,
   artifacts show FileEditorAction path from action body JSON.
 - Commit `a62c645`; public host `https://work-1-rhgbjllryhisvrsc...`.
+
+## Hairless batch 2 (2026-12-25/27)
+- `!cmd` in the composer runs in the sandbox via `/api/workspace/<id>/bash`;
+  proxy now defaults cwd to `/workspace` (agent workspace; sandbox root is
+  `/tmp/openhands-sandboxes/<id>`). Shell rows live in localStorage
+  `harness.shell.<id>` and merge into `rows` via `#compose`.
+- Project slash commands come from `.agents/commands/*.md` and
+  `.claude/commands/*.md` (also inside `/workspace/<repo>`), read with one
+  python heredoc bash call; `$ARGUMENTS` is substituted on submit.
+- `@path` mentions complete from `find /workspace -maxdepth 4`.
+- Plan approve button: needs `row.mode === 'plan'` (prompt rows carry `mode`)
+  and a say matching `looksLikePlan` (starts with 1./##/Plan or has "1. ").
+- `window.hairless` is the store handle for puppeteer checks.
+- Tab labels are CSS-uppercased: match `innerText.trim().toLowerCase()`.
