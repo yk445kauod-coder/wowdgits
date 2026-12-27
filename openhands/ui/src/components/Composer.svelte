@@ -150,6 +150,9 @@
       case 'stop':
         void harness.stop();
         break;
+      case 'undo':
+        void harness.undoLast();
+        break;
       case 'runs':
         ui.runs = true;
         break;

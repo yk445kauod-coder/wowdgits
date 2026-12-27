@@ -1,6 +1,5 @@
-// The slash menu. Each entry either sets a work mode, writes a prompt into the
-// box, or moves the interface. Anything that would need a runtime we do not
-// have (approval gates, checkpoints) is deliberately absent rather than faked.
+// The slash menu. Each entry sets a work mode, writes a prompt into the box,
+// moves the interface, or uses a real harness feature (gate, checkpoints).
 
 export type Mode = 'ask' | 'plan' | 'auto';
 
@@ -10,7 +9,7 @@ export type Command = {
   mode?: Mode;
   text?: string;
   custom?: boolean;
-  action?: 'new' | 'stop' | 'diff' | 'files' | 'term' | 'apps' | 'plan' | 'keys' | 'model' | 'skills' | 'runs' | 'facts';
+  action?: 'new' | 'stop' | 'diff' | 'files' | 'term' | 'apps' | 'plan' | 'keys' | 'model' | 'skills' | 'runs' | 'facts' | 'undo';
 };
 
 export const MODE_LABEL: Record<Mode, string> = {
@@ -57,6 +56,8 @@ export const COMMANDS: Command[] = [
   },
   { name: 'recap', hint: 'what happened so far', text: 'Recap this run in three lines: what was asked, what you did, what is left.' },
   { name: 'diff', hint: 'open the changes panel', action: 'diff' },
+  { name: 'checkpoints', hint: 'open the rewind history', action: 'diff', },
+  { name: 'rewind', hint: 'back to a stored checkpoint', action: 'diff' },
   { name: 'files', hint: 'browse the workspace', action: 'files' },
   { name: 'shell', hint: 'open the sandbox shell', action: 'term' },
   { name: 'apps', hint: 'open the published apps', action: 'apps' },

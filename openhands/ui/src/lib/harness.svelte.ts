@@ -2,6 +2,7 @@ import * as api from './api';
 import type { Repo, WorkMode } from './api';
 import { span, toRows, toolCount } from './events';
 import type { Conversation, RawEvent, Row } from './types';
+import { listCommand, parseCheckpoints, restoreCommand, saveCommand, type Checkpoint, validSha } from './checkpoints';
 import type { Command } from './commands';
 
 const byNewest = (a: Conversation, b: Conversation) => (b.created_at ?? '').localeCompare(a.created_at ?? '');
@@ -118,6 +119,7 @@ class Harness {
   diffOpen = $state(false);
   panel = $state<'run' | 'files' | 'term' | 'apps' | 'plan'>('run');
   mode = $state<WorkMode>((localStorage.getItem(MODE_KEY) as WorkMode) || 'auto');
+  checkpoints = $state<Checkpoint[]>([]);
   draft = $state(false);
   dead = $state(false);
   starting = $state<string | null>(null);
@@ -242,6 +244,7 @@ class Harness {
     this.cached = false;
     this.diff = '';
     this.error = null;
+    void this.loadCheckpoints();
     this.dead = false;
     this.draft = true;
     if (typeof history !== 'undefined' && !location.pathname.startsWith('/welcome')) {
@@ -350,6 +353,7 @@ class Harness {
     this.cached = this.rows.length > 0;
     this.diff = '';
     this.error = null;
+    void this.loadCheckpoints();
     // keep the address bar on the run being read so a refresh lands here too
     if (typeof history !== 'undefined' && !location.pathname.startsWith('/welcome')) {
       history.replaceState(null, '', `/conversations/${id}`);
@@ -530,6 +534,55 @@ class Harness {
     }
   }
 
+  // checkpoints: the workspace as it was before each prompt, kept in the sandbox
+  async loadCheckpoints() {
+    const id = this.activeId;
+    if (!id || this.dead) {
+      this.checkpoints = [];
+      return;
+    }
+    try {
+      const res = await api.runBash(id, listCommand);
+      this.checkpoints = res.exit_code === 0 ? parseCheckpoints(res.stdout) : [];
+    } catch {
+      this.checkpoints = [];
+    }
+  }
+
+  async checkpoint(label: string) {
+    const id = this.activeId;
+    if (!id || this.dead) return;
+    try {
+      const res = await api.runBash(id, saveCommand(label));
+      if (res.exit_code === 0) await this.loadCheckpoints();
+    } catch {
+      // a sandbox without git keeps no checkpoints; nothing else breaks
+    }
+  }
+
+  async restore(sha: string) {
+    const id = this.activeId;
+    if (!id || this.dead || !validSha(sha)) return;
+    this.error = null;
+    try {
+      const res = await api.runBash(id, restoreCommand(sha));
+      if (res.exit_code !== 0) this.error = res.stderr.trim() || 'could not rewind to that checkpoint';
+      await this.loadCheckpoints();
+      void this.loadDiff();
+    } catch (err) {
+      this.error = describe(err);
+    }
+  }
+
+  async undoLast() {
+    const target = this.checkpoints[0];
+    if (!target) {
+      this.error = 'no checkpoint to rewind to yet — one is taken before every prompt';
+      return;
+    }
+    await this.restore(target.sha);
+  }
+
   // file paths for @ mentions; one walk of the workspace, never fatal
   async workspaceFiles(): Promise<string[]> {
     const id = this.activeId;
@@ -691,6 +744,9 @@ PY`;
     if (!conversation) return;
     this.error = null;
     try {
+      // the files as they are now, so this turn can be rewound; capped so a slow
+      // sandbox never holds up the prompt
+      await Promise.race([this.checkpoint(`before: ${text.replace(/\s+/g, ' ').slice(0, 60)}`), new Promise((r) => setTimeout(r, 3000))]);
       await api.sendMessage(conversation, text, this.mode);
       this.#patchActive({ ...conversation, execution_status: 'running' });
     } catch (err) {

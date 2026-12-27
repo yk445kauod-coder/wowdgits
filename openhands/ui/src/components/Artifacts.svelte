@@ -62,6 +62,28 @@
   </section>
 
   <section>
+    <p class="eyebrow mono">checkpoints — rewind the workspace</p>
+    {#if harness.checkpoints.length}
+      <ul class="checkpoints">
+        {#each harness.checkpoints.slice(0, 6) as point (point.sha)}
+          <li>
+            <div class="cp-line">
+              <button class="cp-restore mono" onclick={() => harness.restore(point.sha)} title="Rewind the workspace to this checkpoint">
+                ↶ {point.sha}
+              </button>
+              <span class="cp-label">{point.label}</span>
+            </div>
+            <span class="cp-at mono">{new Date(point.at).toLocaleString()}</span>
+          </li>
+        {/each}
+      </ul>
+      <p class="quiet">one checkpoint is stored before every prompt. restore rewinds the files in the sandbox.</p>
+    {:else}
+      <p class="quiet">no checkpoints yet. one is stored before every prompt; run something first, then rewind here or with <code class="mono">/undo</code>.</p>
+    {/if}
+  </section>
+
+  <section>
     <p class="eyebrow mono">files touched</p>
     {#if seen.files.length}
       <ul class="files">
@@ -105,4 +127,17 @@
   .files li { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; }
   .path { color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .count { color: var(--ink-faint); }
+  .checkpoints { list-style: none; display: grid; gap: 7px; }
+  .checkpoints li {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+    padding: 7px 9px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel);
+  }
+  .cp-line { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+  .cp-restore {
+    cursor: pointer; color: var(--accent); background: transparent; border: none; font-size: 11.5px; padding: 0;
+  }
+  .cp-restore:hover { text-decoration: underline; }
+  .cp-label { font-size: 12.5px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cp-at { font-size: 10.5px; color: var(--ink-faint); flex: none; }
 </style>
+
