@@ -23,8 +23,8 @@
       icon: 'M6 4v10a4 4 0 004 4h6M6 4a2 2 0 100 4 2 2 0 000-4zM18 14a2 2 0 100 4 2 2 0 000-4z'
     },
     {
-      title: 'modes and slash commands',
-      body: 'Ask first, plan before touching a file, or run hands-off. Type / for plan, review, verify, init, btw, compact, context and the rest.',
+      title: 'modes, commands and a shell',
+      body: 'Ask first, plan before touching a file, or run hands-off. / opens plan, review, verify, init and the rest; a repo can add its own. @ completes a workspace file, ! runs a shell line.',
       icon: 'M5 7h14M9 12h10M13 17h6M4 7l1 1 2-2M4 12l1 1 2-2M8 17l1 1 2-2'
     },
     {

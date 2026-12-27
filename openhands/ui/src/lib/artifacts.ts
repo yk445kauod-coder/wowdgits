@@ -88,10 +88,13 @@ export const readArtifacts = (rows: Row[]): Artifacts => {
     }
   }
 
-  // the plan is the latest answer that reads like one, not an early aside
+  // the plan is the latest answer that reads like one, not an early aside;
+  // models open with "Plan:" or a heading about as often as with "1."
+  const looksLikePlan = (text: string) =>
+    /^\s*(1\.|##|\d\))/.test(text) || /^plan\b/i.test(text.trim()) || /\n\s*1\.\s/.test(text);
   for (let i = rows.length - 1; i >= 0; i--) {
     const row = rows[i];
-    if (row.type === 'say' && /^\s*(1\.|##|\d\))/.test(row.text)) {
+    if (row.type === 'say' && looksLikePlan(row.text)) {
       plan = row.text;
       break;
     }
@@ -100,7 +103,7 @@ export const readArtifacts = (rows: Row[]): Artifacts => {
   for (let i = rows.length - 1; i >= 0; i--) {
     const row = rows[i];
     if (row.type !== 'prompt') continue;
-    askedForPlan = /\[mode: plan\]/.test(row.text);
+    askedForPlan = row.mode === 'plan' || /\[mode: plan\]/.test(row.text);
     break;
   }
 

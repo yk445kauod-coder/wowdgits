@@ -15,7 +15,35 @@
   let field = $state<HTMLTextAreaElement | null>(null);
   let picked = $state(0);
   let extra = $state<Command[]>([]);
+  let files = $state<string[]>([]);
+  let mentionPicked = $state(0);
+  let mentionOff = $state(false);
   const menu = $derived(suggestCommands(text, extra));
+
+  // @path completes from the files in the sandbox workspace
+  const mention = $derived.by(() => {
+    if (mentionOff) return null;
+    const found = text.match(/(?:^|\s)@([\w./-]*)$/);
+    if (!found) return null;
+    const word = found[1].toLowerCase();
+    return {
+      start: text.length - found[1].length - 1,
+      items: files.filter((file) => file.toLowerCase().includes(word)).slice(0, 8)
+    };
+  });
+  const mentions = $derived(mention?.items ?? []);
+  const mentionTop = $derived(mentions.length ? Math.min(mentionPicked, mentions.length - 1) : 0);
+
+  const pickMention = (index: number) => {
+    if (!mention || !mentions[index]) return;
+    text = `${text.slice(0, mention.start)}@${mentions[index]} `;
+    mentionPicked = 0;
+    queueMicrotask(() => {
+      grow();
+      field?.focus();
+      field?.setSelectionRange(text.length, text.length);
+    });
+  };
 
   // a repository can ship its own slash commands; read them when a run opens
   $effect(() => {
@@ -28,6 +56,9 @@
     let off = false;
     void harness.customCommands().then((found) => {
       if (!off) extra = found;
+    });
+    void harness.workspaceFiles().then((found) => {
+      if (!off) files = found;
     });
     return () => {
       off = true;
@@ -166,6 +197,28 @@
   };
 
   const keydown = (event: KeyboardEvent) => {
+    if (mentions.length && !menu.length) {
+      if (event.key === 'ArrowDown') {
+        event.preventDefault();
+        mentionPicked = (mentionTop + 1) % mentions.length;
+        return;
+      }
+      if (event.key === 'ArrowUp') {
+        event.preventDefault();
+        mentionPicked = (mentionTop - 1 + mentions.length) % mentions.length;
+        return;
+      }
+      if (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey)) {
+        event.preventDefault();
+        pickMention(mentionTop);
+        return;
+      }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        mentionOff = true;
+        return;
+      }
+    }
     if (menu.length) {
       if (event.key === 'ArrowDown') {
         event.preventDefault();
@@ -217,11 +270,31 @@
       {/each}
     </div>
   {/if}
+  {#if mention && mentions.length}
+    <div class="menu" role="listbox" aria-label="Files">
+      {#each mentions as file, index (file)}
+        <button
+          class="item"
+          class:on={index === mentionTop}
+          role="option"
+          aria-selected={index === mentionTop}
+          onclick={() => pickMention(index)}
+        >
+          <span class="name mono">{file}</span>
+          <span class="badge mono">file</span>
+        </button>
+      {/each}
+    </div>
+  {/if}
   <div class="box">
     <textarea
       bind:this={field}
       bind:value={text}
-      oninput={grow}
+      oninput={() => {
+        mentionOff = false;
+        mentionPicked = 0;
+        grow();
+      }}
       onkeydown={keydown}
       rows="1"
       dir="auto"
@@ -296,7 +369,7 @@
     <span class="spacer"></span>
     <button class="shortcut mono" onclick={() => (ui.keys = true)}>? shortcuts</button>
   </div>
-  <p class="hint mono">/ commands · ! shell · ⏎ run · ⇧⏎ newline · ⌘K palette · esc stop</p>
+  <p class="hint mono">/ commands · @ files · ! shell · ⏎ run · ⇧⏎ newline · ⌘K palette · esc stop</p>
 </section>
 
 <style>

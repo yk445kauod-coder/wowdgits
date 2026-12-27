@@ -530,6 +530,25 @@ class Harness {
     }
   }
 
+  // file paths for @ mentions; one walk of the workspace, never fatal
+  async workspaceFiles(): Promise<string[]> {
+    const id = this.activeId;
+    if (!id || this.dead) return [];
+    try {
+      const result = await api.runBash(
+        id,
+        "find /workspace -maxdepth 4 \\( -name .git -o -name node_modules -o -name .venv \\) -prune -o -type f -print 2>/dev/null | sed 's|^/workspace/||' | head -400",
+        '/workspace'
+      );
+      return result.stdout
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean);
+    } catch {
+      return [];
+    }
+  }
+
   // slash commands a repository ships: .agents/commands/*.md and the Claude Code
   // layout under .claude/commands. One shell call reads them from the checkout
   // and the workspace root, since the agent's cwd depends on what was attached
