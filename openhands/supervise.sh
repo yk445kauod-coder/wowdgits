@@ -2,7 +2,8 @@
 # Keeps start.sh running: a crash costs a couple of seconds instead of a dead UI.
 #
 #   ./supervise.sh start    run the stack in the background (restarts on exit)
-#   ./supervise.sh stop     stop the supervisor, the stack and any sandboxes
+#   ./supervise.sh stop     stop the supervisor and the stack; runs and their
+#                           sandboxes stay, `stop --hard` kills those too
 #   ./supervise.sh status   show what is up
 #   ./supervise.sh logs     follow the supervisor log
 set -u
@@ -102,13 +103,18 @@ case "${1:-start}" in
     # The supervisor stops start.sh, which stops the app server and the proxy.
     # Anything still holding the ports is a leftover from an older start, so
     # sweep by the paths this checkout owns before declaring success.
-    for pattern in "$ROOT/start.sh" "$ROOT/proxy.py" "$ROOT/.venv/bin/python -m uvicorn" \
-                   "$ROOT/.venv/bin/python -m openhands.agent_server"; do
+    # Sandboxes are left alone: they are recorded on disk and the next app
+    # server picks them up, so stop/start keeps live runs. `stop --hard` wipes
+    # them (they cost a few hundred MB each).
+    patterns=("$ROOT/start.sh" "$ROOT/proxy.py" "$ROOT/.venv/bin/python -m uvicorn")
+    if [ "${2:-}" = '--hard' ]; then
+      patterns+=("$ROOT/.venv/bin/python -m openhands.agent_server")
+    fi
+    for pattern in "${patterns[@]}"; do
       for pid in $(pgrep -f "$pattern"); do kill "$pid" 2>/dev/null; done
     done
     sleep 2
-    for pattern in "$ROOT/start.sh" "$ROOT/proxy.py" "$ROOT/.venv/bin/python -m uvicorn" \
-                   "$ROOT/.venv/bin/python -m openhands.agent_server"; do
+    for pattern in "${patterns[@]}"; do
       for pid in $(pgrep -f "$pattern"); do kill -9 "$pid" 2>/dev/null; done
     done
     curl -sf -m 2 -o /dev/null "http://127.0.0.1:${OH_PORT:-12000}/" && echo "warning: something still answers on ${OH_PORT:-12000}"

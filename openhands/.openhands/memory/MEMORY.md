@@ -25,3 +25,13 @@
   and a say matching `looksLikePlan` (starts with 1./##/Plan or has "1. ").
 - `window.hairless` is the store handle for puppeteer checks.
 - Tab labels are CSS-uppercased: match `innerText.trim().toLowerCase()`.
+
+## Bad Gateway after a quiet spell (2026-12-27)
+- Symptom: public host 502, `supervise.sh status` says stopped, no `stack exited`
+  lines in `logs/stack.log` -> the platform recycled the whole sandbox (all PIDs
+  gone, boot.log shows no invocations). Fix: `./supervise.sh start`; the site is
+  back in ~15s and old runs show MISSING (expected).
+- `supervise.sh` keep-warm now pings every 60s (`OH_KEEPWARM_SECONDS`) incl. the
+  public `work-1-...` host; RUNTIME_URL env is `https://<id>.prod-runtime...`.
+- `smoke.py` is the fastest end-to-end proof after a restart (creates a run,
+  waits for SMOKE-OK).

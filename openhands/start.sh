@@ -56,17 +56,9 @@ if curl -sf -m 1 "http://127.0.0.1:$PORT/" >/dev/null 2>&1; then
   exit 1
 fi
 
-reap_orphan_sandboxes() {
-  # Conversation sandboxes are children of the app server; when it dies they are
-  # reparented to init and keep ~350 MB each alive for nobody.
-  for pid in $(pgrep -f "$VENV/bin/python -m openhands.agent_server"); do
-    [ "$(ps -o ppid= -p "$pid" | tr -d ' ')" = 1 ] || continue
-    kill "$pid" 2>/dev/null && echo "reaped orphaned sandbox $pid"
-  done
-}
-
 start_app_server() {
-  reap_orphan_sandboxes
+  # Sandboxes are spawned in their own session and recorded on disk, so an app
+  # server restart keeps live runs and their workspaces (see patch_venv.py).
   "$VENV/bin/python" -m uvicorn openhands.app_server.app:app \
     --host 127.0.0.1 --port "$INTERNAL_PORT" --log-level info &
   APP_PID=$!

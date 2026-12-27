@@ -43,9 +43,64 @@ COPIES = [
         PACKAGES / 'openhands' / 'sdk' / 'llm' / 'utils' / 'text_tool_calls.py',
         'rescue text-encoded tool calls',
     ),
+    (
+        HERE / 'vendor_patch' / 'sandbox_keep.py',
+        PACKAGES / 'openhands' / 'app_server' / 'sandbox' / 'sandbox_keep.py',
+        'sandbox table survives an app-server restart',
+    ),
 ]
 
 PATCHES = [
+    (
+        PACKAGES / 'openhands/app_server/sandbox/process_sandbox_service.py',
+        'from openhands.app_server.utils.docker_utils import (',
+        'from openhands.app_server.sandbox import sandbox_keep\n'
+        'from openhands.app_server.utils.docker_utils import (',
+        'sandbox service imports sandbox_keep',
+    ),
+    (
+        PACKAGES / 'openhands/app_server/sandbox/process_sandbox_service.py',
+        """        # Ensure base working directory exists
+        os.makedirs(self.base_working_dir, exist_ok=True)""",
+        """        # Ensure base working directory exists
+        os.makedirs(self.base_working_dir, exist_ok=True)
+        # processes recorded by an earlier app server, still alive, are ours
+        sandbox_keep.load(self.base_working_dir, _processes, ProcessInfo)""",
+        'process sandbox rehydrates its table',
+    ),
+    (
+        PACKAGES / 'openhands/app_server/sandbox/process_sandbox_service.py',
+        """                process = subprocess.Popen(
+                    cmd, env=env, cwd=working_dir, stdout=log_handle, stderr=log_handle
+                )""",
+        """                process = subprocess.Popen(
+                    cmd,
+                    env=env,
+                    cwd=working_dir,
+                    stdout=log_handle,
+                    stderr=log_handle,
+                    # own session: the agent server outlives the app server that
+                    # spawned it, so a restart does not take live runs with it
+                    start_new_session=True,
+                )""",
+        'agent servers start in their own session',
+    ),
+    (
+        PACKAGES / 'openhands/app_server/sandbox/process_sandbox_service.py',
+        """        _processes[sandbox_id] = process_info""",
+        """        _processes[sandbox_id] = process_info
+        sandbox_keep.save(sandbox_id, process_info)""",
+        'process sandbox records its table on disk',
+    ),
+    (
+        PACKAGES / 'openhands/app_server/sandbox/process_sandbox_service.py',
+        """            # Remove from our tracking
+            del _processes[sandbox_id]""",
+        """            # Remove from our tracking
+            del _processes[sandbox_id]
+            sandbox_keep.forget(process_info)""",
+        'process sandbox forgets a deleted sandbox',
+    ),
     (
         PACKAGES / 'openhands/app_server/sandbox/process_sandbox_service.py',
         """                if status == psutil.STATUS_RUNNING:
