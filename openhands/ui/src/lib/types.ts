@@ -33,7 +33,7 @@ export type RawEvent = {
 type RowBase = { id: string; at?: string; key?: string };
 
 export type Row =
-  | (RowBase & { type: 'prompt'; text: string })
+  | (RowBase & { type: 'prompt'; text: string; mode?: 'ask' | 'plan' | 'auto'; shell?: boolean })
   | (RowBase & { type: 'say'; text: string })
   | (RowBase & {
       type: 'tool';

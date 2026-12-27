@@ -14,7 +14,43 @@
   let branch = $state('');
   let field = $state<HTMLTextAreaElement | null>(null);
   let picked = $state(0);
-  const menu = $derived(suggestCommands(text));
+  let extra = $state<Command[]>([]);
+  const menu = $derived(suggestCommands(text, extra));
+
+  // a repository can ship its own slash commands; read them when a run opens
+  $effect(() => {
+    const id = harness.activeId;
+    const dead = harness.dead;
+    if (!id || dead) {
+      extra = [];
+      return;
+    }
+    let off = false;
+    void harness.customCommands().then((found) => {
+      if (!off) extra = found;
+    });
+    return () => {
+      off = true;
+    };
+  });
+
+  const expand = (command: Command, args: string): string => {
+    const body = command.text ?? '';
+    if (!args) return body;
+    return /\$ARGUMENTS/.test(body) ? body.replace(/\$ARGUMENTS/g, args) : `${body}\n\n${args}`;
+  };
+
+  // `/name args` for a command that carries a prompt becomes that prompt
+  const resolve = (value: string): string => {
+    if (!value.startsWith('/')) return value;
+    const [word, ...rest] = value.split(/\s+/);
+    const name = word.slice(1).toLowerCase();
+    const args = rest.join(' ').trim();
+    const command =
+      extra.find((item) => item.custom && item.name === name) ??
+      COMMANDS.find((item) => item.name === name && item.text);
+    return command ? expand(command, args) : value;
+  };
   const top = $derived(menu.length ? Math.min(picked, menu.length - 1) : 0);
 
   // a write to state from an effect froze this component's template effects,
@@ -67,7 +103,8 @@
     text = '';
     if (command.mode) harness.setMode(command.mode);
     if (command.text) {
-      text = command.text;
+      const args = command.custom ? text.slice(1 + command.name.length).trim() : '';
+      text = expand(command, args);
       queueMicrotask(() => {
         grow();
         field?.focus();
@@ -113,11 +150,18 @@
   const submit = async () => {
     const value = text.trim();
     if (!value || harness.busy || harness.dead) return;
+    if (value.startsWith('!')) {
+      text = '';
+      queueMicrotask(grow);
+      await harness.shell(value.slice(1).trim());
+      return;
+    }
+    const prompt = resolve(value);
     text = '';
     queueMicrotask(grow);
     const fresh = !harness.active;
-    if (harness.active) await harness.send(value);
-    else await harness.create(value, repo.trim() || undefined, branch.trim() || undefined);
+    if (harness.active) await harness.send(prompt);
+    else await harness.create(prompt, repo.trim() || undefined, branch.trim() || undefined);
     if (fresh) repo = '';
   };
 
@@ -166,6 +210,8 @@
           <span class="hint-text">{command.hint}</span>
           {#if command.mode}
             <span class="badge mono">{MODE_LABEL[command.mode]}</span>
+          {:else if command.custom}
+            <span class="badge mono">project</span>
           {/if}
         </button>
       {/each}
@@ -250,7 +296,7 @@
     <span class="spacer"></span>
     <button class="shortcut mono" onclick={() => (ui.keys = true)}>? shortcuts</button>
   </div>
-  <p class="hint mono">/ commands · ⏎ run · ⇧⏎ newline · ⌘K palette · esc stop</p>
+  <p class="hint mono">/ commands · ! shell · ⏎ run · ⇧⏎ newline · ⌘K palette · esc stop</p>
 </section>
 
 <style>

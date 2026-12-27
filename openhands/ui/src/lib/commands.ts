@@ -9,6 +9,7 @@ export type Command = {
   hint: string;
   mode?: Mode;
   text?: string;
+  custom?: boolean;
   action?: 'new' | 'stop' | 'diff' | 'files' | 'term' | 'apps' | 'plan' | 'keys' | 'model' | 'skills' | 'runs' | 'facts';
 };
 
@@ -70,9 +71,14 @@ export const COMMANDS: Command[] = [
   { name: 'help', hint: 'what the harness can do', action: 'keys' }
 ];
 
-// only a bare `/word` opens the menu; once there is a space it is prose again
-export const suggestCommands = (input: string): Command[] => {
+// only a bare `/word` opens the menu; once there is a space it is prose again.
+// commands a repository ships come first: a project that defines `review`
+// means its own
+export const suggestCommands = (input: string, extra: Command[] = []): Command[] => {
   if (!input.startsWith('/') || /\s/.test(input)) return [];
   const word = input.slice(1).toLowerCase();
-  return COMMANDS.filter((command) => command.name.startsWith(word));
+  const mine = extra.filter((command) => command.name.startsWith(word));
+  const names = new Set(mine.map((command) => command.name));
+  const builtin = COMMANDS.filter((command) => !names.has(command.name) && command.name.startsWith(word));
+  return [...mine, ...builtin];
 };

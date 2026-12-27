@@ -3,6 +3,13 @@
   import { readArtifacts } from '../lib/artifacts';
 
   const seen = $derived(readArtifacts(harness.rows));
+  const canApprove = $derived(
+    seen.askedForPlan && Boolean(seen.plan) && !harness.running && !harness.dead && Boolean(harness.activeId)
+  );
+  const approve = () => {
+    harness.setMode('auto');
+    void harness.send('Approved. Implement the plan you just wrote. Change only the files it names.');
+  };
 </script>
 
 <div class="artifacts">
@@ -14,6 +21,11 @@
       <p class="plan">{seen.lastSay}</p>
     {:else}
       <p class="quiet">nothing to summarise yet. the plan and the steps appear here as the run works.</p>
+    {/if}
+    {#if canApprove}
+      <button class="approve" onclick={approve}>
+        approve &amp; build <span class="mono">→ auto</span>
+      </button>
     {/if}
   </section>
 
@@ -82,6 +94,13 @@
   .facts dd.bad { color: var(--danger); }
   .failed { margin-top: 12px; display: grid; gap: 4px; }
   .failed li { font-size: 10.5px; color: var(--ink-faint); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .approve {
+    margin-top: 12px; width: 100%; padding: 9px 12px; border-radius: 8px;
+    border: 1px solid var(--accent); color: var(--accent); font-size: 12.5px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .approve:hover { background: var(--panel-2); }
+  .approve .mono { font-size: 10px; opacity: .7; }
   .files { display: grid; gap: 6px; }
   .files li { display: flex; justify-content: space-between; gap: 10px; font-size: 11.5px; }
   .path { color: var(--ink-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

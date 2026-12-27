@@ -14,7 +14,7 @@
 
 {#if row.type === 'prompt'}
   <article class="prompt">
-    <div class="who mono">you {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
+    <div class="who mono">{row.type === 'prompt' && row.shell ? 'shell' : 'you'} {#if row.at}<span class="faint">· {clock(row.at)}</span>{/if}</div>
     <div class="prose" dir="auto">{@html markdown(String(row.text ?? ''))}</div>
   </article>
 {:else if row.type === 'say'}

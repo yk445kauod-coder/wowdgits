@@ -34,7 +34,7 @@
         {/each}
       </ul>
 
-      <p class="eyebrow mono second">slash commands</p>
+      <p class="eyebrow mono second">slash commands <span class="faint">· a repository can add its own in .agents/commands or .claude/commands</span></p>
       <ul class="cmds">
         {#each COMMANDS as command (command.name)}
           <li>

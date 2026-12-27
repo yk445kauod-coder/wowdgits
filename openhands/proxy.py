@@ -568,7 +568,7 @@ async def _workspace_bash(request: web.Request) -> web.Response:
         return web.json_response({'detail': 'empty command'}, status=400)
     upstream = await _sandbox(
         conversation_id, 'POST', '/api/bash/execute_bash_command', request,
-        json={'command': command, 'cwd': payload.get('cwd'), 'timeout': 120},
+        json={'command': command, 'cwd': payload.get('cwd') or '/workspace', 'timeout': 120},
     )
     if isinstance(upstream, web.Response):
         return upstream

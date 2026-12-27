@@ -2,6 +2,7 @@ import * as api from './api';
 import type { Repo, WorkMode } from './api';
 import { span, toRows, toolCount } from './events';
 import type { Conversation, RawEvent, Row } from './types';
+import type { Command } from './commands';
 
 const byNewest = (a: Conversation, b: Conversation) => (b.created_at ?? '').localeCompare(a.created_at ?? '');
 
@@ -29,6 +30,24 @@ const MODE_KEY = 'hairless.mode';
 // v2: earlier builds cached transcripts keyed only by run id, so events from
 // the run that held the sandbox before could land in another run's copy
 const LOG = (id: string) => `harness.log.v7.${id}`;
+const SHELL = (id: string) => `harness.shell.${id}`;
+
+const readShell = (id: string): Row[] => {
+  try {
+    const rows = JSON.parse(localStorage.getItem(SHELL(id)) ?? '[]') as unknown[];
+    return Array.isArray(rows) ? rows.filter(usable) : [];
+  } catch {
+    return [];
+  }
+};
+
+const writeShell = (id: string, rows: Row[]) => {
+  try {
+    localStorage.setItem(SHELL(id), JSON.stringify(rows.slice(-60)));
+  } catch {
+    void 0;
+  }
+};
 const LOG_LIMIT = 400;
 
 // transcripts live inside the sandbox: once it is reaped the server returns
@@ -81,6 +100,9 @@ class Harness {
   conversations = $state<Conversation[]>([]);
   activeId = $state<string | null>(null);
   rows = $state<Row[]>([]);
+  // lines the person ran in the sandbox shell; they live beside the transcript
+  // because no event stream carries them
+  local = $state<Row[]>([]);
   link = $state<'connecting' | 'open' | 'closed'>('closed');
   apiOk = $state(true);
   busy = $state(false);
@@ -222,6 +244,9 @@ class Harness {
     this.error = null;
     this.dead = false;
     this.draft = true;
+    if (typeof history !== 'undefined' && !location.pathname.startsWith('/welcome')) {
+      history.replaceState(null, '', '/');
+    }
     this.draftRepo = repo;
     this.link = 'closed';
     this.status = 'new';
@@ -319,6 +344,7 @@ class Harness {
     this.status = 'new';
     this.#sync();
     this.#events.clear();
+    this.local = readShell(id);
     this.rows = readLog(id);
     this.#readMode(this.rows);
     this.cached = this.rows.length > 0;
@@ -448,7 +474,7 @@ class Harness {
     rows.sort((a, b) => (a.at ?? '').localeCompare(b.at ?? ''));
     // the tape is a keyed list; an undefined or repeated key collapses the run
     // into a single row, so every row gets a stable unique one
-    this.rows = rows.map((row, index) => ({ ...row, key: row.key || `${row.type}:${row.at ?? 'x'}:${index}` }));
+    this.rows = this.#compose(rows);
     this.#readMode(this.rows);
     // a reaped run reports no status; the transcript is the better witness
     const failed = rows.some(
@@ -459,7 +485,87 @@ class Harness {
     }
     if (rows.length) {
       this.cached = false;
-      if (this.activeId) writeLog(this.activeId, rows);
+      if (this.activeId) writeLog(this.activeId, this.rows);
+    }
+  }
+
+  #compose(rows: Row[]): Row[] {
+    const all = this.local.length ? [...rows, ...this.local] : rows;
+    all.sort((a, b) => (a.at ?? '').localeCompare(b.at ?? ''));
+    return all.map((row, index) => ({ ...row, key: row.key || `${row.type}:${row.at ?? 'x'}:${index}` }));
+  }
+
+  // `!command` runs in the sandbox directly; the agent is not asked and the
+  // output lands in the tape as the person's own step
+  async shell(command: string) {
+    const id = this.activeId;
+    if (!id || this.dead) {
+      this.error = 'open a live run before using ! in the composer';
+      return;
+    }
+    const at = new Date().toISOString();
+    const call: Row = { type: 'prompt', id: `shell-${at}`, at, text: `! ${command}`, shell: true, key: `shell-${at}` };
+    this.local = [...this.local, call];
+    writeShell(id, this.local);
+    this.rows = [...this.rows, call];
+    try {
+      const result = await api.runBash(id, command);
+      const text = [result.stdout, result.stderr].filter(Boolean).join('\n').trim() || '(no output)';
+      const answer: Row = {
+        type: 'output',
+        id: `shell-out-${at}`,
+        at: new Date().toISOString(),
+        text,
+        ok: result.exit_code === 0,
+        key: `shell-out-${at}`
+      };
+      this.local = [...this.local, answer];
+      writeShell(id, this.local);
+      this.rows = [...this.rows, answer];
+    } catch (err) {
+      const note: Row = { type: 'note', id: `shell-err-${at}`, at: new Date().toISOString(), text: describe(err), key: `shell-err-${at}` };
+      this.local = [...this.local, note];
+      writeShell(id, this.local);
+      this.rows = [...this.rows, note];
+    }
+  }
+
+  // slash commands a repository ships: .agents/commands/*.md and the Claude Code
+  // layout under .claude/commands. One shell call reads them from the checkout
+  // and the workspace root, since the agent's cwd depends on what was attached
+  async customCommands(): Promise<Command[]> {
+    const id = this.activeId;
+    if (!id || this.dead) return [];
+    const repo = this.active?.selected_repository?.split('/').pop() ?? '';
+    const script = `python3 - ${JSON.stringify(repo)} <<'PY'
+import json, pathlib, re, sys
+repo = sys.argv[1] if len(sys.argv) > 1 else ''
+roots = [pathlib.Path('/workspace')]
+if repo:
+    roots.insert(0, pathlib.Path('/workspace') / repo)
+seen, out = set(), []
+for root in roots:
+    for folder in ('.agents/commands', '.claude/commands'):
+        for file in sorted((root / folder).glob('*.md'))[:40]:
+            name = file.stem.lower()
+            if name in seen:
+                continue
+            text = file.read_text(errors='replace').strip()
+            if not text:
+                continue
+            seen.add(name)
+            title = re.search(r'^#\\s+(.+)$', text, re.M)
+            hint = title.group(1) if title else text.split('\\n')[0]
+            out.append({'name': name, 'hint': hint[:80], 'text': text[:6000]})
+print(json.dumps(out))
+PY`;
+    try {
+      const result = await api.runBash(id, script, '/workspace');
+      const line = result.stdout.trim().split('\n').pop() ?? '[]';
+      const found = JSON.parse(line) as Array<{ name: string; hint: string; text: string }>;
+      return found.map((item) => ({ ...item, custom: true }));
+    } catch {
+      return [];
     }
   }
 
@@ -469,9 +575,9 @@ class Harness {
     for (let i = rows.length - 1; i >= 0; i--) {
       const row = rows[i];
       if (row.type !== 'prompt') continue;
-      const found = row.text.match(/\[mode: (ask|plan|auto)\]/);
+      const found = row.mode ?? row.text.match(/\[mode: (ask|plan|auto)\]/)?.[1];
       if (found) {
-        if (this.mode !== found[1]) this.setMode(found[1] as WorkMode);
+        if (this.mode !== found) this.setMode(found as WorkMode);
         return;
       }
     }

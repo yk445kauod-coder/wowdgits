@@ -10,6 +10,7 @@ export const ui = new UiStore();
 export const SHORTCUTS: Array<{ keys: string; what: string }> = [
   { keys: '⌘K / Ctrl K', what: 'command palette' },
   { keys: '/', what: 'slash commands in the composer' },
+  { keys: '! command', what: 'run a command in the sandbox shell, straight into the tape' },
   { keys: '⏎', what: 'run the prompt' },
   { keys: '⇧⏎', what: 'new line in the prompt' },
   { keys: 'esc', what: 'stop a running run' },

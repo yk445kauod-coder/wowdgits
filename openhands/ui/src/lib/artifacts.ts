@@ -10,6 +10,7 @@ export type Artifacts = {
   failed: string[];
   lastSay: string;
   plan: string;
+  askedForPlan: boolean;
 };
 
 const STEP = /^\s*[-*]\s*\[( |x|X)\]\s+(.+)$/;
@@ -87,8 +88,21 @@ export const readArtifacts = (rows: Row[]): Artifacts => {
     }
   }
 
-  const planRow = rows.find((row) => row.type === 'say' && /^\s*(1\.|##|\d\))/.test(row.text));
-  if (planRow && planRow.type === 'say') plan = planRow.text;
+  // the plan is the latest answer that reads like one, not an early aside
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const row = rows[i];
+    if (row.type === 'say' && /^\s*(1\.|##|\d\))/.test(row.text)) {
+      plan = row.text;
+      break;
+    }
+  }
+  let askedForPlan = false;
+  for (let i = rows.length - 1; i >= 0; i--) {
+    const row = rows[i];
+    if (row.type !== 'prompt') continue;
+    askedForPlan = /\[mode: plan\]/.test(row.text);
+    break;
+  }
 
   return {
     steps,
@@ -97,6 +111,7 @@ export const readArtifacts = (rows: Row[]): Artifacts => {
     failures,
     failed,
     lastSay,
-    plan
+    plan,
+    askedForPlan
   };
 };

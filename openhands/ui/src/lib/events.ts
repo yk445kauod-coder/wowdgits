@@ -119,6 +119,15 @@ export const toRows = (events: RawEvent[]): Row[] => {
 // the person's own words are what the transcript shows
 export const withoutBrief = (text: string): string => text.split('\n\n[harness] Runtime notes')[0].trim();
 
+const MODE_NOTE = /\[mode: (ask|plan|auto)\][^\n]*/;
+
+// the mode preamble is instruction to the model; it is kept on the row so a
+// reopened run still knows its mode, but it is not shown as the person's words
+export const modeOf = (text: string): 'ask' | 'plan' | 'auto' | undefined =>
+  text.match(MODE_NOTE)?.[1] as 'ask' | 'plan' | 'auto' | undefined;
+
+const withoutMode = (text: string): string => text.replace(MODE_NOTE, '').trim();
+
 export const toRow = (event: RawEvent): Row | null => {
   // the model streams a delta per token; the finished message is the row
   if (String(event.kind ?? '').includes('Delta')) return null;
@@ -131,8 +140,9 @@ export const toRow = (event: RawEvent): Row | null => {
     if (!text) return null;
     if (role === 'user') {
       if (NUDGE.test(text)) return { type: 'note', id, at, text };
-      const said = withoutBrief(text);
-      return said ? { type: 'prompt', id, at, text: said } : null;
+      const said = withoutMode(withoutBrief(text));
+      const mode = modeOf(text);
+      return said ? { type: 'prompt', id, at, text: said, ...(mode ? { mode } : {}) } : null;
     }
     // a turn with nothing readable in it (empty, or nothing but tool markup) is
     // not something to show a person as speech
