@@ -1,4 +1,4 @@
-import { pretty, textOf } from './format';
+import { pretty, textOf, tidy } from './format';
 import type { RawEvent, Row } from './types';
 
 const NUDGE = /did not include a function call|continue|keep going/i;
@@ -113,7 +113,11 @@ export const toRow = (event: RawEvent): Row | null => {
       const said = withoutBrief(text);
       return said ? { type: 'prompt', id, at, text: said } : null;
     }
-    return role === 'assistant' ? { type: 'say', id, at, text } : null;
+    // a turn with nothing readable in it (empty, or nothing but tool markup) is
+    // not something to show a person as speech
+    if (role !== 'assistant') return null;
+    const said = tidy(text);
+    return said.text || said.stripped ? { type: 'say', id, at, text } : null;
   }
 
   if (event.kind === 'ActionEvent' && event.action) return actionRow(event);
