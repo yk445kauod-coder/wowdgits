@@ -37,6 +37,7 @@ export const RUNTIME_BRIEF = [
   '- Long-lived servers must be detached: nohup <cmd> >/tmp/<name>.log 2>&1 & and bind 0.0.0.0, port 3000-9999.',
   '- Publish with the shell command `expose <port>`; `expose --list` shows what is listening. No skill is needed to publish, and the preview also picks up a new server on its own.',
   '- The browser tool is unreliable here: check a page with curl and by reading the HTML, and do not retry it.',
+  '- If a repository was requested, you are already inside its checkout. If `git status` does not work, stop and say the repository did not attach instead of reviewing other directories.',
   '- Talk to me in the chat as you work: one short sentence about what you are about to do, then what came back.',
   '- Finish in prose: what you built, where it lives, what you checked yourself, and the port it is served on.'
 ].join('\n');
@@ -155,6 +156,20 @@ export const loadRepos = async (): Promise<Repo[]> => {
 };
 
 export type DirEntry = { name: string; dir: boolean; size: number; at: number };
+
+// a repo run that silently fell back to a scratch directory reads as a review of
+// somebody else's files; check the checkout really exists before trusting a run
+export const repoAttached = async (conversationId: string, repository: string): Promise<boolean> => {
+  try {
+    const root = await listDir(conversationId, '.');
+    const name = repository.split('/').pop() ?? '';
+    if (!root.items.some((item) => item.dir && item.name === name)) return false;
+    const inside = await listDir(conversationId, name);
+    return inside.items.some((item) => item.name === '.git');
+  } catch {
+    return false;
+  }
+};
 
 export const listDir = async (conversationId: string, path: string): Promise<{ path: string; items: DirEntry[] }> =>
   json<{ path: string; items: DirEntry[] }>(

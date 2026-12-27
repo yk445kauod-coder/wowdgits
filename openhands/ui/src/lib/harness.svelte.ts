@@ -97,6 +97,7 @@ class Harness {
   draft = $state(false);
   dead = $state(false);
   starting = $state<string | null>(null);
+  warning = $state<string | null>(null);
   draftRepo = $state('');
   draftPrompt = $state('');
   rail = $state(false);
@@ -454,6 +455,14 @@ class Harness {
     this.starting = 'creating the conversation…';
     try {
       const id = await api.startConversation({ task, repository, branch }, (note) => (this.starting = note));
+      if (repository) {
+        const attached = await api.repoAttached(id, repository);
+        this.warning = attached
+          ? null
+          : `the checkout of ${repository} did not appear in this sandbox — the run is working in a scratch directory`;
+      } else {
+        this.warning = null;
+      }
       this.names = { ...this.names, [id]: task.replace(/\s+/g, ' ').slice(0, 72) };
       localStorage.setItem(NAMES, JSON.stringify(this.names));
       this.starting = 'connecting to the sandbox…';

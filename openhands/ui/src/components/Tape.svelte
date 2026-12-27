@@ -62,6 +62,9 @@
     </div>
   {:else if harness.rows.length}
     <div class="column">
+      {#if harness.warning}
+        <p class="warn mono">{harness.warning}</p>
+      {/if}
       {#each groups as group (group.key)}
         {#if group.rows[0].type === 'tool'}
           <Steps rows={group.rows as Extract<Row, { type: 'tool' }>[]} />
@@ -148,6 +151,10 @@
   .hero h1 { margin-top: 4px; }
   .finished { letter-spacing: 0.06em; }
   .cached { margin: 0 0 14px; font-size: 10.5px; color: var(--beak); }
+  .warn {
+    margin: 0 0 16px; padding: 9px 12px; font-size: 11.5px; line-height: 1.5;
+    color: var(--danger); border: 1px solid var(--danger); border-radius: 7px;
+  }
   .boot { font-size: 11px; color: var(--ink-faint); }
   .note { margin-top: 10px; font-size: 12px; color: var(--ink-faint); }
   .gone {

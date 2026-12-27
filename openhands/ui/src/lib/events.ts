@@ -44,22 +44,42 @@ const actionRow = (event: RawEvent): Row | null => {
 
 // observations belong to the call that caused them; pairing them here is what
 // turns a wall of boxes into one line of work with its output behind it
+const flat = (text: string) => text.replace(/\s+/g, ' ').trim();
+
 export const toRows = (events: RawEvent[]): Row[] => {
   const rows: Row[] = [];
   const calls = new Map<string, Extract<Row, { type: 'tool' }>>();
+  const finishes = new Set<string>();
+  // the same sentence arrives as a finish action, an assistant message and an
+  // observation; a person should read it once
+  let lastSay = '';
+  const say = (row: Extract<Row, { type: 'say' }>): void => {
+    const text = flat(row.text);
+    if (!text || text === lastSay) return;
+    lastSay = text;
+    rows.push(row);
+  };
   for (const event of events) {
     if (event.kind === 'ActionEvent') {
+      // a finish carries the answer as its message; its observation is the same
+      // words again, so remember it and drop the echo
+      if (event.id && /finish/i.test(String(event.action?.kind ?? ''))) finishes.add(String(event.id));
       const row = actionRow(event);
       if (!row) continue;
       // the model writes what it is about to do in ``thought``; showing it is
       // what makes the run read as a conversation instead of a command log
       const thought = textOf(event.thought);
-      if (thought) rows.push({ type: 'say', id: `${row.id}-thought`, at: event.timestamp, text: thought });
-      rows.push(row);
+      if (thought) say({ type: 'say', id: `${row.id}-thought`, at: event.timestamp, text: thought });
+      if (row.type === 'say') say(row);
+      else rows.push(row);
       if (row.type === 'tool') calls.set(row.id, row);
       continue;
     }
     if (event.kind === 'ObservationEvent' && event.observation) {
+      // the archive leaves action_id empty, so a finish echo is identified by its
+      // own observation kind instead
+      if (/finish/i.test(String(event.observation.kind ?? ''))) continue;
+      if (finishes.size && !calls.size) finishes.clear();
       const observation = event.observation;
       const ok = observation.is_error ? false : true;
       const text = observationText(observation);
@@ -89,7 +109,8 @@ export const toRows = (events: RawEvent[]): Row[] => {
       continue;
     }
     const row = toRow(event);
-    if (row) rows.push(row);
+    if (row && row.type === 'say') say(row);
+    else if (row) rows.push(row);
   }
   return rows;
 };
